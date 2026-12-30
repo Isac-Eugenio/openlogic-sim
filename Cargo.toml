@@ -1,0 +1,10 @@
+[package]
+name = "openlogic-sim"
+version = "0.1.0"
+edition = "2024"
+license-file = "LICENSE"
+
+[dependencies]
+heapless = "0.8.0"
+openlogic-core = { path = "../openlogic-core/crates/core" }
+openlogic-protocol = { path = "../openlogic-core/crates/protocol" }
