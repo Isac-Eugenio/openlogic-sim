@@ -223,6 +223,8 @@ fn bench_objects_validate_and_crud() {
     assert!(WidgetKind::Valve.compatible(DataType::Bool));
     assert!(WidgetKind::Botoeira.compatible(DataType::Bool));
     assert!(WidgetKind::Sinaleira.compatible(DataType::Bool));
+    assert!(WidgetKind::Incrementer.compatible(DataType::Int));
+    assert!(!WidgetKind::Incrementer.compatible(DataType::Bool));
 
     let mut bench = Bench::new();
     let button = bench.add(
@@ -255,6 +257,37 @@ fn bench_objects_validate_and_crud() {
     assert_eq!(bench.remove(1).unwrap().label, "Partida");
     assert!(bench.remove(99).is_none());
     assert_eq!(bench.widgets().len(), 1);
+}
+
+#[test]
+fn all_program_examples_compile_with_core() {
+    mod demo {
+        include!("../programs/demo.rs");
+    }
+    mod partida_motor {
+        include!("../programs/partida_motor.rs");
+    }
+    mod tanque {
+        include!("../programs/tanque.rs");
+    }
+    mod intertravamento_booleanos {
+        include!("../programs/intertravamento_booleanos.rs");
+    }
+    mod controle_temperatura {
+        include!("../programs/controle_temperatura.rs");
+    }
+
+    for (name, program) in [
+        ("demo", demo::program()),
+        ("partida_motor", partida_motor::program()),
+        ("tanque", tanque::program()),
+        ("intertravamento_booleanos", intertravamento_booleanos::program()),
+        ("controle_temperatura", controle_temperatura::program()),
+    ] {
+        let ir = compile(&program).unwrap_or_else(|err| panic!("{name}: {err:?}"));
+        assert!(!ir.tags.is_empty(), "{name} sem tags");
+        assert!(!ir.rungs.is_empty(), "{name} sem rungs");
+    }
 }
 
 #[test]

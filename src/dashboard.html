@@ -697,6 +697,39 @@
     margin-top: -2px;
   }
 
+  /* incrementador */
+  .symbol.incrementer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--obj-color);
+  }
+  .symbol.incrementer .inc-btn {
+    width: max(26px, calc(var(--obj-size) * 0.58));
+    height: max(26px, calc(var(--obj-size) * 0.58));
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--obj-color);
+    background: var(--widget);
+    color: var(--obj-color);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .symbol.incrementer .inc-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--obj-color) 22%, var(--widget));
+    border-color: var(--text-strong);
+  }
+  .inc-value {
+    min-width: calc(var(--obj-size) * 0.9);
+    text-align: center;
+    font-family: var(--mono);
+    font-size: calc(var(--obj-size) * 0.42);
+    font-weight: 700;
+    color: var(--obj-color);
+    white-space: nowrap;
+  }
+
   .float-label {
     display: inline-flex;
     align-items: baseline;
@@ -781,6 +814,7 @@
           <option value="valve">Válvula</option>
           <option value="botoeira">Botoeira</option>
           <option value="sinaleira">Sinaleira</option>
+          <option value="incrementer">Incrementador (+/−)</option>
         </select>
       </label>
       <label class="wide">Variável
@@ -1140,6 +1174,9 @@ function createCanvasItem(object) {
     potKnob: null,
     potDragging: false,
     potValue: 0,
+    incValue: null,
+    incMinus: null,
+    incPlus: null,
     tagType: null,
     lastValue: null,
     hasTag: false,
@@ -1269,6 +1306,46 @@ function createCanvasItem(object) {
     base.className = 'sinaleira-base';
     symbol.append(dome, base);
     symbol.addEventListener('pointerdown', (event) => startDrag(event, object));
+  } else if (object.kind === 'incrementer') {
+    const minus = document.createElement('button');
+    minus.className = 'inc-btn';
+    minus.textContent = '−';
+    minus.title = 'Diminuir 1';
+    const value = document.createElement('span');
+    value.className = 'inc-value';
+    value.textContent = '0';
+    const plus = document.createElement('button');
+    plus.className = 'inc-btn';
+    plus.textContent = '+';
+    plus.title = 'Aumentar 1';
+    const adjust = (direction) => {
+      if (!entry.hasTag || !entry.tagType) return;
+      const current = numericValue(state.tagsById.get(object.tag_id));
+      const base = Number.isFinite(current) ? current : Number(object.min || 0);
+      const min = Number(object.min);
+      const max = Number(object.max);
+      let next = base + direction;
+      if (Number.isFinite(min)) next = Math.max(min, next);
+      if (Number.isFinite(max)) next = Math.min(max, next);
+      setTag(object.tag_id, entry.tagType, formatPotValue(entry.tagType, next));
+    };
+    for (const button of [minus, plus]) {
+      button.addEventListener('pointerdown', (event) => event.stopPropagation());
+    }
+    minus.addEventListener('click', (event) => {
+      event.stopPropagation();
+      selectObject(object.id);
+      adjust(-1);
+    });
+    plus.addEventListener('click', (event) => {
+      event.stopPropagation();
+      selectObject(object.id);
+      adjust(1);
+    });
+    symbol.append(minus, value, plus);
+    entry.incMinus = minus;
+    entry.incValue = value;
+    entry.incPlus = plus;
   }
 
   el.append(actions, entry.symbol, label);
@@ -1371,6 +1448,10 @@ function updateCanvasItem(entry, object, tagById) {
     entry.fill.style.height = percent.toFixed(1) + '%';
   } else if (object.kind === 'motor' || object.kind === 'valve' || object.kind === 'sinaleira') {
     entry.symbol.classList.toggle('on', !!(tag && tag.value === true));
+  } else if (object.kind === 'incrementer') {
+    entry.incValue.textContent = tag ? formatTagValue(tag) : '—';
+    entry.incMinus.disabled = !tag;
+    entry.incPlus.disabled = !tag;
   }
 }
 
@@ -1593,6 +1674,7 @@ const KIND_LABELS = {
   valve: 'Válvula',
   botoeira: 'Botoeira',
   sinaleira: 'Sinaleira',
+  incrementer: 'Incrementador',
 };
 
 function normalizeColor(color) {

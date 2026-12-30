@@ -32,6 +32,8 @@ pub enum WidgetKind {
     Botoeira,
     /// Sinaleira industrial: torre/indicador luminoso com base.
     Sinaleira,
+    /// Incrementador: botões + e - para ajustar valor numérico em passos de 1.
+    Incrementer,
 }
 
 impl WidgetKind {
@@ -51,6 +53,7 @@ impl WidgetKind {
             "valve" => Some(Self::Valve),
             "botoeira" => Some(Self::Botoeira),
             "sinaleira" => Some(Self::Sinaleira),
+            "incrementer" => Some(Self::Incrementer),
             _ => None,
         }
     }
@@ -71,6 +74,7 @@ impl WidgetKind {
             Self::Valve => "valve",
             Self::Botoeira => "botoeira",
             Self::Sinaleira => "sinaleira",
+            Self::Incrementer => "incrementer",
         }
     }
 
