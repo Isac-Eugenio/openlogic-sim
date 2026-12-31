@@ -209,6 +209,38 @@ fn route(
             "application/javascript; charset=utf-8",
             SYMBOLS_JS.to_string(),
         ),
+        ("GET", "/api/examples") => (
+            200,
+            "application/json",
+            crate::examples::list_json().to_string(),
+        ),
+        ("GET", "/api/examples/get") => {
+            let id = param_from(query, body_json.as_ref(), &["id"]).unwrap_or_default();
+            match crate::examples::instance_json(&id) {
+                Some(raw) => (200, "application/json", raw.to_string()),
+                None => json_error(404, "exemplo não encontrado"),
+            }
+        }
+        ("POST", "/api/examples/open") => {
+            let Some(id) = param_from(query, body_json.as_ref(), &["id"]) else {
+                return json_error(400, "id do exemplo ausente");
+            };
+            if crate::examples::instance_json(&id).is_none() {
+                return json_error(404, &format!("exemplo '{id}' não encontrado"));
+            }
+            let ir = match crate::examples::program_ir(&id) {
+                Ok(ir) => ir,
+                Err(err) => return json_error(400, &err),
+            };
+            let raw = crate::examples::instance_json(&id).unwrap();
+            with_sim(state, |sim| {
+                sim.load_ir(ir)
+                    .map_err(|err| format!("falha ao carregar programa do exemplo: {err:?}"))?;
+                let _ = sim.set_running(false);
+                sim.import_instance(raw)?;
+                poll_state(sim)
+            })
+        }
         ("GET", "/api/state") => with_sim(state, |sim| poll_state(sim)),
         ("POST", "/api/run") => with_sim(state, |sim| {
             let _ = sim.handle(Envelope::new(Payload::Request(Request::Run)));
@@ -345,6 +377,27 @@ fn route(
                 .map(|t| t.name.as_str().to_string())
                 .unwrap_or_default();
 
+            let (tag2_id, tag2_name, tag3_id, tag3_name) = if kind == WidgetKind::TrafficLight {
+                let resolve = |keys: &[&str]| -> Result<(Option<TagId>, String), String> {
+                    match param_from(query, body_json.as_ref(), keys) {
+                        Some(raw) => {
+                            let id = parse_bool_tag_value(&tags, &raw)?;
+                            let name = id
+                                .and_then(|id| tags.iter().find(|t| t.id == id))
+                                .map(|t| t.name.as_str().to_string())
+                                .unwrap_or_default();
+                            Ok((id, name))
+                        }
+                        None => Ok((None, String::new())),
+                    }
+                };
+                let (a, b) = resolve(&["tag2", "tag2_id", "yellow"])?;
+                let (c, d) = resolve(&["tag3", "tag3_id", "red"])?;
+                (a, b, c, d)
+            } else {
+                (None, String::new(), None, String::new())
+            };
+
             let added = sim.bench.add(
                 kind, tag_id, label, text, min, max, color, size, group,
             );
@@ -354,6 +407,10 @@ fn route(
                 widget.params = params;
                 widget.source_tag_id = source_tag_id;
                 widget.source_tag_name = source_name;
+                widget.tag2_id = tag2_id;
+                widget.tag2_name = tag2_name;
+                widget.tag3_id = tag3_id;
+                widget.tag3_name = tag3_name;
                 widget.switch_out = initial_bool;
                 if let Some(x) = x {
                     widget.x = x.clamp(0.0, 10_000.0);
@@ -459,10 +516,47 @@ fn route(
                         .unwrap_or_default();
                 }
 
+                let (next_tag2, next_tag3): (Option<Option<TagId>>, Option<Option<TagId>>) =
+                    if kind == WidgetKind::TrafficLight {
+                        let parse = |keys: &[&str]| -> Result<Option<Option<TagId>>, String> {
+                            match param_from(query, body_json.as_ref(), keys) {
+                                Some(raw) => {
+                                    let tags = tags_opt.as_ref().ok_or_else(|| {
+                                        "carregue um programa antes de vincular variáveis"
+                                            .to_string()
+                                    })?;
+                                    Ok(Some(parse_bool_tag_value(tags, &raw)?))
+                                }
+                                None => Ok(None),
+                            }
+                        };
+                        (
+                            parse(&["tag2", "tag2_id", "yellow"])?,
+                            parse(&["tag3", "tag3_id", "red"])?,
+                        )
+                    } else {
+                        (None, None)
+                    };
+                let tag_display_name = |tid: TagId| {
+                    tags_opt
+                        .as_ref()
+                        .and_then(|tags| tags.iter().find(|t| t.id == tid))
+                        .map(|t| t.name.as_str().to_string())
+                        .unwrap_or_default()
+                };
+
                 let widget = sim.bench.get_mut(id).unwrap();
                 if let Some(tag_id) = next_tag {
                     widget.tag_id = tag_id;
                     widget.tag_name = next_tag_name;
+                }
+                if let Some(t2) = next_tag2 {
+                    widget.tag2_id = t2;
+                    widget.tag2_name = t2.map(tag_display_name).unwrap_or_default();
+                }
+                if let Some(t3) = next_tag3 {
+                    widget.tag3_id = t3;
+                    widget.tag3_name = t3.map(tag_display_name).unwrap_or_default();
                 }
                 widget.source_tag_id = next_source_id;
                 widget.source_tag_name = next_source_name;
@@ -521,13 +615,83 @@ fn route(
             sim.object_action(id, &action, arg)?;
             poll_state(sim)
         }),
+        ("GET", "/api/connections") => with_sim(state, |sim| Ok(sim.bench.connections_json())),
+        ("POST", "/api/connections") => with_sim(state, |sim| {
+            let from = param_from(query, body_json.as_ref(), &["from_object", "from"])
+                .and_then(|v| v.trim().parse::<u32>().ok())
+                .ok_or_else(|| "from_object inválido".to_string())?;
+            let to = param_from(query, body_json.as_ref(), &["to_object", "to"])
+                .and_then(|v| v.trim().parse::<u32>().ok())
+                .ok_or_else(|| "to_object inválido".to_string())?;
+            let from_port = param_from(query, body_json.as_ref(), &["from_port"]).unwrap_or_default();
+            let to_port = param_from(query, body_json.as_ref(), &["to_port"]).unwrap_or_default();
+            let kind = param_from(query, body_json.as_ref(), &["kind"]).unwrap_or_default();
+            let label = param_from(query, body_json.as_ref(), &["label"]).unwrap_or_default();
+            let conn = crate::bench::Connection {
+                id: 0,
+                from: crate::bench::ConnectionEnd { object: from, port: from_port },
+                to: crate::bench::ConnectionEnd { object: to, port: to_port },
+                kind,
+                label,
+            };
+            sim.bench.add_connection(conn)?;
+            poll_state(sim)
+        }),
+        ("DELETE", "/api/connections") | ("POST", "/api/connections/delete") => {
+            with_sim(state, |sim| {
+                let id = param_from(query, body_json.as_ref(), &["id"])
+                    .and_then(|raw| raw.parse::<u32>().ok())
+                    .ok_or_else(|| "id inválido".to_string())?;
+                sim.bench
+                    .remove_connection(id)
+                    .ok_or_else(|| format!("conexão {id} não encontrada"))?;
+                poll_state(sim)
+            })
+        }
+        ("GET", "/api/annotations") => with_sim(state, |sim| Ok(sim.bench.annotations_json())),
+        ("POST", "/api/annotations") => with_sim(state, |sim| {
+            let ann = apply_annotation_params(
+                crate::bench::Annotation::default(),
+                query,
+                body_json.as_ref(),
+            )?;
+            sim.bench.add_annotation(ann)?;
+            poll_state(sim)
+        }),
+        ("PATCH", "/api/annotations") | ("PUT", "/api/annotations")
+        | ("POST", "/api/annotations/update") => with_sim(state, |sim| {
+            let id = param_from(query, body_json.as_ref(), &["id"])
+                .and_then(|raw| raw.parse::<u32>().ok())
+                .ok_or_else(|| "id inválido".to_string())?;
+            let current = sim
+                .bench
+                .get_annotation(id)
+                .cloned()
+                .ok_or_else(|| format!("desenho {id} não encontrado"))?;
+            let next = apply_annotation_params(current, query, body_json.as_ref())?;
+            let slot = sim.bench.get_annotation_mut(id).unwrap();
+            *slot = next;
+            poll_state(sim)
+        }),
+        ("DELETE", "/api/annotations") | ("POST", "/api/annotations/delete") => {
+            with_sim(state, |sim| {
+                let id = param_from(query, body_json.as_ref(), &["id"])
+                    .and_then(|raw| raw.parse::<u32>().ok())
+                    .ok_or_else(|| "id inválido".to_string())?;
+                sim.bench
+                    .remove_annotation(id)
+                    .ok_or_else(|| format!("desenho {id} não encontrado"))?;
+                poll_state(sim)
+            })
+        }
         ("POST", "/api/view") | ("PUT", "/api/view") => with_sim(state, |sim| {
             let background = param_from(query, body_json.as_ref(), &["background", "bg"])
-                .ok_or_else(|| "background ausente (dark ou paper)".to_string())?;
+                .ok_or_else(|| "background ausente (gray, dark ou paper)".to_string())?;
             let background = match background.trim().to_lowercase().as_str() {
+                "gray" | "cinza" => "gray",
                 "dark" => "dark",
                 "paper" => "paper",
-                _ => return Err("background deve ser dark ou paper".to_string()),
+                _ => return Err("background deve ser gray, dark ou paper".to_string()),
             };
             sim.view_background = background.to_string();
             poll_state(sim)
@@ -543,6 +707,74 @@ fn route(
         ("GET", _) => json_error(404, "rota não encontrada"),
         _ => json_error(405, "método não permitido"),
     }
+}
+
+fn parse_bool_tag_value(tags: &[TagWire], raw: &str) -> Result<Option<TagId>, String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.eq_ignore_ascii_case("none")
+        || trimmed.eq_ignore_ascii_case("null")
+    {
+        return Ok(None);
+    }
+    let id = trimmed
+        .parse::<TagId>()
+        .map_err(|_| "tag inválida".to_string())?;
+    let tag = tags
+        .iter()
+        .find(|t| t.id == id)
+        .ok_or_else(|| format!("tag {id} não encontrada"))?;
+    if tag.data_type != DataType::Bool {
+        return Err(format!(
+            "semáforo aceita apenas variáveis Bool ({})",
+            tag.name.as_str()
+        ));
+    }
+    Ok(Some(id))
+}
+
+fn apply_annotation_params(
+    mut ann: crate::bench::Annotation,
+    query: &str,
+    body_json: Option<&serde_json::Value>,
+) -> Result<crate::bench::Annotation, String> {
+    if let Some(v) = param_from(query, body_json, &["kind", "type"]) {
+        ann.kind = v;
+    }
+    if let Some(v) = parse_f64_opt(query, body_json, "x")? {
+        ann.x = v;
+    }
+    if let Some(v) = parse_f64_opt(query, body_json, "y")? {
+        ann.y = v;
+    }
+    if let Some(v) = parse_f64_opt(query, body_json, "w")? {
+        ann.w = v;
+    }
+    if let Some(v) = parse_f64_opt(query, body_json, "h")? {
+        ann.h = v;
+    }
+    if let Some(v) = param_from(query, body_json, &["text"]) {
+        ann.text = clean_str(&v, 200);
+    }
+    if let Some(v) = param_from(query, body_json, &["color"]) {
+        ann.color = clean_str(&v, 16).to_lowercase();
+    }
+    if let Some(v) = param_from(query, body_json, &["fill"]) {
+        let fill = clean_str(&v, 16).to_lowercase();
+        ann.fill = if fill.is_empty() { "none".to_string() } else { fill };
+    }
+    if let Some(v) = parse_f64_opt(query, body_json, "stroke_width")? {
+        ann.stroke_width = v;
+    } else if let Some(v) = parse_f64_opt(query, body_json, "stroke")? {
+        ann.stroke_width = v;
+    }
+    if let Some(v) = parse_f64_opt(query, body_json, "font_size")? {
+        ann.font_size = v;
+    } else if let Some(v) = parse_f64_opt(query, body_json, "font")? {
+        ann.font_size = v;
+    }
+    crate::bench::validate_annotation(&mut ann)?;
+    Ok(ann)
 }
 
 fn default_designation_for(kind: WidgetKind, params: &crate::bench::WidgetParams) -> String {
@@ -656,6 +888,8 @@ fn catalog_json() -> String {
             &serde_json::json!({
                 "kind": kind.as_str(),
                 "label": kind.label_pt(),
+                "category": kind.category(),
+                "process": kind.process(),
                 "norm_group": kind.norm_group().as_str(),
                 "bool": kind.requires_bool(),
                 "designation": kind.default_designation(),
@@ -699,6 +933,8 @@ fn poll_state(sim: &mut Simulator) -> Result<String, String> {
                 scan,
                 &tags,
                 sim.bench.to_json_array(),
+                &sim.bench.connections_json(),
+                &sim.bench.annotations_json(),
                 &sim.view_background,
             ))
         }
@@ -714,6 +950,8 @@ fn empty_state_json(sim: &Simulator) -> String {
         0,
         &[],
         sim.bench.to_json_array(),
+        &sim.bench.connections_json(),
+        &sim.bench.annotations_json(),
         &sim.view_background,
     )
     .replacen(
@@ -801,9 +1039,15 @@ fn state_json(
     scan: u32,
     tags: &[TagWire],
     objects_json: String,
+    connections_json: &str,
+    annotations_json: &str,
     background: &str,
 ) -> String {
-    let background = if background == "paper" { "paper" } else { "dark" };
+    let background = match background {
+        "paper" => "paper",
+        "dark" => "dark",
+        _ => "gray",
+    };
     let mut out = String::new();
     out.push_str("{\"ok\":true,\"protocol\":");
     out.push_str(&PROTOCOL_VERSION.to_string());
@@ -832,6 +1076,10 @@ fn state_json(
     }
     out.push_str("],\"objects\":");
     out.push_str(&objects_json);
+    out.push_str(",\"connections\":");
+    out.push_str(connections_json);
+    out.push_str(",\"annotations\":");
+    out.push_str(annotations_json);
     out.push('}');
     out
 }
@@ -883,6 +1131,9 @@ mod tests {
         program.add_tag(Tag::new(2, "bomba", Value::Bool(false))).unwrap();
         program
             .add_tag(Tag::new(3, "temperatura", Value::Real(25.0)))
+            .unwrap();
+        program
+            .add_tag(Tag::new(4, "semaforo_vermelho", Value::Bool(false)))
             .unwrap();
         program
             .add_rung(Rung::with_elements(
@@ -979,7 +1230,13 @@ mod tests {
         );
         assert_eq!(status, 200);
         let catalog: serde_json::Value = serde_json::from_str(&body).unwrap();
-        assert_eq!(catalog.as_array().unwrap().len(), 32);
+        let items = catalog.as_array().unwrap();
+        assert_eq!(items.len(), 63);
+        let hyd = items.iter().find(|i| i["kind"] == "hyd_pump").unwrap();
+        assert_eq!(hyd["category"].as_str(), Some("hidraulica"));
+        let traf = items.iter().find(|i| i["kind"] == "traffic_light").unwrap();
+        assert_eq!(traf["category"].as_str(), Some("processos"));
+        assert_eq!(traf["process"].as_str(), Some("transito"));
 
         // Cria botão NF, chave de processo e cilindro DA.
         let (status, _, body) = route(
@@ -1149,5 +1406,221 @@ mod tests {
             &state,
         );
         assert_eq!(status, 400);
+    }
+
+    #[test]
+    fn connections_annotations_and_traffic_three_tags_work() {
+        let state = test_state();
+
+        // Cria dois objetos elétricos (lâmpada e bobina) para conectar.
+        let (status, _, body) = route("POST", "/api/objects", "kind=lamp&tag=2&x=100&y=100", "", &state);
+        assert_eq!(status, 200, "{body}");
+        let (status, _, body) = route("POST", "/api/objects", "kind=coil&tag=1&x=300&y=100", "", &state);
+        assert_eq!(status, 200, "{body}");
+        let state_json: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(state_json["objects"].as_array().unwrap().len(), 2);
+
+        // Conexão automática entre dois itens elétricos vira 'electrical'.
+        let (status, _, body) = route(
+            "POST",
+            "/api/connections",
+            "",
+            r#"{"from_object":1,"to_object":2,"kind":"auto"}"#,
+            &state,
+        );
+        assert_eq!(status, 200, "{body}");
+        let connected: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let conns = connected["connections"].as_array().unwrap();
+        assert_eq!(conns.len(), 1);
+        assert_eq!(conns[0]["kind"].as_str(), Some("electrical"));
+        assert_eq!(conns[0]["from"]["object"].as_u64(), Some(1));
+        assert_eq!(conns[0]["to"]["object"].as_u64(), Some(2));
+
+        // Duplicada, laço e referência inexistente são rejeitados.
+        for payload in [
+            r#"{"from_object":1,"to_object":2}"#,
+            r#"{"from_object":1,"to_object":1}"#,
+            r#"{"from_object":1,"to_object":999}"#,
+        ] {
+            let (status, _, _) = route("POST", "/api/connections", "", payload, &state);
+            assert_eq!(status, 400, "{payload}");
+        }
+
+        // Desenho: cria, atualiza, valida e remove.
+        let (status, _, body) = route(
+            "POST",
+            "/api/annotations",
+            "",
+            r##"{"kind":"rect","x":10,"y":20,"w":120,"h":80,"color":"#5aaaff","fill":"none","stroke_width":2,"font_size":16}"##,
+            &state,
+        );
+        assert_eq!(status, 200, "{body}");
+        let with_ann: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(with_ann["annotations"].as_array().unwrap().len(), 1);
+        assert_eq!(with_ann["annotations"][0]["kind"].as_str(), Some("rect"));
+        let (status, _, body) = route(
+            "POST",
+            "/api/annotations/update",
+            "",
+            r#"{"id":1,"x":42,"text":"Sala de controle"}"#,
+            &state,
+        );
+        assert_eq!(status, 200, "{body}");
+        let updated: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(updated["annotations"][0]["x"].as_f64(), Some(42.0));
+        let (status, _, _) = route(
+            "POST",
+            "/api/annotations",
+            "",
+            r#"{"kind":"triangle","x":0,"y":0,"w":10,"h":10}"#,
+            &state,
+        );
+        assert_eq!(status, 400);
+        let (status, _, _) = route(
+            "POST",
+            "/api/annotations",
+            "",
+            r#"{"kind":"rect","x":0,"y":0,"w":10,"h":10,"color":"azul"}"#,
+            &state,
+        );
+        assert_eq!(status, 400);
+
+        // Semáforo com três variáveis Bool (verde = tag_id, amarelo = tag2, vermelho = tag3).
+        let traffic_payload = r#"{"kind":"traffic_light","tag":1,"tag2":2,"tag3":4,"x":200,"y":200}"#;
+        let (status, _, body) = route("POST", "/api/objects", "", traffic_payload, &state);
+        assert_eq!(status, 200, "{body}");
+        let with_traffic: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let traffic = with_traffic["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|o| o["kind"] == "traffic_light")
+            .unwrap();
+        assert_eq!(traffic["tag_id"].as_u64(), Some(1));
+        assert_eq!(traffic["tag2_id"].as_u64(), Some(2));
+        assert_eq!(traffic["tag3_id"].as_u64(), Some(4));
+        assert_eq!(traffic["tag3_name"].as_str(), Some("semaforo_vermelho"));
+        // Variável numérica não é aceita como lâmpada do semáforo.
+        let bad_traffic = r#"{"kind":"traffic_light","tag":1,"tag2":2,"tag3":3}"#;
+        let (status, _, _) = route("POST", "/api/objects", "", bad_traffic, &state);
+        assert_eq!(status, 400);
+        let traffic_id = traffic["id"].as_u64().unwrap();
+        let update_red = format!(r#"{{"id":{traffic_id},"tag3":"none"}}"#);
+        let (status, _, body) = route("POST", "/api/objects/update", "", &update_red, &state);
+        assert_eq!(status, 200, "{body}");
+        let updated_traffic: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let t2 = updated_traffic["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|o| o["id"].as_u64() == Some(traffic_id))
+            .unwrap();
+        assert!(t2["tag3_id"].is_null());
+
+        // Exporta/importa instância preservando conexão, desenho e vínculos extras.
+        let exported = {
+            let sim = state.simulator.lock().unwrap();
+            sim.export_instance().unwrap()
+        };
+        assert!(exported.contains("\"connections\""));
+        assert!(exported.contains("\"annotations\""));
+        assert!(exported.contains("\"tag2_id\""));
+        assert!(exported.contains("electrical"));
+        let (status, _, body) = route("POST", "/api/instance", "", &exported, &state);
+        assert_eq!(status, 200, "{body}");
+        let imported: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(imported["connections"].as_array().unwrap().len(), 1);
+        assert_eq!(imported["annotations"].as_array().unwrap().len(), 1);
+        assert_eq!(imported["objects"].as_array().unwrap().len(), 3);
+
+        // Remover objeto remove conexões ligadas a ele; remover desenho.
+        let (status, _, body) = route("DELETE", "/api/objects", "id=1", "", &state);
+        assert_eq!(status, 200, "{body}");
+        let after_delete: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert!(after_delete["connections"].as_array().unwrap().is_empty());
+        let (status, _, body) = route("DELETE", "/api/annotations", "id=1", "", &state);
+        assert_eq!(status, 200, "{body}");
+        let after_ann: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert!(after_ann["annotations"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn examples_gallery_lists_and_imports_all_instances() {
+        let state = Arc::new(HttpState {
+            simulator: crate::shared(Simulator::new()),
+        });
+        let (status, _, body) = route("GET", "/api/examples", "", "", &state);
+        assert_eq!(status, 200, "{body}");
+        let list: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let items = list.as_array().unwrap();
+        assert_eq!(items.len(), 12);
+        let categories: std::collections::BTreeSet<&str> = items
+            .iter()
+            .filter_map(|i| i["category"].as_str())
+            .collect();
+        for expected in ["processos", "eletricos", "pneumaticos", "hidraulicos"] {
+            assert!(categories.contains(expected), "categoria {expected}");
+        }
+        for item in items {
+            let id = item["id"].as_str().unwrap();
+            let (status, _, raw) = route(
+                "GET",
+                "/api/examples/get",
+                &format!("id={id}"),
+                "",
+                &state,
+            );
+            assert_eq!(status, 200, "{id}: {raw}");
+            let doc: serde_json::Value = serde_json::from_str(&raw).unwrap();
+            assert_eq!(doc["format"].as_str(), Some("openlogic-sim-instance"));
+            assert!(doc["objects"].as_array().unwrap().len() >= 3, "{id} objetos");
+            assert!(!doc["connections"].as_array().unwrap().is_empty(), "{id} conexões");
+            assert!(!doc["annotations"].as_array().unwrap().is_empty(), "{id} desenhos");
+
+            let (status, _, opened) = route(
+                "POST",
+                "/api/examples/open",
+                &format!("id={id}"),
+                "",
+                &state,
+            );
+            assert_eq!(status, 200, "{id}: {opened}");
+            let opened_json: serde_json::Value = serde_json::from_str(&opened).unwrap();
+            assert_eq!(
+                opened_json["objects"].as_array().unwrap().len(),
+                doc["objects"].as_array().unwrap().len(),
+                "{id} importou os objetos"
+            );
+            assert_eq!(
+                opened_json["connections"].as_array().unwrap().len(),
+                doc["connections"].as_array().unwrap().len(),
+                "{id} importou as conexões"
+            );
+            assert_eq!(
+                opened_json["annotations"].as_array().unwrap().len(),
+                doc["annotations"].as_array().unwrap().len(),
+                "{id} importou os desenhos"
+            );
+            assert_eq!(opened_json["loaded"].as_bool(), Some(true), "{id} programa carregado");
+            let tag_names: std::collections::BTreeSet<String> = opened_json["tags"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|t| t["name"].as_str().map(str::to_string))
+                .collect();
+            for obj in doc["objects"].as_array().unwrap() {
+                for key in ["tag_name", "tag2_name", "tag3_name"] {
+                    if let Some(name) = obj[key].as_str() {
+                        if !name.is_empty() {
+                            assert!(tag_names.contains(name), "{id}: tag {name} ausente no programa");
+                        }
+                    }
+                }
+            }
+        }
+        let (status, _, _) = route("GET", "/api/examples/get", "id=nao_existe", "", &state);
+        assert_eq!(status, 404);
+        let (status, _, _) = route("POST", "/api/examples/open", "id=nao_existe", "", &state);
+        assert_eq!(status, 404);
     }
 }

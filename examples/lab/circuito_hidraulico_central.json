@@ -1,0 +1,417 @@
+{
+  "format": "openlogic-sim-instance",
+  "version": 1,
+  "view": {
+    "background": "dark"
+  },
+  "objects": [
+    {
+      "id": 1,
+      "kind": "hyd_pump",
+      "tag_id": 63,
+      "tag_name": "bomba_hidraulica",
+      "label": "Bomba hidráulica",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 54.0,
+      "x": 55.0,
+      "y": 110.0,
+      "group": null,
+      "designation": "HP-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 2,
+      "kind": "hyd_filter",
+      "tag_id": 64,
+      "tag_name": "saturacao_filtro",
+      "label": "Filtro (%)",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 52.0,
+      "x": 235.0,
+      "y": 115.0,
+      "group": null,
+      "designation": "HF-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "%",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 3,
+      "kind": "hyd_accumulator",
+      "tag_id": 65,
+      "tag_name": "pressao_acumulador",
+      "label": "Acumulador (bar)",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 56.0,
+      "x": 425.0,
+      "y": 100.0,
+      "group": null,
+      "designation": "HA-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "bar",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 4,
+      "kind": "hyd_relief_valve",
+      "tag_id": 66,
+      "tag_name": "valvula_alivio",
+      "label": "Válvula de alívio",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 52.0,
+      "x": 640.0,
+      "y": 110.0,
+      "group": null,
+      "designation": "HV-102",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 5,
+      "kind": "tank",
+      "tag_id": 70,
+      "tag_name": "nivel_oleo",
+      "label": "Reservatório (%)",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 58.0,
+      "x": 55.0,
+      "y": 375.0,
+      "group": null,
+      "designation": "TK-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "%",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#1d4ed8"
+      }
+    },
+    {
+      "id": 6,
+      "kind": "hyd_valve_4_3",
+      "tag_id": 67,
+      "tag_name": "valvula_43",
+      "label": "Válvula 4/3",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 46.0,
+      "x": 265.0,
+      "y": 370.0,
+      "group": null,
+      "designation": "HV-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 7,
+      "kind": "hyd_cylinder",
+      "tag_id": 68,
+      "tag_name": "cilindro_hidraulico",
+      "label": "Cilindro hidráulico",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 58.0,
+      "x": 510.0,
+      "y": 370.0,
+      "group": null,
+      "designation": "HY-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 8,
+      "kind": "hyd_motor",
+      "tag_id": 69,
+      "tag_name": "motor_hidraulico",
+      "label": "Motor hidráulico",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 48.0,
+      "x": 700.0,
+      "y": 370.0,
+      "group": null,
+      "designation": "HM-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": 1,
+      "from": {
+        "object": 5,
+        "port": ""
+      },
+      "to": {
+        "object": 1,
+        "port": ""
+      },
+      "kind": "link",
+      "label": ""
+    },
+    {
+      "id": 2,
+      "from": {
+        "object": 1,
+        "port": ""
+      },
+      "to": {
+        "object": 2,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 3,
+      "from": {
+        "object": 2,
+        "port": ""
+      },
+      "to": {
+        "object": 3,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 4,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 4,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 5,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 6,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 6,
+      "from": {
+        "object": 6,
+        "port": ""
+      },
+      "to": {
+        "object": 7,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 7,
+      "from": {
+        "object": 6,
+        "port": ""
+      },
+      "to": {
+        "object": 8,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "kind": "rect",
+      "x": 24.0,
+      "y": 68.0,
+      "w": 786.0,
+      "h": 618.0,
+      "text": "",
+      "color": "#334155",
+      "fill": "none",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 2,
+      "kind": "text",
+      "x": 42.0,
+      "y": 16.0,
+      "w": 700.0,
+      "h": 28.0,
+      "text": "Circuito hidráulico · Central com acumulador",
+      "color": "#e2e8f0",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 20.0
+    },
+    {
+      "id": 3,
+      "kind": "text",
+      "x": 42.0,
+      "y": 45.0,
+      "w": 760.0,
+      "h": 18.0,
+      "text": "Reservatório → bomba → filtro → acumulador → válvula 4/3 → cilindro / motor",
+      "color": "#94a3b8",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 12.0
+    },
+    {
+      "id": 4,
+      "kind": "text",
+      "x": 42.0,
+      "y": 694.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Lógica: bomba ligada aciona o motor hidráulico; válvula 4/3 aciona o cilindro.",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 5,
+      "kind": "text",
+      "x": 42.0,
+      "y": 711.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Alívio protege o circuito; filtro e acumulador têm indicação analógica. Programa do exemplo (carregado automaticamente).",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    }
+  ]
+}

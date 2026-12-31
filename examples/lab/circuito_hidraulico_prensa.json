@@ -1,0 +1,373 @@
+{
+  "format": "openlogic-sim-instance",
+  "version": 1,
+  "view": {
+    "background": "dark"
+  },
+  "objects": [
+    {
+      "id": 1,
+      "kind": "hyd_pump",
+      "tag_id": 71,
+      "tag_name": "bomba_prensa",
+      "label": "Bomba da prensa",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 54.0,
+      "x": 55.0,
+      "y": 105.0,
+      "group": null,
+      "designation": "HP-102",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 2,
+      "kind": "hyd_filter",
+      "tag_id": 72,
+      "tag_name": "saturacao_filtro_prensa",
+      "label": "Filtro (%)",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 52.0,
+      "x": 240.0,
+      "y": 110.0,
+      "group": null,
+      "designation": "HF-102",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "%",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 3,
+      "kind": "hyd_accumulator",
+      "tag_id": 73,
+      "tag_name": "pressao_prensa",
+      "label": "Acumulador (bar)",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 56.0,
+      "x": 425.0,
+      "y": 100.0,
+      "group": null,
+      "designation": "HA-102",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "bar",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 4,
+      "kind": "hyd_relief_valve",
+      "tag_id": 74,
+      "tag_name": "alivio_prensa",
+      "label": "Válvula de alívio",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 52.0,
+      "x": 640.0,
+      "y": 110.0,
+      "group": null,
+      "designation": "HV-103",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 5,
+      "kind": "hyd_valve_4_3",
+      "tag_id": 75,
+      "tag_name": "valvula_prensa",
+      "label": "Válvula 4/3",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 46.0,
+      "x": 280.0,
+      "y": 360.0,
+      "group": null,
+      "designation": "HV-104",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 6,
+      "kind": "hyd_cylinder",
+      "tag_id": 76,
+      "tag_name": "cilindro_prensa",
+      "label": "Cilindro da prensa",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f97316",
+      "size": 62.0,
+      "x": 535.0,
+      "y": 355.0,
+      "group": null,
+      "designation": "HY-102",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 7,
+      "kind": "lamp",
+      "tag_id": 77,
+      "tag_name": "luz_pressao",
+      "label": "Pressão atingida",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 48.0,
+      "x": 120.0,
+      "y": 540.0,
+      "group": null,
+      "designation": "-H1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": 1,
+      "from": {
+        "object": 1,
+        "port": ""
+      },
+      "to": {
+        "object": 2,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 2,
+      "from": {
+        "object": 2,
+        "port": ""
+      },
+      "to": {
+        "object": 3,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 3,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 4,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 4,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 5,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 5,
+      "from": {
+        "object": 5,
+        "port": ""
+      },
+      "to": {
+        "object": 6,
+        "port": ""
+      },
+      "kind": "hydraulic",
+      "label": ""
+    },
+    {
+      "id": 6,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 7,
+        "port": ""
+      },
+      "kind": "link",
+      "label": ""
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "kind": "rect",
+      "x": 24.0,
+      "y": 68.0,
+      "w": 786.0,
+      "h": 618.0,
+      "text": "",
+      "color": "#334155",
+      "fill": "none",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 2,
+      "kind": "text",
+      "x": 42.0,
+      "y": 16.0,
+      "w": 700.0,
+      "h": 28.0,
+      "text": "Circuito hidráulico · Prensa com acumulador",
+      "color": "#e2e8f0",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 20.0
+    },
+    {
+      "id": 3,
+      "kind": "text",
+      "x": 42.0,
+      "y": 45.0,
+      "w": 760.0,
+      "h": 18.0,
+      "text": "Bomba → filtro → acumulador → válvula 4/3 → cilindro da prensa (alívio intertravado)",
+      "color": "#94a3b8",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 12.0
+    },
+    {
+      "id": 4,
+      "kind": "text",
+      "x": 42.0,
+      "y": 694.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Lógica: válvula 4/3 aciona o cilindro se o alívio estiver fechado; pressão >= 70 bar acende a luz.",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 5,
+      "kind": "text",
+      "x": 42.0,
+      "y": 711.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Ajuste pressao_prensa nas variáveis para ver a luz de pressão. Programa do exemplo (carregado automaticamente).",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    }
+  ]
+}

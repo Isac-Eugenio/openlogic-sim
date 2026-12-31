@@ -5,6 +5,7 @@
 //! O `CoreService` aqui é a implementação do "ESP32 virtual".
 
 pub mod bench;
+pub mod examples;
 pub mod http;
 pub mod loader;
 pub mod server;
@@ -101,7 +102,7 @@ impl Default for Simulator {
             gpio: VirtualGpio::default(),
             bench: Bench::new(),
             tick_ms: 20.0,
-            view_background: "dark".to_string(),
+            view_background: "gray".to_string(),
         }
     }
 }
@@ -309,7 +310,10 @@ impl Simulator {
                 Planned::Write { tag: tag_id, value: Value::Bool(true) }
             }
             "toggle" => match kind {
-                WidgetKind::Switch | WidgetKind::Breaker => {
+                WidgetKind::Switch
+                | WidgetKind::Breaker
+                | WidgetKind::LimitSwitch
+                | WidgetKind::PressureSwitch => {
                     let w = self.bench.get_mut(id).unwrap();
                     w.switch_out = !w.switch_out;
                     Planned::Write { tag: tag_id, value: Value::Bool(w.switch_out) }
@@ -325,18 +329,13 @@ impl Simulator {
                     w.pressed = !w.pressed;
                     Planned::Write { tag: tag_id, value: Value::Bool(w.pressed) }
                 }
-                WidgetKind::Valve
-                | WidgetKind::Valve3_2
-                | WidgetKind::Valve5_2
-                | WidgetKind::Motor
-                | WidgetKind::Pump
-                | WidgetKind::PumpSuction
-                | WidgetKind::PumpDischarge
-                | WidgetKind::WellPump
-                | WidgetKind::Lamp
-                | WidgetKind::Sinaleira
-                | WidgetKind::CylinderSa
-                | WidgetKind::CylinderDa => {
+                other
+                    if other.requires_bool()
+                        && !matches!(
+                            other,
+                            WidgetKind::Button | WidgetKind::ButtonNc | WidgetKind::Botoeira
+                        ) =>
+                {
                     let current = match self.read_tag(tag_id) {
                         Some(Value::Bool(v)) => v,
                         _ => return Err("variável Bool não encontrada para alternar".to_string()),
@@ -410,7 +409,8 @@ impl Simulator {
                 background: self.view_background.clone(),
             },
             objects: self.bench.widgets().to_vec(),
-            connections: Vec::new(),
+            connections: self.bench.connections().to_vec(),
+            annotations: self.bench.annotations().to_vec(),
         };
         serde_json::to_string_pretty(&doc)
             .map_err(|err| format!("falha ao serializar instância: {err}"))
@@ -432,11 +432,19 @@ impl Simulator {
                 doc.version
             ));
         }
-        if doc.view.background != "dark" && doc.view.background != "paper" {
-            return Err("view.background deve ser 'dark' ou 'paper'".to_string());
+        if !matches!(doc.view.background.as_str(), "gray" | "dark" | "paper") {
+            return Err(
+                "view.background deve ser 'gray', 'dark' ou 'paper'".to_string(),
+            );
         }
         if doc.objects.len() > 500 {
             return Err("instância excede o limite de 500 objetos".to_string());
+        }
+        if doc.connections.len() > 2000 {
+            return Err("instância excede o limite de 2000 conexões".to_string());
+        }
+        if doc.annotations.len() > 2000 {
+            return Err("instância excede o limite de 2000 desenhos".to_string());
         }
 
         let tags = self.tag_wires();
@@ -523,6 +531,42 @@ impl Simulator {
                 }
             }
 
+            if obj.kind == WidgetKind::TrafficLight {
+                if let Some(tag_list) = &tags {
+                    for (slot_id, slot_name) in [
+                        (&mut obj.tag2_id, &mut obj.tag2_name),
+                        (&mut obj.tag3_id, &mut obj.tag3_name),
+                    ] {
+                        let resolved = slot_id
+                            .and_then(|id| resolve_tag(id, slot_name, tag_list))
+                            .or_else(|| {
+                                if slot_name.trim().is_empty() {
+                                    None
+                                } else {
+                                    tag_list
+                                        .iter()
+                                        .find(|t| t.name.as_str() == slot_name.trim())
+                                }
+                            });
+                        if let Some(tag) = resolved {
+                            if tag.data_type != DataType::Bool {
+                                return Err(format!(
+                                    "objeto {}: variável do semáforo deve ser Bool",
+                                    obj.id
+                                ));
+                            }
+                            *slot_id = Some(tag.id);
+                            *slot_name = tag.name.as_str().to_string();
+                        }
+                    }
+                }
+            } else {
+                obj.tag2_id = None;
+                obj.tag2_name.clear();
+                obj.tag3_id = None;
+                obj.tag3_name.clear();
+            }
+
             obj.designation = clean_text(&obj.designation, 32);
             if obj.designation.is_empty() {
                 obj.designation = obj.kind.default_designation().to_string();
@@ -549,7 +593,43 @@ impl Simulator {
             validated.push(obj);
         }
 
+        let kind_by_id: std::collections::BTreeMap<u32, WidgetKind> = validated
+            .iter()
+            .map(|w| (w.id, w.kind))
+            .collect();
+        let mut seen_conn_ids = BTreeSet::new();
+        let mut validated_connections = Vec::with_capacity(doc.connections.len());
+        for mut conn in doc.connections {
+            if conn.id == 0 || !seen_conn_ids.insert(conn.id) {
+                return Err(format!(
+                    "id de conexão inválido ou duplicado: {}",
+                    conn.id
+                ));
+            }
+            let from_kind = *kind_by_id
+                .get(&conn.from.object)
+                .ok_or_else(|| format!("conexão {}: objeto de origem {} não existe", conn.id, conn.from.object))?;
+            let to_kind = *kind_by_id
+                .get(&conn.to.object)
+                .ok_or_else(|| format!("conexão {}: objeto de destino {} não existe", conn.id, conn.to.object))?;
+            crate::bench::normalize_connection(&mut conn, from_kind, to_kind)
+                .map_err(|err| format!("conexão {}: {err}", conn.id))?;
+            validated_connections.push(conn);
+        }
+
+        let mut seen_ann_ids = BTreeSet::new();
+        let mut validated_annotations = Vec::with_capacity(doc.annotations.len());
+        for mut ann in doc.annotations {
+            if ann.id == 0 || !seen_ann_ids.insert(ann.id) {
+                return Err(format!("id de desenho inválido ou duplicado: {}", ann.id));
+            }
+            crate::bench::validate_annotation(&mut ann)?;
+            validated_annotations.push(ann);
+        }
+
         self.bench.replace_all(validated);
+        self.bench.replace_connections(validated_connections);
+        self.bench.replace_annotations(validated_annotations);
         self.view_background = doc.view.background;
         Ok(())
     }

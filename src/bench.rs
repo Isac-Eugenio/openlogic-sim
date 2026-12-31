@@ -12,13 +12,15 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::VirtualGpio;
 
-/// Família normativa usada no filtro da paleta.
+/// Família normativa de referência (campo `norm_group` do catálogo).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NormGroup {
     Eletrica,
     Pid,
     Pneumatica,
     Saneamento,
+    Hidraulica,
+    Automacao,
 }
 
 impl NormGroup {
@@ -28,6 +30,8 @@ impl NormGroup {
             Self::Pid => "pid",
             Self::Pneumatica => "pneumatica",
             Self::Saneamento => "saneamento",
+            Self::Hidraulica => "hidraulica",
+            Self::Automacao => "automacao",
         }
     }
 }
@@ -112,10 +116,48 @@ pub enum WidgetKind {
     PumpSuction,
     PumpDischarge,
     WellPump,
+    // 8 elétricos
+    Coil,
+    MotorDc,
+    ServoMotor,
+    Fan,
+    LimitSwitch,
+    PressureSwitch,
+    Sinaleira3,
+    Buzzer,
+    // 4 pneumáticos
+    Compressor,
+    AirReceiver,
+    FlowControlValve,
+    VacuumGenerator,
+    // 7 hidráulicos
+    HydPump,
+    HydMotor,
+    HydCylinder,
+    HydValve4_3,
+    HydReliefValve,
+    HydAccumulator,
+    HydFilter,
+    // 3 silo
+    BucketElevator,
+    ScrewConveyor,
+    RotaryValve,
+    // 3 saneamento
+    Screen,
+    Blower,
+    Clarifier,
+    // 3 produção
+    Mixer,
+    Conveyor,
+    FillingMachine,
+    // 3 trânsito
+    TrafficLight,
+    Barrier,
+    LoopDetector,
 }
 
 impl WidgetKind {
-    pub const ALL: [Self; 32] = [
+    pub const ALL: [Self; 63] = [
         Self::Button,
         Self::Switch,
         Self::Lamp,
@@ -148,6 +190,37 @@ impl WidgetKind {
         Self::PumpSuction,
         Self::PumpDischarge,
         Self::WellPump,
+        Self::Coil,
+        Self::MotorDc,
+        Self::ServoMotor,
+        Self::Fan,
+        Self::LimitSwitch,
+        Self::PressureSwitch,
+        Self::Sinaleira3,
+        Self::Buzzer,
+        Self::Compressor,
+        Self::AirReceiver,
+        Self::FlowControlValve,
+        Self::VacuumGenerator,
+        Self::HydPump,
+        Self::HydMotor,
+        Self::HydCylinder,
+        Self::HydValve4_3,
+        Self::HydReliefValve,
+        Self::HydAccumulator,
+        Self::HydFilter,
+        Self::BucketElevator,
+        Self::ScrewConveyor,
+        Self::RotaryValve,
+        Self::Screen,
+        Self::Blower,
+        Self::Clarifier,
+        Self::Mixer,
+        Self::Conveyor,
+        Self::FillingMachine,
+        Self::TrafficLight,
+        Self::Barrier,
+        Self::LoopDetector,
     ];
 
     pub fn parse(raw: &str) -> Option<Self> {
@@ -184,6 +257,37 @@ impl WidgetKind {
             "pump_suction" => Some(Self::PumpSuction),
             "pump_discharge" => Some(Self::PumpDischarge),
             "well_pump" => Some(Self::WellPump),
+            "coil" => Some(Self::Coil),
+            "motor_dc" => Some(Self::MotorDc),
+            "servo_motor" => Some(Self::ServoMotor),
+            "fan" => Some(Self::Fan),
+            "limit_switch" => Some(Self::LimitSwitch),
+            "pressure_switch" => Some(Self::PressureSwitch),
+            "sinaleira_3" => Some(Self::Sinaleira3),
+            "buzzer" => Some(Self::Buzzer),
+            "compressor" => Some(Self::Compressor),
+            "air_receiver" => Some(Self::AirReceiver),
+            "flow_control_valve" => Some(Self::FlowControlValve),
+            "vacuum_generator" => Some(Self::VacuumGenerator),
+            "hyd_pump" => Some(Self::HydPump),
+            "hyd_motor" => Some(Self::HydMotor),
+            "hyd_cylinder" => Some(Self::HydCylinder),
+            "hyd_valve_4_3" => Some(Self::HydValve4_3),
+            "hyd_relief_valve" => Some(Self::HydReliefValve),
+            "hyd_accumulator" => Some(Self::HydAccumulator),
+            "hyd_filter" => Some(Self::HydFilter),
+            "bucket_elevator" => Some(Self::BucketElevator),
+            "screw_conveyor" => Some(Self::ScrewConveyor),
+            "rotary_valve" => Some(Self::RotaryValve),
+            "screen" => Some(Self::Screen),
+            "blower" => Some(Self::Blower),
+            "clarifier" => Some(Self::Clarifier),
+            "mixer" => Some(Self::Mixer),
+            "conveyor" => Some(Self::Conveyor),
+            "filling_machine" => Some(Self::FillingMachine),
+            "traffic_light" => Some(Self::TrafficLight),
+            "barrier" => Some(Self::Barrier),
+            "loop_detector" => Some(Self::LoopDetector),
             _ => None,
         }
     }
@@ -222,6 +326,37 @@ impl WidgetKind {
             Self::PumpSuction => "pump_suction",
             Self::PumpDischarge => "pump_discharge",
             Self::WellPump => "well_pump",
+            Self::Coil => "coil",
+            Self::MotorDc => "motor_dc",
+            Self::ServoMotor => "servo_motor",
+            Self::Fan => "fan",
+            Self::LimitSwitch => "limit_switch",
+            Self::PressureSwitch => "pressure_switch",
+            Self::Sinaleira3 => "sinaleira_3",
+            Self::Buzzer => "buzzer",
+            Self::Compressor => "compressor",
+            Self::AirReceiver => "air_receiver",
+            Self::FlowControlValve => "flow_control_valve",
+            Self::VacuumGenerator => "vacuum_generator",
+            Self::HydPump => "hyd_pump",
+            Self::HydMotor => "hyd_motor",
+            Self::HydCylinder => "hyd_cylinder",
+            Self::HydValve4_3 => "hyd_valve_4_3",
+            Self::HydReliefValve => "hyd_relief_valve",
+            Self::HydAccumulator => "hyd_accumulator",
+            Self::HydFilter => "hyd_filter",
+            Self::BucketElevator => "bucket_elevator",
+            Self::ScrewConveyor => "screw_conveyor",
+            Self::RotaryValve => "rotary_valve",
+            Self::Screen => "screen",
+            Self::Blower => "blower",
+            Self::Clarifier => "clarifier",
+            Self::Mixer => "mixer",
+            Self::Conveyor => "conveyor",
+            Self::FillingMachine => "filling_machine",
+            Self::TrafficLight => "traffic_light",
+            Self::Barrier => "barrier",
+            Self::LoopDetector => "loop_detector",
         }
     }
 
@@ -248,6 +383,33 @@ impl WidgetKind {
                 | Self::PumpSuction
                 | Self::PumpDischarge
                 | Self::WellPump
+                | Self::Coil
+                | Self::MotorDc
+                | Self::ServoMotor
+                | Self::Fan
+                | Self::LimitSwitch
+                | Self::PressureSwitch
+                | Self::Sinaleira3
+                | Self::Buzzer
+                | Self::Compressor
+                | Self::FlowControlValve
+                | Self::VacuumGenerator
+                | Self::HydPump
+                | Self::HydMotor
+                | Self::HydCylinder
+                | Self::HydValve4_3
+                | Self::HydReliefValve
+                | Self::BucketElevator
+                | Self::ScrewConveyor
+                | Self::RotaryValve
+                | Self::Screen
+                | Self::Blower
+                | Self::Mixer
+                | Self::Conveyor
+                | Self::FillingMachine
+                | Self::TrafficLight
+                | Self::Barrier
+                | Self::LoopDetector
         )
     }
 
@@ -256,6 +418,69 @@ impl WidgetKind {
             data_type == DataType::Bool
         } else {
             data_type != DataType::Bool
+        }
+    }
+
+
+    /// Categoria de topo usada na paleta e no filtro da bancada.
+    pub fn category(self) -> &'static str {
+        match self {
+            Self::Button
+            | Self::Switch
+            | Self::Lamp
+            | Self::Potentiometer
+            | Self::Motor
+            | Self::Botoeira
+            | Self::Sinaleira
+            | Self::ButtonNc
+            | Self::EmergencyStop
+            | Self::Breaker
+            | Self::ProximitySensor
+            | Self::Coil
+            | Self::MotorDc
+            | Self::ServoMotor
+            | Self::Fan
+            | Self::LimitSwitch
+            | Self::PressureSwitch
+            | Self::Sinaleira3
+            | Self::Buzzer => "eletrica",
+            Self::Valve3_2
+            | Self::Valve5_2
+            | Self::CylinderSa
+            | Self::CylinderDa
+            | Self::Frl
+            | Self::Compressor
+            | Self::AirReceiver
+            | Self::FlowControlValve
+            | Self::VacuumGenerator => "pneumatica",
+            Self::HydPump
+            | Self::HydMotor
+            | Self::HydCylinder
+            | Self::HydValve4_3
+            | Self::HydReliefValve
+            | Self::HydAccumulator
+            | Self::HydFilter => "hidraulica",
+            _ => "processos",
+        }
+    }
+
+    /// Subprocesso quando a categoria é `processos` (vazio nas demais).
+    pub fn process(self) -> &'static str {
+        match self {
+            Self::Silo
+            | Self::BucketElevator
+            | Self::ScrewConveyor
+            | Self::RotaryValve => "silo",
+            Self::PumpSuction
+            | Self::PumpDischarge
+            | Self::WellPump
+            | Self::Screen
+            | Self::Blower
+            | Self::Clarifier => "saneamento",
+            Self::Mixer | Self::Conveyor | Self::FillingMachine => "producao",
+            Self::TrafficLight | Self::Barrier | Self::LoopDetector => "transito",
+            other if other.category() == "processos" => "instrumentacao",
+            _ => "",
         }
     }
 
@@ -271,12 +496,24 @@ impl WidgetKind {
             | Self::ButtonNc
             | Self::EmergencyStop
             | Self::Breaker
-            | Self::ProximitySensor => NormGroup::Eletrica,
+            | Self::ProximitySensor
+            | Self::Coil
+            | Self::MotorDc
+            | Self::ServoMotor
+            | Self::Fan
+            | Self::LimitSwitch
+            | Self::PressureSwitch
+            | Self::Sinaleira3
+            | Self::Buzzer => NormGroup::Eletrica,
             Self::Valve3_2
             | Self::Valve5_2
             | Self::CylinderSa
             | Self::CylinderDa
-            | Self::Frl => NormGroup::Pneumatica,
+            | Self::Frl
+            | Self::Compressor
+            | Self::AirReceiver
+            | Self::FlowControlValve
+            | Self::VacuumGenerator => NormGroup::Pneumatica,
             Self::Counter
             | Self::Gauge
             | Self::Slider
@@ -288,11 +525,30 @@ impl WidgetKind {
             | Self::ControlValve
             | Self::Pump
             | Self::Manometer
-            | Self::ProcessSwitch => NormGroup::Pid,
-            Self::Silo
-            | Self::PumpSuction
+            | Self::ProcessSwitch
+            | Self::Silo
+            | Self::BucketElevator
+            | Self::ScrewConveyor
+            | Self::RotaryValve
+            | Self::Mixer
+            | Self::Conveyor
+            | Self::FillingMachine => NormGroup::Pid,
+            Self::PumpSuction
             | Self::PumpDischarge
-            | Self::WellPump => NormGroup::Saneamento,
+            | Self::WellPump
+            | Self::Screen
+            | Self::Blower
+            | Self::Clarifier => NormGroup::Saneamento,
+            Self::HydPump
+            | Self::HydMotor
+            | Self::HydCylinder
+            | Self::HydValve4_3
+            | Self::HydReliefValve
+            | Self::HydAccumulator
+            | Self::HydFilter => NormGroup::Hidraulica,
+            Self::TrafficLight | Self::Barrier | Self::LoopDetector => {
+                NormGroup::Automacao
+            }
         }
     }
 
@@ -330,6 +586,37 @@ impl WidgetKind {
             Self::PumpSuction => "Bomba de sucção",
             Self::PumpDischarge => "Bomba de recalque",
             Self::WellPump => "Bomba de poço",
+            Self::Coil => "Bobina / contator",
+            Self::MotorDc => "Motor CC",
+            Self::ServoMotor => "Servo motor",
+            Self::Fan => "Ventilador / exaustor",
+            Self::LimitSwitch => "Chave fim de curso",
+            Self::PressureSwitch => "Pressostato",
+            Self::Sinaleira3 => "Torre luminosa tripla",
+            Self::Buzzer => "Sinaleiro sonoro",
+            Self::Compressor => "Compressor de ar",
+            Self::AirReceiver => "Reservatório de ar",
+            Self::FlowControlValve => "Válvula de fluxo unidirecional",
+            Self::VacuumGenerator => "Gerador de vácuo",
+            Self::HydPump => "Bomba hidráulica",
+            Self::HydMotor => "Motor hidráulico",
+            Self::HydCylinder => "Cilindro hidráulico dupla ação",
+            Self::HydValve4_3 => "Válvula direcional 4/3 vias",
+            Self::HydReliefValve => "Válvula de alívio",
+            Self::HydAccumulator => "Acumulador hidráulico",
+            Self::HydFilter => "Filtro hidráulico",
+            Self::BucketElevator => "Elevador de caçambas",
+            Self::ScrewConveyor => "Rosca transportadora",
+            Self::RotaryValve => "Válvula rotativa (eclusa)",
+            Self::Screen => "Gradeamento / peneira",
+            Self::Blower => "Soprador / aerador",
+            Self::Clarifier => "Decantador / sedimentador",
+            Self::Mixer => "Misturador / agitador",
+            Self::Conveyor => "Esteira transportadora",
+            Self::FillingMachine => "Envasadora / dosadora",
+            Self::TrafficLight => "Semáforo veicular",
+            Self::Barrier => "Cancela automática",
+            Self::LoopDetector => "Detector de laço indutivo",
         }
     }
 
@@ -367,6 +654,37 @@ impl WidgetKind {
             Self::PumpSuction => "BS-101",
             Self::PumpDischarge => "BR-101",
             Self::WellPump => "BP-101",
+            Self::Coil => "-K1",
+            Self::MotorDc => "-M2",
+            Self::ServoMotor => "-M3",
+            Self::Fan => "-M4",
+            Self::LimitSwitch => "-S4",
+            Self::PressureSwitch => "-S5",
+            Self::Sinaleira3 => "-HL2",
+            Self::Buzzer => "-H2",
+            Self::Compressor => "1C1",
+            Self::AirReceiver => "1T1",
+            Self::FlowControlValve => "1V2",
+            Self::VacuumGenerator => "1G1",
+            Self::HydPump => "HP-101",
+            Self::HydMotor => "HM-101",
+            Self::HydCylinder => "HY-101",
+            Self::HydValve4_3 => "HV-101",
+            Self::HydReliefValve => "HV-102",
+            Self::HydAccumulator => "HA-101",
+            Self::HydFilter => "HF-101",
+            Self::BucketElevator => "BE-101",
+            Self::ScrewConveyor => "SC-101",
+            Self::RotaryValve => "RV-101",
+            Self::Screen => "GR-101",
+            Self::Blower => "BL-101",
+            Self::Clarifier => "DC-101",
+            Self::Mixer => "MX-101",
+            Self::Conveyor => "CV-101",
+            Self::FillingMachine => "FM-101",
+            Self::TrafficLight => "TL-101",
+            Self::Barrier => "BG-101",
+            Self::LoopDetector => "LD-101",
         }
     }
 
@@ -380,12 +698,14 @@ impl WidgetKind {
                 | Self::Botoeira
                 | Self::EmergencyStop
                 | Self::Breaker
+                | Self::LimitSwitch
+                | Self::PressureSwitch
                 | Self::ProximitySensor
         )
     }
 
     pub fn is_cylinder(self) -> bool {
-        matches!(self, Self::CylinderSa | Self::CylinderDa)
+        matches!(self, Self::CylinderSa | Self::CylinderDa | Self::HydCylinder)
     }
 
     pub fn ports(self) -> &'static [PortSpec] {
@@ -395,30 +715,60 @@ impl WidgetKind {
             | Self::Botoeira
             | Self::ButtonNc
             | Self::EmergencyStop
-            | Self::ProximitySensor => PORT_SWITCH_2,
-            Self::Breaker => PORT_SWITCH_2,
+            | Self::ProximitySensor
+            | Self::Breaker
+            | Self::LimitSwitch
+            | Self::PressureSwitch
+            | Self::LoopDetector => PORT_SWITCH_2,
             Self::Lamp
             | Self::Sinaleira
+            | Self::Sinaleira3
+            | Self::Buzzer
             | Self::Counter
             | Self::Gauge
             | Self::Speedometer
             | Self::Tank
             | Self::Silo
             | Self::Thermometer
-            | Self::Manometer => PORT_IN,
+            | Self::Manometer
+            | Self::Clarifier
+            | Self::TrafficLight => PORT_IN,
             Self::Slider | Self::Potentiometer | Self::Incrementer => PORT_OUT,
             Self::Motor
+            | Self::MotorDc
+            | Self::ServoMotor
+            | Self::Fan
+            | Self::Coil
             | Self::Pump
             | Self::PumpSuction
             | Self::PumpDischarge
             | Self::WellPump
-            | Self::Valve => PORT_OUT,
+            | Self::Compressor
+            | Self::Blower
+            | Self::Valve
+            | Self::Mixer
+            | Self::Conveyor
+            | Self::FillingMachine
+            | Self::Barrier => PORT_OUT,
             Self::Valve3_2 => PORT_PNEU_3_2,
             Self::Valve5_2 => PORT_PNEU_5_2,
             Self::CylinderSa => &PORT_PNEU_3_2[..1], // 1 porta de ar na câmara traseira
-            Self::CylinderDa => PORT_CYL,
-            Self::Frl => PORT_INLINE,
-            Self::ControlValve => PORT_INLINE,
+            Self::CylinderDa | Self::HydCylinder => PORT_CYL,
+            Self::Frl
+            | Self::AirReceiver
+            | Self::FlowControlValve
+            | Self::VacuumGenerator
+            | Self::HydPump
+            | Self::HydMotor
+            | Self::HydValve4_3
+            | Self::HydReliefValve
+            | Self::HydAccumulator
+            | Self::HydFilter
+            | Self::BucketElevator
+            | Self::ScrewConveyor
+            | Self::RotaryValve
+            | Self::Screen
+            | Self::ControlValve => PORT_INLINE,
             Self::ProcessSwitch => PORT_OUT,
         }
     }
@@ -565,6 +915,15 @@ pub struct Widget {
     pub source_tag_id: Option<TagId>,
     #[serde(default)]
     pub source_tag_name: String,
+    /// Semáforo: variável do amarelo (tag_id = verde; tag3_id = vermelho).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tag2_id: Option<TagId>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub tag2_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tag3_id: Option<TagId>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub tag3_name: String,
     #[serde(default)]
     pub params: WidgetParams,
     /// Runtime: botão pressionado / alvo presente no sensor / estado lógico interno.
@@ -604,6 +963,10 @@ impl Widget {
 pub struct Bench {
     widgets: Vec<Widget>,
     next_id: u32,
+    connections: Vec<Connection>,
+    next_connection_id: u32,
+    annotations: Vec<Annotation>,
+    next_annotation_id: u32,
 }
 
 impl Bench {
@@ -611,6 +974,10 @@ impl Bench {
         Self {
             widgets: Vec::new(),
             next_id: 1,
+            connections: Vec::new(),
+            next_connection_id: 1,
+            annotations: Vec::new(),
+            next_annotation_id: 1,
         }
     }
 
@@ -656,6 +1023,10 @@ impl Bench {
             designation,
             source_tag_id: None,
             source_tag_name: String::new(),
+            tag2_id: None,
+            tag2_name: String::new(),
+            tag3_id: None,
+            tag3_name: String::new(),
             params: WidgetParams::default(),
             pressed: false,
             latched: false,
@@ -677,6 +1048,120 @@ impl Bench {
         let max_id = widgets.iter().map(|w| w.id).max().unwrap_or(0);
         self.next_id = max_id.saturating_add(1);
         self.widgets = widgets;
+        self.connections.clear();
+        self.next_connection_id = 1;
+        self.annotations.clear();
+        self.next_annotation_id = 1;
+    }
+
+    pub fn connections(&self) -> &[Connection] {
+        &self.connections
+    }
+
+    pub fn connections_json(&self) -> String {
+        serde_json::to_string(&self.connections).unwrap_or_else(|_| "[]".to_string())
+    }
+
+    pub fn annotations(&self) -> &[Annotation] {
+        &self.annotations
+    }
+
+    pub fn annotations_json(&self) -> String {
+        serde_json::to_string(&self.annotations).unwrap_or_else(|_| "[]".to_string())
+    }
+
+    fn alloc_connection_id(&mut self) -> u32 {
+        let max_existing = self.connections.iter().map(|c| c.id).max().unwrap_or(0);
+        let id = self.next_connection_id.max(max_existing + 1).max(1);
+        self.next_connection_id = id.saturating_add(1);
+        id
+    }
+
+    fn alloc_annotation_id(&mut self) -> u32 {
+        let max_existing = self.annotations.iter().map(|a| a.id).max().unwrap_or(0);
+        let id = self.next_annotation_id.max(max_existing + 1).max(1);
+        self.next_annotation_id = id.saturating_add(1);
+        id
+    }
+
+    pub fn add_connection(
+        &mut self,
+        mut conn: Connection,
+    ) -> Result<Connection, String> {
+        let from_obj = self
+            .widgets
+            .iter()
+            .find(|w| w.id == conn.from.object)
+            .ok_or_else(|| format!("objeto de origem {} não encontrado", conn.from.object))?;
+        let to_obj = self
+            .widgets
+            .iter()
+            .find(|w| w.id == conn.to.object)
+            .ok_or_else(|| format!("objeto de destino {} não encontrado", conn.to.object))?;
+        if conn.from.object == conn.to.object {
+            return Err("não é possível ligar um item a ele mesmo".to_string());
+        }
+        conn.from.port = clean_connection_port(&from_obj.kind, &conn.from.port)?;
+        conn.to.port = clean_connection_port(&to_obj.kind, &conn.to.port)?;
+        let requested = conn.kind.trim().to_lowercase();
+        conn.kind = match requested.as_str() {
+            "" | "auto" => auto_connection_kind(from_obj.kind, to_obj.kind).to_string(),
+            "electrical" | "pneumatic" | "hydraulic" | "process" | "signal" | "link" => {
+                requested
+            }
+            other => return Err(format!("tipo de conexão inválido: {other}")),
+        };
+        conn.label = conn.label.chars().filter(|c| !c.is_control() || *c == ' ').take(80).collect::<String>().trim().to_string();
+        if self.connections.iter().any(|c| {
+            (c.from.object == conn.from.object && c.to.object == conn.to.object)
+                || (c.from.object == conn.to.object && c.to.object == conn.from.object)
+        }) {
+            return Err("já existe uma conexão entre estes dois itens".to_string());
+        }
+        conn.id = self.alloc_connection_id();
+        self.connections.push(conn.clone());
+        Ok(conn)
+    }
+
+    pub fn add_annotation(&mut self, mut ann: Annotation) -> Result<Annotation, String> {
+        validate_annotation(&mut ann)?;
+        ann.id = self.alloc_annotation_id();
+        self.annotations.push(ann.clone());
+        Ok(ann)
+    }
+
+    pub fn get_annotation(&self, id: u32) -> Option<&Annotation> {
+        self.annotations.iter().find(|a| a.id == id)
+    }
+
+    pub fn get_annotation_mut(&mut self, id: u32) -> Option<&mut Annotation> {
+        self.annotations.iter_mut().find(|a| a.id == id)
+    }
+
+    pub fn next_annotation_id_hint(&self) -> u32 {
+        self.annotations.iter().map(|a| a.id).max().unwrap_or(0) + 1
+    }
+
+    pub fn remove_annotation(&mut self, id: u32) -> Option<Annotation> {
+        let idx = self.annotations.iter().position(|a| a.id == id)?;
+        Some(self.annotations.remove(idx))
+    }
+
+    pub fn remove_connection(&mut self, id: u32) -> Option<Connection> {
+        let idx = self.connections.iter().position(|c| c.id == id)?;
+        Some(self.connections.remove(idx))
+    }
+
+    pub fn replace_connections(&mut self, connections: Vec<Connection>) {
+        let max_id = connections.iter().map(|c| c.id).max().unwrap_or(0);
+        self.next_connection_id = max_id.saturating_add(1).max(1);
+        self.connections = connections;
+    }
+
+    pub fn replace_annotations(&mut self, annotations: Vec<Annotation>) {
+        let max_id = annotations.iter().map(|a| a.id).max().unwrap_or(0);
+        self.next_annotation_id = max_id.saturating_add(1).max(1);
+        self.annotations = annotations;
     }
 
     pub fn get(&self, id: u32) -> Option<&Widget> {
@@ -689,6 +1174,8 @@ impl Bench {
 
     pub fn remove(&mut self, id: u32) -> Option<Widget> {
         let index = self.widgets.iter().position(|w| w.id == id)?;
+        self.connections
+            .retain(|c| c.from.object != id && c.to.object != id);
         Some(self.widgets.remove(index))
     }
 
@@ -740,12 +1227,25 @@ impl Bench {
                     }
                 }
             }
+            for (slot, name) in [(&mut widget.tag2_id, &mut widget.tag2_name), (&mut widget.tag3_id, &mut widget.tag3_name)] {
+                if let Some(tag_id) = *slot {
+                    if let Some(resolved) = reconcile_one(tag_id, name, tags) {
+                        *slot = Some(resolved);
+                        if let Some(tag) = tags.iter().find(|t| t.id == resolved) {
+                            *name = tag.name.as_str().to_string();
+                        }
+                    }
+                }
+            }
             // Sincroniza estado inicial de chaves com a tag atual quando possível.
             if widget.kind.drives_bool_input() {
                 if let Some(tag) = tags.iter().find(|t| t.id == widget.tag_id) {
                     if let Value::Bool(v) = tag.value {
                         match widget.kind {
-                            WidgetKind::Switch | WidgetKind::Breaker => widget.switch_out = v,
+                            WidgetKind::Switch
+                            | WidgetKind::Breaker
+                            | WidgetKind::LimitSwitch
+                            | WidgetKind::PressureSwitch => widget.switch_out = v,
                             _ => {}
                         }
                     }
@@ -911,7 +1411,7 @@ pub struct InstanceView {
 }
 
 fn default_background() -> String {
-    "dark".to_string()
+    "gray".to_string()
 }
 
 impl Default for InstanceView {
@@ -920,6 +1420,196 @@ impl Default for InstanceView {
             background: default_background(),
         }
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ConnectionEnd {
+    pub object: u32,
+    #[serde(default)]
+    pub port: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Connection {
+    #[serde(default)]
+    pub id: u32,
+    pub from: ConnectionEnd,
+    pub to: ConnectionEnd,
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub label: String,
+}
+
+fn clean_connection_port(kind: &WidgetKind, raw: &str) -> Result<String, String> {
+    let port = raw.trim().to_lowercase();
+    if port.is_empty() {
+        return Ok(String::new());
+    }
+    if kind.ports().iter().any(|p| p.id == port) {
+        Ok(port)
+    } else {
+        Err(format!(
+            "porta '{raw}' não existe em {} (use: {})",
+            kind.as_str(),
+            kind.ports()
+                .iter()
+                .map(|p| p.id)
+                .collect::<Vec<_>>()
+                .join(", ")
+        ))
+    }
+}
+
+pub fn normalize_connection(
+    conn: &mut Connection,
+    from_kind: WidgetKind,
+    to_kind: WidgetKind,
+) -> Result<(), String> {
+    if conn.from.object == conn.to.object {
+        return Err("não é possível ligar um item a ele mesmo".to_string());
+    }
+    conn.from.port = clean_connection_port(&from_kind, &conn.from.port)?;
+    conn.to.port = clean_connection_port(&to_kind, &conn.to.port)?;
+    let requested = conn.kind.trim().to_lowercase();
+    conn.kind = match requested.as_str() {
+        "" | "auto" => auto_connection_kind(from_kind, to_kind).to_string(),
+        "electrical" | "pneumatic" | "hydraulic" | "process" | "signal" | "link" => {
+            requested
+        }
+        other => return Err(format!("tipo de conexão inválido: {other}")),
+    };
+    conn.label = conn
+        .label
+        .chars()
+        .filter(|c| !c.is_control() || *c == ' ')
+        .take(80)
+        .collect::<String>()
+        .trim()
+        .to_string();
+    Ok(())
+}
+
+fn auto_connection_kind(from: WidgetKind, to: WidgetKind) -> &'static str {
+    let a = from.category();
+    let b = to.category();
+    if a != b {
+        return "link";
+    }
+    match a {
+        "eletrica" => "electrical",
+        "pneumatica" => "pneumatic",
+        "hidraulica" => "hydraulic",
+        "processos" => "process",
+        _ => "link",
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Annotation {
+    #[serde(default)]
+    pub id: u32,
+    #[serde(default = "default_annotation_kind")]
+    pub kind: String,
+    #[serde(default)]
+    pub x: f64,
+    #[serde(default)]
+    pub y: f64,
+    #[serde(default = "default_annotation_size")]
+    pub w: f64,
+    #[serde(default = "default_annotation_size")]
+    pub h: f64,
+    #[serde(default)]
+    pub text: String,
+    #[serde(default = "default_color")]
+    pub color: String,
+    #[serde(default = "default_annotation_fill")]
+    pub fill: String,
+    #[serde(default = "default_annotation_stroke")]
+    pub stroke_width: f64,
+    #[serde(default = "default_annotation_font")]
+    pub font_size: f64,
+}
+
+fn default_annotation_kind() -> String {
+    "rect".to_string()
+}
+fn default_annotation_size() -> f64 {
+    120.0
+}
+fn default_annotation_fill() -> String {
+    "none".to_string()
+}
+fn default_annotation_stroke() -> f64 {
+    2.0
+}
+fn default_annotation_font() -> f64 {
+    16.0
+}
+
+impl Default for Annotation {
+    fn default() -> Self {
+        Self {
+            id: 0,
+            kind: default_annotation_kind(),
+            x: 0.0,
+            y: 0.0,
+            w: default_annotation_size(),
+            h: default_annotation_size(),
+            text: String::new(),
+            color: default_color(),
+            fill: default_annotation_fill(),
+            stroke_width: default_annotation_stroke(),
+            font_size: default_annotation_font(),
+        }
+    }
+}
+
+pub fn validate_annotation(ann: &mut Annotation) -> Result<(), String> {
+    ann.kind = ann.kind.trim().to_lowercase();
+    if !matches!(ann.kind.as_str(), "rect" | "ellipse" | "text") {
+        return Err("tipo de desenho inválido (use rect, ellipse ou text)".to_string());
+    }
+    for (name, value) in [
+        ("x", ann.x),
+        ("y", ann.y),
+        ("w", ann.w),
+        ("h", ann.h),
+        ("stroke_width", ann.stroke_width),
+        ("font_size", ann.font_size),
+    ] {
+        if !value.is_finite() {
+            return Err(format!("desenho: campo {name} não finito"));
+        }
+    }
+    if ann.x < 0.0 || ann.x > 10_000.0 || ann.y < 0.0 || ann.y > 10_000.0 {
+        return Err("desenho: posição fora do limite (0..10000)".to_string());
+    }
+    if ann.w < 1.0 || ann.w > 5_000.0 || ann.h < 1.0 || ann.h > 5_000.0 {
+        return Err("desenho: largura/altura devem estar entre 1 e 5000".to_string());
+    }
+    if !valid_color(&ann.color) {
+        return Err("desenho: color deve ser hex no formato #RRGGBB".to_string());
+    }
+    if ann.fill != "none" && !valid_color(&ann.fill) {
+        return Err("desenho: fill deve ser 'none' ou hex #RRGGBB".to_string());
+    }
+    if !(0.5..=20.0).contains(&ann.stroke_width) {
+        return Err("desenho: stroke_width deve estar entre 0.5 e 20".to_string());
+    }
+    if !(6.0..=200.0).contains(&ann.font_size) {
+        return Err("desenho: font_size deve estar entre 6 e 200".to_string());
+    }
+    ann.text = ann
+        .text
+        .chars()
+        .filter(|c| !c.is_control() || *c == ' ' || *c == '\n')
+        .take(200)
+        .collect::<String>();
+    if ann.kind == "text" && ann.text.trim().is_empty() {
+        ann.text = "Texto".to_string();
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -931,7 +1621,9 @@ pub struct InstanceDocument {
     #[serde(default)]
     pub objects: Vec<Widget>,
     #[serde(default)]
-    pub connections: Vec<serde_json::Value>,
+    pub connections: Vec<Connection>,
+    #[serde(default)]
+    pub annotations: Vec<Annotation>,
 }
 
 pub(crate) fn escape_json(value: &str) -> String {

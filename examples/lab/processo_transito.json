@@ -1,0 +1,240 @@
+{
+  "format": "openlogic-sim-instance",
+  "version": 1,
+  "view": {
+    "background": "dark"
+  },
+  "objects": [
+    {
+      "id": 1,
+      "kind": "traffic_light",
+      "tag_id": 16,
+      "tag_name": "semaforo_verde",
+      "label": "Semáforo veicular",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#22c55e",
+      "size": 68.0,
+      "x": 80.0,
+      "y": 100.0,
+      "group": null,
+      "designation": "TL-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      },
+      "tag2_id": 17,
+      "tag2_name": "semaforo_amarelo",
+      "tag3_id": 18,
+      "tag3_name": "semaforo_vermelho"
+    },
+    {
+      "id": 2,
+      "kind": "barrier",
+      "tag_id": 19,
+      "tag_name": "cancela",
+      "label": "Cancela automática",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f59e0b",
+      "size": 58.0,
+      "x": 330.0,
+      "y": 140.0,
+      "group": null,
+      "designation": "BG-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 3,
+      "kind": "loop_detector",
+      "tag_id": 20,
+      "tag_name": "laco_veiculo",
+      "label": "Laço indutivo",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#38bdf8",
+      "size": 58.0,
+      "x": 570.0,
+      "y": 140.0,
+      "group": null,
+      "designation": "LD-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": 1,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 2,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 2,
+      "from": {
+        "object": 2,
+        "port": ""
+      },
+      "to": {
+        "object": 1,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "kind": "rect",
+      "x": 24.0,
+      "y": 68.0,
+      "w": 786.0,
+      "h": 618.0,
+      "text": "",
+      "color": "#334155",
+      "fill": "none",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 2,
+      "kind": "text",
+      "x": 42.0,
+      "y": 16.0,
+      "w": 700.0,
+      "h": 28.0,
+      "text": "Processo · Trânsito e automação viária",
+      "color": "#e2e8f0",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 20.0
+    },
+    {
+      "id": 3,
+      "kind": "text",
+      "x": 42.0,
+      "y": 45.0,
+      "w": 760.0,
+      "h": 18.0,
+      "text": "Laço indutivo → cancela → semáforo (verde/amarelo/vermelho independentes)",
+      "color": "#94a3b8",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 12.0
+    },
+    {
+      "id": 4,
+      "kind": "text",
+      "x": 42.0,
+      "y": 694.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Lógica: laço com veículo abre a cancela; cancela aberta = verde; fechada = vermelho.",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 5,
+      "kind": "text",
+      "x": 42.0,
+      "y": 711.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Três variáveis no semáforo: verde, amarelo e vermelho. Programa do exemplo (carregado automaticamente).",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 6,
+      "kind": "rect",
+      "x": 52.0,
+      "y": 360.0,
+      "w": 700.0,
+      "h": 6.0,
+      "text": "",
+      "color": "#334155",
+      "fill": "#334155",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 7,
+      "kind": "rect",
+      "x": 52.0,
+      "y": 430.0,
+      "w": 700.0,
+      "h": 6.0,
+      "text": "",
+      "color": "#334155",
+      "fill": "#334155",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 8,
+      "kind": "text",
+      "x": 70.0,
+      "y": 372.0,
+      "w": 160.0,
+      "h": 18.0,
+      "text": "Pista · fluxo de veículos",
+      "color": "#94a3b8",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    }
+  ]
+}

@@ -39,9 +39,18 @@ impl From<std::io::Error> for LoadError {
     }
 }
 
+static LOAD_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// Compila `<program_path>` (usando `compile()` do core) e devolve o `IrProgram`.
 pub fn load_program_file(program_path: &Path) -> Result<IrProgram, LoadError> {
     let program_path = program_path.canonicalize()?;
+    let source = fs::read_to_string(&program_path)?;
+    load_program_source(&source)
+}
+
+/// Compila o código-fonte Rust de um programa (mesmo formato de `program.rs`) em IR.
+pub fn load_program_source(source: &str) -> Result<IrProgram, LoadError> {
+    let _guard = LOAD_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let core_dir = core_crates_dir(&manifest_dir)?;
 
@@ -62,32 +71,31 @@ pub fn load_program_file(program_path: &Path) -> Result<IrProgram, LoadError> {
     );
     fs::write(crate_dir.join("Cargo.toml"), cargo_toml)?;
 
-    let program_path_literal = rust_string(&program_path.to_string_lossy());
-    let main_rs = format!(
-        "#[path = {program_path_literal}]\nmod program;\n\n\
-         fn main() {{\n\
+    // O fonte do programa é gravado no crate temporário e incluído por `mod program;`.
+    fs::write(src_dir.join("program.rs"), source)?;
+    let main_rs = "mod program;\n\n\
+         fn main() {\n\
          \x20   let out = std::env::args().nth(1).expect(\"caminho de saída do IR\");\n\
          \x20   let program = program::program();\n\
-         \x20   let ir = match openlogic_core::compile::compile(&program) {{\n\
+         \x20   let ir = match openlogic_core::compile::compile(&program) {\n\
          \x20       Ok(ir) => ir,\n\
-         \x20       Err(err) => {{\n\
-         \x20           eprintln!(\"erro de compilação: {{err:?}}\");\n\
+         \x20       Err(err) => {\n\
+         \x20           eprintln!(\"erro de compilação: {err:?}\");\n\
          \x20           std::process::exit(2);\n\
-         \x20       }}\n\
-         \x20   }};\n\
-         \x20   let bytes = match ir.to_bytes() {{\n\
+         \x20       }\n\
+         \x20   };\n\
+         \x20   let bytes = match ir.to_bytes() {\n\
          \x20       Ok(bytes) => bytes,\n\
-         \x20       Err(err) => {{\n\
-         \x20           eprintln!(\"erro ao serializar IR: {{err:?}}\");\n\
+         \x20       Err(err) => {\n\
+         \x20           eprintln!(\"erro ao serializar IR: {err:?}\");\n\
          \x20           std::process::exit(3);\n\
-         \x20       }}\n\
-         \x20   }};\n\
-         \x20   if let Err(err) = std::fs::write(&out, bytes) {{\n\
-         \x20       eprintln!(\"erro ao escrever IR: {{err}}\");\n\
+         \x20       }\n\
+         \x20   };\n\
+         \x20   if let Err(err) = std::fs::write(&out, bytes) {\n\
+         \x20       eprintln!(\"erro ao escrever IR: {err}\");\n\
          \x20       std::process::exit(4);\n\
-         \x20   }}\n\
-         }}\n"
-    );
+         \x20   }\n\
+         }\n";
     fs::write(src_dir.join("main.rs"), main_rs)?;
 
     let ir_path = crate_dir.join("program.ir");
@@ -142,8 +150,4 @@ fn core_crates_dir(manifest_dir: &Path) -> Result<PathBuf, LoadError> {
 
 fn toml_path(path: &Path) -> String {
     path.to_string_lossy().replace('\\', "/")
-}
-
-fn rust_string(value: &str) -> String {
-    format!("{value:?}")
 }

@@ -1,0 +1,430 @@
+{
+  "format": "openlogic-sim-instance",
+  "version": 1,
+  "view": {
+    "background": "dark"
+  },
+  "objects": [
+    {
+      "id": 1,
+      "kind": "emergency_stop",
+      "tag_id": 31,
+      "tag_name": "emergencia_rev",
+      "label": "Emergência",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 54.0,
+      "x": 55.0,
+      "y": 100.0,
+      "group": null,
+      "designation": "-S0",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 2,
+      "kind": "botoeira",
+      "tag_id": 29,
+      "tag_name": "botao_frente",
+      "label": "Frente",
+      "text": "FRENTE",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 54.0,
+      "x": 250.0,
+      "y": 105.0,
+      "group": null,
+      "designation": "-S1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 3,
+      "kind": "botoeira",
+      "tag_id": 30,
+      "tag_name": "botao_reverso",
+      "label": "Reverso",
+      "text": "REVERSO",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 54.0,
+      "x": 450.0,
+      "y": 105.0,
+      "group": null,
+      "designation": "-S2",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 4,
+      "kind": "coil",
+      "tag_id": 32,
+      "tag_name": "bobina_frente",
+      "label": "Contator frente",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 56.0,
+      "x": 170.0,
+      "y": 330.0,
+      "group": null,
+      "designation": "-K1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 5,
+      "kind": "coil",
+      "tag_id": 33,
+      "tag_name": "bobina_reverso",
+      "label": "Contator reverso",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 56.0,
+      "x": 420.0,
+      "y": 330.0,
+      "group": null,
+      "designation": "-K2",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 6,
+      "kind": "motor",
+      "tag_id": 36,
+      "tag_name": "motor_ligado",
+      "label": "Motor trifásico",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 60.0,
+      "x": 330.0,
+      "y": 500.0,
+      "group": null,
+      "designation": "-M1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 7,
+      "kind": "lamp",
+      "tag_id": 34,
+      "tag_name": "luz_frente",
+      "label": "Marcha frente",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 46.0,
+      "x": 640.0,
+      "y": 300.0,
+      "group": null,
+      "designation": "-H1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 8,
+      "kind": "lamp",
+      "tag_id": 35,
+      "tag_name": "luz_reverso",
+      "label": "Marcha reverso",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 46.0,
+      "x": 640.0,
+      "y": 430.0,
+      "group": null,
+      "designation": "-H2",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": 1,
+      "from": {
+        "object": 1,
+        "port": ""
+      },
+      "to": {
+        "object": 2,
+        "port": ""
+      },
+      "kind": "electrical",
+      "label": ""
+    },
+    {
+      "id": 2,
+      "from": {
+        "object": 1,
+        "port": ""
+      },
+      "to": {
+        "object": 3,
+        "port": ""
+      },
+      "kind": "electrical",
+      "label": ""
+    },
+    {
+      "id": 3,
+      "from": {
+        "object": 2,
+        "port": ""
+      },
+      "to": {
+        "object": 4,
+        "port": ""
+      },
+      "kind": "electrical",
+      "label": ""
+    },
+    {
+      "id": 4,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 5,
+        "port": ""
+      },
+      "kind": "electrical",
+      "label": ""
+    },
+    {
+      "id": 5,
+      "from": {
+        "object": 4,
+        "port": ""
+      },
+      "to": {
+        "object": 6,
+        "port": ""
+      },
+      "kind": "electrical",
+      "label": ""
+    },
+    {
+      "id": 6,
+      "from": {
+        "object": 5,
+        "port": ""
+      },
+      "to": {
+        "object": 6,
+        "port": ""
+      },
+      "kind": "electrical",
+      "label": ""
+    },
+    {
+      "id": 7,
+      "from": {
+        "object": 4,
+        "port": ""
+      },
+      "to": {
+        "object": 7,
+        "port": ""
+      },
+      "kind": "electrical",
+      "label": ""
+    },
+    {
+      "id": 8,
+      "from": {
+        "object": 5,
+        "port": ""
+      },
+      "to": {
+        "object": 8,
+        "port": ""
+      },
+      "kind": "electrical",
+      "label": ""
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "kind": "rect",
+      "x": 24.0,
+      "y": 68.0,
+      "w": 786.0,
+      "h": 618.0,
+      "text": "",
+      "color": "#334155",
+      "fill": "none",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 2,
+      "kind": "text",
+      "x": 42.0,
+      "y": 16.0,
+      "w": 700.0,
+      "h": 28.0,
+      "text": "Circuito elétrico · Reversão de motor com intertravamento",
+      "color": "#e2e8f0",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 20.0
+    },
+    {
+      "id": 3,
+      "kind": "text",
+      "x": 42.0,
+      "y": 45.0,
+      "w": 760.0,
+      "h": 18.0,
+      "text": "Botoeiras frente/reverso, contatores com intertravamento elétrico e emergência",
+      "color": "#94a3b8",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 12.0
+    },
+    {
+      "id": 4,
+      "kind": "text",
+      "x": 42.0,
+      "y": 694.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Lógica: SET frente bloqueia reverso (e vice-versa) por contato NF do contator oposto.",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 5,
+      "kind": "text",
+      "x": 42.0,
+      "y": 711.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Emergência desliga ambos os contatores. Programa do exemplo (carregado automaticamente).",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    }
+  ]
+}

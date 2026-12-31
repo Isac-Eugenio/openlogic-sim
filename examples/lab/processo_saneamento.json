@@ -1,0 +1,285 @@
+{
+  "format": "openlogic-sim-instance",
+  "version": 1,
+  "view": {
+    "background": "paper"
+  },
+  "objects": [
+    {
+      "id": 1,
+      "kind": "well_pump",
+      "tag_id": 6,
+      "tag_name": "bomba_poco",
+      "label": "Bomba do poço",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 56.0,
+      "x": 45.0,
+      "y": 120.0,
+      "group": null,
+      "designation": "BP-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 2,
+      "kind": "screen",
+      "tag_id": 7,
+      "tag_name": "grade_limpa",
+      "label": "Gradeamento",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#38bdf8",
+      "size": 58.0,
+      "x": 245.0,
+      "y": 140.0,
+      "group": null,
+      "designation": "GR-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 3,
+      "kind": "clarifier",
+      "tag_id": 8,
+      "tag_name": "nivel_lodo",
+      "label": "Decantador (lodo %)",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#38bdf8",
+      "size": 68.0,
+      "x": 450.0,
+      "y": 100.0,
+      "group": null,
+      "designation": "DC-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "%",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#b45309"
+      }
+    },
+    {
+      "id": 4,
+      "kind": "blower",
+      "tag_id": 9,
+      "tag_name": "soprador",
+      "label": "Soprador / aerador",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#38bdf8",
+      "size": 54.0,
+      "x": 430.0,
+      "y": 380.0,
+      "group": null,
+      "designation": "BL-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 5,
+      "kind": "pump_discharge",
+      "tag_id": 10,
+      "tag_name": "bomba_recalque",
+      "label": "Bomba de recalque",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 54.0,
+      "x": 670.0,
+      "y": 320.0,
+      "group": null,
+      "designation": "BR-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": 1,
+      "from": {
+        "object": 1,
+        "port": ""
+      },
+      "to": {
+        "object": 2,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 2,
+      "from": {
+        "object": 2,
+        "port": ""
+      },
+      "to": {
+        "object": 3,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 3,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 4,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 4,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 5,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "kind": "rect",
+      "x": 24.0,
+      "y": 68.0,
+      "w": 786.0,
+      "h": 618.0,
+      "text": "",
+      "color": "#cbd5e1",
+      "fill": "none",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 2,
+      "kind": "text",
+      "x": 42.0,
+      "y": 16.0,
+      "w": 700.0,
+      "h": 28.0,
+      "text": "Processo · Estação de saneamento",
+      "color": "#0f172a",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 20.0
+    },
+    {
+      "id": 3,
+      "kind": "text",
+      "x": 42.0,
+      "y": 45.0,
+      "w": 760.0,
+      "h": 18.0,
+      "text": "Captação no poço → gradeamento → decantador → recalque; soprador no lodo",
+      "color": "#475569",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 12.0
+    },
+    {
+      "id": 4,
+      "kind": "text",
+      "x": 42.0,
+      "y": 694.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Lógica: nivel_lodo <= 20 liga o soprador; >= 65 desliga.",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 5,
+      "kind": "text",
+      "x": 42.0,
+      "y": 711.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Gradeamento: true = livre, false = obstruído. Programa do exemplo (carregado automaticamente).",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "format": "openlogic-sim-instance",
+  "version": 1,
+  "view": {
+    "background": "paper"
+  },
+  "objects": [
+    {
+      "id": 1,
+      "kind": "tank",
+      "tag_id": 11,
+      "tag_name": "nivel_tanque",
+      "label": "Tanque de mistura (%)",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 76.0,
+      "x": 45.0,
+      "y": 110.0,
+      "group": null,
+      "designation": "TK-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "panel",
+        "unit": "%",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#1d4ed8"
+      }
+    },
+    {
+      "id": 2,
+      "kind": "mixer",
+      "tag_id": 12,
+      "tag_name": "misturador",
+      "label": "Misturador",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#22c55e",
+      "size": 64.0,
+      "x": 300.0,
+      "y": 115.0,
+      "group": null,
+      "designation": "MX-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 3,
+      "kind": "conveyor",
+      "tag_id": 13,
+      "tag_name": "esteira",
+      "label": "Esteira transportadora",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#22c55e",
+      "size": 54.0,
+      "x": 290.0,
+      "y": 405.0,
+      "group": null,
+      "designation": "CV-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 4,
+      "kind": "filling_machine",
+      "tag_id": 14,
+      "tag_name": "envasadora",
+      "label": "Envasadora",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#22c55e",
+      "size": 60.0,
+      "x": 545.0,
+      "y": 390.0,
+      "group": null,
+      "designation": "FM-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 5,
+      "kind": "lamp",
+      "tag_id": 15,
+      "tag_name": "luz_producao",
+      "label": "Luz de produção",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 48.0,
+      "x": 70.0,
+      "y": 420.0,
+      "group": null,
+      "designation": "-H1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": 1,
+      "from": {
+        "object": 1,
+        "port": ""
+      },
+      "to": {
+        "object": 2,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 2,
+      "from": {
+        "object": 2,
+        "port": ""
+      },
+      "to": {
+        "object": 3,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 3,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 4,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 4,
+      "from": {
+        "object": 2,
+        "port": ""
+      },
+      "to": {
+        "object": 5,
+        "port": ""
+      },
+      "kind": "link",
+      "label": ""
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "kind": "rect",
+      "x": 24.0,
+      "y": 68.0,
+      "w": 786.0,
+      "h": 618.0,
+      "text": "",
+      "color": "#cbd5e1",
+      "fill": "none",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 2,
+      "kind": "text",
+      "x": 42.0,
+      "y": 16.0,
+      "w": 700.0,
+      "h": 28.0,
+      "text": "Processo · Linha de produção e envase",
+      "color": "#0f172a",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 20.0
+    },
+    {
+      "id": 3,
+      "kind": "text",
+      "x": 42.0,
+      "y": 45.0,
+      "w": 760.0,
+      "h": 18.0,
+      "text": "Tanque → misturador → esteira transportadora → envasadora",
+      "color": "#475569",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 12.0
+    },
+    {
+      "id": 4,
+      "kind": "text",
+      "x": 42.0,
+      "y": 694.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Lógica: tanque >= 25 mantém o misturador ligado; <= 20 desliga.",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 5,
+      "kind": "text",
+      "x": 42.0,
+      "y": 711.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Luz de produção indica o misturador em operação. Programa do exemplo (carregado automaticamente).",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    }
+  ]
+}

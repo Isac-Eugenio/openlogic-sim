@@ -221,238 +221,491 @@
   const META = {
     button: {
       label: 'Botão pulsador NA', shortLabel: 'Pulsador NA', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '-S1', defaultColor: '#2ea85a', min: 0, max: 100,
       zone: 'Entrada digital · Elétrica',
-      description: 'Pulsador NA (contato de fechamento IEC 60617). Verdadeiro enquanto pressionado; solto volta a false.',
-    },
+      description: 'Pulsador NA (contato de fechamento IEC 60617). Verdadeiro enquanto pressionado; solto volta a false.',    },
     switch: {
       label: 'Chave seletora c/ trava', shortLabel: 'Chave c/ trava', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '-S2', defaultColor: '#5aaaff', min: 0, max: 100,
       zone: 'Entrada digital · Elétrica',
-      description: 'Chave seletora com posição retida (trava). Cada clique alterna entre true e false.',
-    },
+      description: 'Chave seletora com posição retida (trava). Cada clique alterna entre true e false.',    },
     lamp: {
       label: 'Sinalizador luminoso', shortLabel: 'Sinalizador', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '-H1', defaultColor: '#f5b400', min: 0, max: 100,
       zone: 'Indicação · Elétrica',
-      description: 'Sinalizador luminoso IEC 60617. Aceso quando a variável Bool está em true. Cor da lente configurável.',
-    },
+      description: 'Sinalizador luminoso IEC 60617. Aceso quando a variável Bool está em true. Cor da lente configurável.',    },
     counter: {
       label: 'Totalizador', shortLabel: 'Totalizador', norm: 'pid', std: 'ISA 5.1',
+      category: 'processos', process: 'instrumentacao',
       bool: false, hasText: false, hasRange: false, hasLineMode: true,
       hasUnit: true, defaultUnit: '',
       defaultDesignation: 'FQ-101', defaultColor: '#5aaaff', min: 0, max: 100,
       zone: 'Indicação numérica · P&ID',
-      description: 'Totalizador com balão ISA 5.1 (padrão FQ) e visor do valor atual da variável numérica. Sufixo opcional (ex.: m³, un).',
-    },
+      description: 'Totalizador com balão ISA 5.1 (padrão FQ) e visor do valor atual da variável numérica. Sufixo opcional (ex.: m³, un).',    },
     gauge: {
       label: 'Indicador (PI/FI/LI)', shortLabel: 'Indicador PI', norm: 'pid', std: 'ISA 5.1',
+      category: 'processos', process: 'instrumentacao',
       bool: false, hasText: false, hasRange: true, hasLineMode: true,
       hasUnit: true, defaultUnit: '%', hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#f59e0b',
       defaultDesignation: 'PI-101', defaultColor: '#5aaaff', min: 0, max: 100,
       zone: 'Indicação · P&ID',
-      description: 'Indicador ISA 5.1 com balão (letras configuráveis: PI, FI, LI...), escala linear entre Mín. e Máx. e unidade editável.',
-    },
+      description: 'Indicador ISA 5.1 com balão (letras configuráveis: PI, FI, LI...), escala linear entre Mín. e Máx. e unidade editável.',    },
     slider: {
       label: 'Controlador manual (HC)', shortLabel: 'Slider HC', norm: 'pid', std: 'ISA 5.1',
+      category: 'processos', process: 'instrumentacao',
       bool: false, hasText: false, hasRange: true, hasLineMode: true,
       hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#22c55e',
       defaultDesignation: 'HC-101', defaultColor: '#5aaaff', min: 0, max: 100,
       zone: 'Entrada analógica · P&ID',
-      description: 'Estação de controle manual HC ISA 5.1: arraste o cursor na régua para escrever entre Mín. e Máx.',
-    },
+      description: 'Estação de controle manual HC ISA 5.1: arraste o cursor na régua para escrever entre Mín. e Máx.',    },
     speedometer: {
       label: 'Indicador de velocidade', shortLabel: 'Velocímetro SI', norm: 'pid', std: 'ISA 5.1',
+      category: 'processos', process: 'instrumentacao',
       bool: false, hasText: false, hasRange: true, hasLineMode: false,
       hasUnit: true, defaultUnit: 'rpm', hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#f59e0b',
       defaultDesignation: 'SI-101', defaultColor: '#5aaaff', min: 0, max: 3000,
       zone: 'Indicação · P&ID',
-      description: 'Indicador de velocidade SI-101 com agulha proporcional entre Mín. e Máx. e unidade editável (padrão rpm).',
-    },
+      description: 'Indicador de velocidade SI-101 com agulha proporcional entre Mín. e Máx. e unidade editável (padrão rpm).',    },
     potentiometer: {
       label: 'Potenciômetro', shortLabel: 'Potenciôm.', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: false, hasText: false, hasRange: true, hasLineMode: false,
       defaultDesignation: '-RP1', defaultColor: '#5aaaff', min: 0, max: 100,
       zone: 'Entrada analógica · Elétrica',
-      description: 'Resistor variável -RP1 IEC 60617 com cursor. Arraste verticalmente para ajustar o valor.',
-    },
+      description: 'Resistor variável -RP1 IEC 60617 com cursor. Arraste verticalmente para ajustar o valor.',    },
     tank: {
       label: 'Tanque / reservatório', shortLabel: 'Tanque TK', norm: 'pid', std: 'ISO 14617-6',
+      category: 'processos', process: 'instrumentacao',
       bool: false, hasText: false, hasRange: true, hasLineMode: true,
       hasUnit: true, defaultUnit: '%', hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#1d4ed8',
       defaultDesignation: 'TK-101', defaultColor: '#38a3f8', min: 0, max: 100,
       zone: 'Processo · P&ID',
-      description: 'Reservatório ISO 14617-6 com nível proporcional entre Mín. e Máx., unidade e balão de indicação TK.',
-    },
+      description: 'Reservatório ISO 14617-6 com nível proporcional entre Mín. e Máx., unidade e balão de indicação TK.',    },
     thermometer: {
       label: 'Temperatura (TI)', shortLabel: 'Termôm. TI', norm: 'pid', std: 'ISA 5.1',
+      category: 'processos', process: 'instrumentacao',
       bool: false, hasText: false, hasRange: true, hasLineMode: true,
       hasUnit: true, defaultUnit: '°C', hasRangeColor: true, rangeLow: '#3b82f6', rangeHigh: '#ef4444',
       defaultDesignation: 'TI-101', defaultColor: '#ef4444', min: 0, max: 100,
       zone: 'Processo · P&ID',
-      description: 'Termômetro com bulbo e balão TI ISA 5.1. Coluna proporcional entre Mín. e Máx., unidade/sufixo editável (padrão °C) e cor por faixa.',
-    },
+      description: 'Termômetro com bulbo e balão TI ISA 5.1. Coluna proporcional entre Mín. e Máx., unidade/sufixo editável (padrão °C) e cor por faixa.',    },
     motor: {
       label: 'Motor trifásico', shortLabel: 'Motor M 3~', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '-M1', defaultColor: '#22c55e', min: 0, max: 100,
       zone: 'Atuador · Elétrica',
-      description: 'Motor assíncrono trifásico IEC 60617 (M, 3~). Rotor anima enquanto a variável Bool está ligada.',
-    },
+      description: 'Motor assíncrono trifásico IEC 60617 (M, 3~). Rotor anima enquanto a variável Bool está ligada.',    },
     valve: {
       label: 'Válvula on-off (XV)', shortLabel: 'Válvula XV', norm: 'pid', std: 'P&ID / ISA 5.1',
+      category: 'processos', process: 'instrumentacao',
       bool: true, hasText: false, hasRange: false, hasLineMode: true,
       defaultDesignation: 'XV-101', defaultColor: '#22c55e', min: 0, max: 100,
       zone: 'Atuador · P&ID',
-      description: 'Válvula de bloqueio on-off P&ID com atuador pneumático. Bool true = aberta, false = fechada. Clique alterna manualmente.',
-    },
+      description: 'Válvula de bloqueio on-off P&ID com atuador pneumático. Bool true = aberta, false = fechada. Clique alterna manualmente.',    },
     botoeira: {
       label: 'Botoeira industrial', shortLabel: 'Botoeira', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: true, hasText: true, hasRange: false, hasLineMode: false,
       defaultDesignation: '-S1', defaultColor: '#2ea85a', min: 0, max: 100,
       zone: 'Entrada digital · Elétrica',
-      description: 'Botoeira industrial com cap protetor e contato NA IEC 60617. Mantém Bool true enquanto pressionada.',
-    },
+      description: 'Botoeira industrial com cap protetor e contato NA IEC 60617. Mantém Bool true enquanto pressionada.',    },
     sinaleira: {
       label: 'Torre luminosa (HL)', shortLabel: 'Sinaleira HL', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '-HL1', defaultColor: '#f5b400', min: 0, max: 100,
       zone: 'Indicação · Elétrica',
-      description: 'Coluna/torre luminosa -HL1. O módulo principal acende na cor configurada quando Bool está em true.',
-    },
+      description: 'Coluna/torre luminosa -HL1. O módulo principal acende na cor configurada quando Bool está em true.',    },
     incrementer: {
       label: 'Estação HC ▲/▼', shortLabel: 'HC ▲/▼', norm: 'pid', std: 'ISA 5.1',
+      category: 'processos', process: 'instrumentacao',
       bool: false, hasText: false, hasRange: true, hasLineMode: true, hasPasso: true,
       hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#22c55e',
       defaultDesignation: 'HC-101', defaultColor: '#5aaaff', min: 0, max: 100,
       zone: 'Entrada analógica · P&ID',
-      description: 'Controlador manual HC ISA 5.1 com botões ▲/▼ que ajustam a variável no passo configurado (padrão 1).',
-    },
+      description: 'Controlador manual HC ISA 5.1 com botões ▲/▼ que ajustam a variável no passo configurado (padrão 1).',    },
     button_nc: {
       label: 'Pulsador NF (contato abertura)', shortLabel: 'Pulsador NF', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '-S3', defaultColor: '#f59e0b', min: 0, max: 100,
       zone: 'Entrada digital · Elétrica',
-      description: 'Pulsador NF (contato de abertura IEC 60617): solto mantém a variável em true; pressionado leva a false.',
-    },
+      description: 'Pulsador NF (contato de abertura IEC 60617): solto mantém a variável em true; pressionado leva a false.',    },
     emergency_stop: {
       label: 'Botão de emergência c/ trava', shortLabel: 'Emergência', norm: 'eletrica', std: 'IEC 60617 / ISO 13850',
+      category: 'eletrica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '-S0', defaultColor: '#e02424', min: 0, max: 100,
       zone: 'Segurança · Elétrica',
-      description: 'Botão cogumelo NF com trava mecânica. Clique trava (tag = false); clique novamente destrava (tag = true).',
-    },
+      description: 'Botão cogumelo NF com trava mecânica. Clique trava (tag = false); clique novamente destrava (tag = true).',    },
     breaker: {
       label: 'Disjuntor (-Q)', shortLabel: 'Disjuntor Q', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '-Q1', defaultColor: '#5aaaff', min: 0, max: 100,
       zone: 'Proteção · Elétrica',
-      description: 'Disjuntor IEC 60617 com marca de disparo e alavanca retida. Alterna o Bool entre ligado (true) e desligado (false).',
-    },
+      description: 'Disjuntor IEC 60617 com marca de disparo e alavanca retida. Alterna o Bool entre ligado (true) e desligado (false).',    },
     proximity_sensor: {
       label: 'Sensor de proximidade indutivo', shortLabel: 'Sensor prox.', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '-B1', defaultColor: '#f5b400', min: 0, max: 100,
       zone: 'Sensor · Elétrica',
-      description: 'Sensor indutivo com LED. Clique simula chegada/saída do alvo metálico, alternando a variável Bool.',
-    },
+      description: 'Sensor indutivo com LED. Clique simula chegada/saída do alvo metálico, alternando a variável Bool.',    },
     valve_3_2: {
       label: 'Válvula direcional 3/2', shortLabel: 'Válvula 3/2', norm: 'pneumatica', std: 'ISO 1219-1',
+      category: 'pneumatica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '1V1', defaultColor: '#5aaaff', min: 0, max: 100,
       zone: 'Pneumática · ISO 1219-1',
-      description: 'Válvula 3/2 vias ISO 1219-1 com envelopes deslizantes, portas 1(P), 2(A), 3(R) e mola de retorno. Bool false = repouso (2→3); true = acionada (1→2).',
-    },
+      description: 'Válvula 3/2 vias ISO 1219-1 com envelopes deslizantes, portas 1(P), 2(A), 3(R) e mola de retorno. Bool false = repouso (2→3); true = acionada (1→2).',    },
     valve_5_2: {
       label: 'Válvula direcional 5/2', shortLabel: 'Válvula 5/2', norm: 'pneumatica', std: 'ISO 1219-1',
+      category: 'pneumatica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: '1V1', defaultColor: '#5aaaff', min: 0, max: 100,
       zone: 'Pneumática · ISO 1219-1',
-      description: 'Válvula 5/2 vias ISO 1219-1 (portas ISO 11727: 1=P, 2=A, 3=R, 4=B, 5=S). Repouso: 1→2 (P→A) e 4→5; acionada: 1→4 (P→B) e 2→3. Clique alterna.',
-    },
+      description: 'Válvula 5/2 vias ISO 1219-1 (portas ISO 11727: 1=P, 2=A, 3=R, 4=B, 5=S). Repouso: 1→2 (P→A) e 4→5; acionada: 1→4 (P→B) e 2→3. Clique alterna.',    },
     cylinder_sa: {
       label: 'Cilindro simples ação', shortLabel: 'Cil. S. Ação', norm: 'pneumatica', std: 'ISO 1219-1',
+      category: 'pneumatica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false, hasStroke: true,
       defaultDesignation: '1A1', defaultColor: '#38bdf8', min: 0, max: 100,
       zone: 'Pneumática · ISO 1219-1',
-      description: 'Cilindro de simples ação com mola de retorno ISO 1219-1. Avança no Bool true e retorna pela mola no false, respeitando tempo_curso_ms.',
-    },
+      description: 'Cilindro de simples ação com mola de retorno ISO 1219-1. Avança no Bool true e retorna pela mola no false, respeitando tempo_curso_ms.',    },
     cylinder_da: {
       label: 'Cilindro dupla ação', shortLabel: 'Cil. D. Ação', norm: 'pneumatica', std: 'ISO 1219-1',
+      category: 'pneumatica', process: '',
       bool: true, hasText: false, hasRange: false, hasLineMode: false, hasStroke: true,
       defaultDesignation: '1A1', defaultColor: '#38bdf8', min: 0, max: 100,
       zone: 'Pneumática · ISO 1219-1',
-      description: 'Cilindro de dupla ação ISO 1219-1 com dois portos. Curso proporcional no mesmo scan (curso_mm e tempo_curso_ms configuráveis).',
-    },
+      description: 'Cilindro de dupla ação ISO 1219-1 com dois portos. Curso proporcional no mesmo scan (curso_mm e tempo_curso_ms configuráveis).',    },
     frl: {
       label: 'Unidade de conservação (FRL)', shortLabel: 'Lubrefil FRL', norm: 'pneumatica', std: 'ISO 1219-1',
+      category: 'pneumatica', process: '',
       bool: false, hasText: false, hasRange: true, hasLineMode: false,
       hasUnit: true, defaultUnit: 'bar', hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#ef4444',
       defaultDesignation: '1Z1', defaultColor: '#38bdf8', min: 0, max: 10,
       zone: 'Preparação de ar · Pneumática',
-      description: 'Filtro + regulador com manômetro + lubrificador ISO 1219-1. Arraste na unidade para ajustar a pressão entre Mín. e Máx.; unidade/sufixo editável (padrão bar).',
-    },
+      description: 'Filtro + regulador com manômetro + lubrificador ISO 1219-1. Arraste na unidade para ajustar a pressão entre Mín. e Máx.; unidade/sufixo editável (padrão bar).',    },
     control_valve: {
       label: 'Válvula de controle (FV/LV/TV)', shortLabel: 'Válv. controle', norm: 'pid', std: 'ISA 5.1 / P&ID',
+      category: 'processos', process: 'instrumentacao',
       bool: false, hasText: false, hasRange: true, hasLineMode: true,
       hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#f59e0b',
       defaultDesignation: 'FV-101', defaultColor: '#38bdf8', min: 0, max: 100,
       zone: 'Atuador final · P&ID',
-      description: 'Válvula globo com atuador de membrana e indicação de posição 0–100%. Designação editável (FV, LV, TV...).',
-    },
+      description: 'Válvula globo com atuador de membrana e indicação de posição 0–100%. Designação editável (FV, LV, TV...).',    },
     pump: {
       label: 'Bomba centrífuga', shortLabel: 'Bomba P-101', norm: 'pid', std: 'ISO 14617-6',
+      category: 'processos', process: 'instrumentacao',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: 'P-101', defaultColor: '#22c55e', min: 0, max: 100,
       zone: 'Equipamento · P&ID',
-      description: 'Bomba centrífuga ISO 14617-6. Indica funcionamento quando Bool é true. Clique alterna o estado manualmente.',
-    },
+      description: 'Bomba centrífuga ISO 14617-6. Indica funcionamento quando Bool é true. Clique alterna o estado manualmente.',    },
     manometer: {
       label: 'Manômetro (PI)', shortLabel: 'Manômetro PI', norm: 'pid', std: 'ISA 5.1',
+      category: 'processos', process: 'instrumentacao',
       bool: false, hasText: false, hasRange: true, hasLineMode: true,
       hasUnit: true, defaultUnit: 'bar', hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#ef4444',
       defaultDesignation: 'PI-101', defaultColor: '#5aaaff', min: 0, max: 10,
       zone: 'Indicação local · P&ID',
-      description: 'Manômetro de pressão PI ISA 5.1 com agulha proporcional entre Mín. e Máx., unidade/sufixo editável (bar, mca, kPa...) e linha de balão configurável.',
-    },
+      description: 'Manômetro de pressão PI ISA 5.1 com agulha proporcional entre Mín. e Máx., unidade/sufixo editável (bar, mca, kPa...) e linha de balão configurável.',    },
     process_switch: {
       label: 'Chave de processo (LSH/PSH...)', shortLabel: 'Chave proc.', norm: 'pid', std: 'ISA 5.1',
+      category: 'processos', process: 'instrumentacao',
       bool: true, hasText: false, hasRange: false, hasLineMode: true, hasSwitchParams: true,
       defaultDesignation: 'LSH-101', defaultColor: '#f59e0b', min: 0, max: 100,
       zone: 'Alarme/intertravamento · P&ID',
-      description: 'Chave de processo ISA 5.1 (LSH, LSL, PSH, PSL, TSH, TSL): lê variável numérica de origem, compara com setpoint e histerese e escreve Bool na variável de saída.',
-    },
+      description: 'Chave de processo ISA 5.1 (LSH, LSL, PSH, PSL, TSH, TSL): lê variável numérica de origem, compara com setpoint e histerese e escreve Bool na variável de saída.',    },
     silo: {
       label: 'Silo / funil', shortLabel: 'Silo / funil', norm: 'saneamento', std: 'ISO 14617-6',
+      category: 'processos', process: 'silo',
       bool: false, hasText: false, hasRange: true, hasLineMode: true,
       hasUnit: true, defaultUnit: '%', hasRangeColor: true, rangeLow: '#fbbf24', rangeHigh: '#b45309',
       defaultDesignation: 'SL-101', defaultColor: '#f59e0b', min: 0, max: 100,
       zone: 'Armazenamento · Saneamento',
-      description: 'Silo com corpo cilíndrico e funil cônico (hopper) ISO 14617-6, descarga no fundo e balão SL. Nível de material proporcional entre Mín. e Máx.',
-    },
+      description: 'Silo com corpo cilíndrico e funil cônico (hopper) ISO 14617-6, descarga no fundo e balão SL. Nível de material proporcional entre Mín. e Máx.',    },
     pump_suction: {
       label: 'Bomba de sucção (captação)', shortLabel: 'Bomba sucção', norm: 'saneamento', std: 'ISO 14617-6',
+      category: 'processos', process: 'saneamento',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: 'BS-101', defaultColor: '#38bdf8', min: 0, max: 100,
       zone: 'Captação · Saneamento',
-      description: 'Bomba centrífuga de sucção com poço de captação e válvula de pé ISO 14617-6. Clique alterna o Bool de operação.',
-    },
+      description: 'Bomba centrífuga de sucção com poço de captação e válvula de pé ISO 14617-6. Clique alterna o Bool de operação.',    },
     pump_discharge: {
       label: 'Bomba de recalque', shortLabel: 'Bomba recalque', norm: 'saneamento', std: 'ISO 14617-6',
+      category: 'processos', process: 'saneamento',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: 'BR-101', defaultColor: '#22c55e', min: 0, max: 100,
       zone: 'Recalque · Saneamento',
-      description: 'Bomba centrífuga de recalque com linha de descarga, válvula de retenção e seta de fluxo ISO 14617-6. Clique alterna o Bool de operação.',
-    },
+      description: 'Bomba centrífuga de recalque com linha de descarga, válvula de retenção e seta de fluxo ISO 14617-6. Clique alterna o Bool de operação.',    },
     well_pump: {
       label: 'Bomba de poço (submersível)', shortLabel: 'Bomba poço', norm: 'saneamento', std: 'ISO 14617-6',
+      category: 'processos', process: 'saneamento',
       bool: true, hasText: false, hasRange: false, hasLineMode: false,
       defaultDesignation: 'BP-101', defaultColor: '#f59e0b', min: 0, max: 100,
       zone: 'Poço tubular · Saneamento',
-      description: 'Bomba submersível em poço tubular com filtro, coluna de recalque e cabeça de poço ISO 14617-6. Clique alterna o Bool de operação.',
+      description: 'Bomba submersível em poço tubular com filtro, coluna de recalque e cabeça de poço ISO 14617-6. Clique alterna o Bool de operação.',    },
+    coil: {
+      label: 'Bobina / contator', shortLabel: 'Bobina -K', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '-K1', defaultColor: '#f59e0b', min: 0, max: 100,
+      zone: 'Acionamento · Elétrica',
+      description: 'Bobina de contator/relé -K IEC 60617. Clique alterna a variável Bool; energizada destaca o enrolamento.',
+    },
+    motor_dc: {
+      label: 'Motor CC', shortLabel: 'Motor CC', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '-M2', defaultColor: '#22c55e', min: 0, max: 100,
+      zone: 'Acionamento · Elétrica',
+      description: 'Motor de corrente contínua IEC 60617 (M com indicação CC). Clique alterna a variável Bool.',
+    },
+    servo_motor: {
+      label: 'Servo motor', shortLabel: 'Servo -M', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '-M3', defaultColor: '#22c55e', min: 0, max: 100,
+      zone: 'Acionamento · Elétrica',
+      description: 'Servo motor IEC 60617 com acionador SV. Clique alterna a variável Bool.',
+    },
+    fan: {
+      label: 'Ventilador / exaustor', shortLabel: 'Ventilador', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '-M4', defaultColor: '#38bdf8', min: 0, max: 100,
+      zone: 'Acionamento · Elétrica',
+      description: 'Ventilador/exaustor IEC 60617 com pás giratórias. Clique alterna a variável Bool.',
+    },
+    limit_switch: {
+      label: 'Chave fim de curso', shortLabel: 'Fim de curso', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '-S4', defaultColor: '#f59e0b', min: 0, max: 100,
+      zone: 'Comando · Elétrica',
+      description: 'Chave fim de curso com rolete IEC 60617, contato NA em repouso. Clique alterna o estado (atuada/repoiso).',
+    },
+    pressure_switch: {
+      label: 'Pressostato', shortLabel: 'Pressostato', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '-S5', defaultColor: '#f59e0b', min: 0, max: 100,
+      zone: 'Comando · Elétrica',
+      description: 'Pressostato como chave de processo elétrica (contato com atuador de pressão). Clique alterna o estado.',
+    },
+    sinaleira_3: {
+      label: 'Torre luminosa tripla', shortLabel: 'Torre tripla', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '-HL2', defaultColor: '#f5b400', min: 0, max: 100,
+      zone: 'Sinalização · Elétrica',
+      description: 'Torre luminosa de 3 módulos (vermelho/âmbar/verde). Bool true acende o verde; false acende o vermelho.',
+    },
+    buzzer: {
+      label: 'Sinaleiro sonoro (buzina)', shortLabel: 'Buzina', norm: 'eletrica', std: 'IEC 60617',
+      category: 'eletrica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '-H2', defaultColor: '#f59e0b', min: 0, max: 100,
+      zone: 'Sinalização · Elétrica',
+      description: 'Sinaleiro sonoro/buzina IEC 60617. Clique alterna o Bool; ativo emite ondas sonoras.',
+    },
+    compressor: {
+      label: 'Compressor de ar', shortLabel: 'Compressor', norm: 'pneumatica', std: 'ISO 1219-1',
+      category: 'pneumatica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '1C1', defaultColor: '#38bdf8', min: 0, max: 100,
+      zone: 'Geração de ar · Pneumática',
+      description: 'Compressor de ar ISO 1219-1. Clique alterna o Bool (OPERANDO/PARADA).',
+    },
+    air_receiver: {
+      label: 'Reservatório de ar (pulmão)', shortLabel: 'Reserv. de ar', norm: 'pneumatica', std: 'ISO 1219-1',
+      category: 'pneumatica', process: '',
+      bool: false, hasText: false, hasRange: true, hasLineMode: false,
+      hasUnit: true, defaultUnit: 'bar', hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#ef4444',
+      defaultDesignation: '1T1', defaultColor: '#38bdf8', min: 0, max: 10,
+      zone: 'Armazenamento de ar · Pneumática',
+      description: 'Reservatório de ar ISO 1219-1 com indicação de pressão (padrão bar, unidade editável).',
+    },
+    flow_control_valve: {
+      label: 'Válvula de fluxo unidirecional', shortLabel: 'Válv. fluxo', norm: 'pneumatica', std: 'ISO 1219-1',
+      category: 'pneumatica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '1V2', defaultColor: '#38bdf8', min: 0, max: 100,
+      zone: 'Controle de fluxo · Pneumática',
+      description: 'Válvula reguladora de fluxo unidirecional ISO 1219-1 (estrangulamento com retenção). Clique alterna o Bool.',
+    },
+    vacuum_generator: {
+      label: 'Gerador de vácuo (ejetor)', shortLabel: 'Gerador vácuo', norm: 'pneumatica', std: 'ISO 1219-1',
+      category: 'pneumatica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: '1G1', defaultColor: '#38bdf8', min: 0, max: 100,
+      zone: 'Vácuo · Pneumática',
+      description: 'Gerador de vácuo tipo venturi/ejetor ISO 1219-1. Clique alterna o Bool (vácuo ativo).',
+    },
+    hyd_pump: {
+      label: 'Bomba hidráulica', shortLabel: 'Bomba hidrául.', norm: 'hidraulica', std: 'ISO 1219-1',
+      category: 'hidraulica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'HP-101', defaultColor: '#f97316', min: 0, max: 100,
+      zone: 'Geração · Hidráulica',
+      description: 'Bomba hidráulica ISO 1219-1 (círculo com triângulo cheio apontando para fora). Clique alterna o Bool.',
+    },
+    hyd_motor: {
+      label: 'Motor hidráulico', shortLabel: 'Motor hidrául.', norm: 'hidraulica', std: 'ISO 1219-1',
+      category: 'hidraulica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'HM-101', defaultColor: '#f97316', min: 0, max: 100,
+      zone: 'Atuador rotativo · Hidráulica',
+      description: 'Motor hidráulico ISO 1219-1 (círculo com triângulo cheio apontando para dentro). Clique alterna o Bool.',
+    },
+    hyd_cylinder: {
+      label: 'Cilindro hidráulico dupla ação', shortLabel: 'Cil. hidráulico', norm: 'hidraulica', std: 'ISO 1219-1',
+      category: 'hidraulica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      hasStroke: true,
+      defaultDesignation: 'HY-101', defaultColor: '#f97316', min: 0, max: 100,
+      zone: 'Atuador linear · Hidráulica',
+      description: 'Cilindro hidráulico de dupla ação ISO 1219-1 com curso animado por tempo_curso_ms, inclusive em STOP.',
+    },
+    hyd_valve_4_3: {
+      label: 'Válvula direcional 4/3 vias', shortLabel: 'Válvula 4/3', norm: 'hidraulica', std: 'ISO 1219-1',
+      category: 'hidraulica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'HV-101', defaultColor: '#f97316', min: 0, max: 100,
+      zone: 'Controle direcional · Hidráulica',
+      description: 'Válvula direcional 4/3 vias ISO 1219-1 (portas P, T, A, B). Bool true = posição B; false = centro. Clique alterna.',
+    },
+    hyd_relief_valve: {
+      label: 'Válvula de alívio', shortLabel: 'Válv. alívio', norm: 'hidraulica', std: 'ISO 1219-1',
+      category: 'hidraulica', process: '',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'HV-102', defaultColor: '#f97316', min: 0, max: 100,
+      zone: 'Proteção · Hidráulica',
+      description: 'Válvula de alívio/segurança ISO 1219-1 com mola. Clique alterna o Bool (aliviando/fechada).',
+    },
+    hyd_accumulator: {
+      label: 'Acumulador hidráulico', shortLabel: 'Acumulador', norm: 'hidraulica', std: 'ISO 1219-1',
+      category: 'hidraulica', process: '',
+      bool: false, hasText: false, hasRange: true, hasLineMode: false,
+      hasUnit: true, defaultUnit: 'bar', hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#ef4444',
+      defaultDesignation: 'HA-101', defaultColor: '#f97316', min: 0, max: 100,
+      zone: 'Armazenamento · Hidráulica',
+      description: 'Acumulador hidráulico ISO 1219-1 com indicação de pressão (padrão bar, unidade editável).',
+    },
+    hyd_filter: {
+      label: 'Filtro hidráulico', shortLabel: 'Filtro hidrául.', norm: 'hidraulica', std: 'ISO 1219-1',
+      category: 'hidraulica', process: '',
+      bool: false, hasText: false, hasRange: true, hasLineMode: false,
+      hasUnit: true, defaultUnit: '%', hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#ef4444',
+      defaultDesignation: 'HF-101', defaultColor: '#f97316', min: 0, max: 100,
+      zone: 'Condicionamento · Hidráulica',
+      description: 'Filtro hidráulico ISO 1219-1 com indicação de saturação em % (unidade editável, cor por faixa).',
+    },
+    bucket_elevator: {
+      label: 'Elevador de caçambas', shortLabel: 'Elev. caçambas', norm: 'pid', std: 'ISO 14617-6',
+      category: 'processos', process: 'silo',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'BE-101', defaultColor: '#f59e0b', min: 0, max: 100,
+      zone: 'Transporte vertical · Silo',
+      description: 'Elevador de caçambas para sólidos a granel ISO 14617-6. Clique alterna o Bool (OPERANDO/PARADA).',
+    },
+    screw_conveyor: {
+      label: 'Rosca transportadora', shortLabel: 'Rosca transp.', norm: 'pid', std: 'ISO 14617-6',
+      category: 'processos', process: 'silo',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'SC-101', defaultColor: '#f59e0b', min: 0, max: 100,
+      zone: 'Transporte horizontal · Silo',
+      description: 'Rosca transportadora (conveyor de parafuso) ISO 14617-6. Clique alterna o Bool.',
+    },
+    rotary_valve: {
+      label: 'Válvula rotativa (eclusa)', shortLabel: 'Eclusa rotativa', norm: 'pid', std: 'ISO 14617-6',
+      category: 'processos', process: 'silo',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'RV-101', defaultColor: '#f59e0b', min: 0, max: 100,
+      zone: 'Descarga · Silo',
+      description: 'Válvula rotativa/eclusa de descarga ISO 14617-6. Clique alterna o Bool; o rotor gira quando ativa.',
+    },
+    screen: {
+      label: 'Gradeamento / peneira', shortLabel: 'Gradeamento', norm: 'saneamento', std: 'ISO 14617-6',
+      category: 'processos', process: 'saneamento',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'GR-101', defaultColor: '#38bdf8', min: 0, max: 100,
+      zone: 'Pré-tratamento · Saneamento',
+      description: 'Gradeamento/peneira de saneamento ISO 14617-6. Bool true = fluxo livre/limpo; false = obstruído (clique alterna).',
+    },
+    blower: {
+      label: 'Soprador / aerador', shortLabel: 'Soprador', norm: 'saneamento', std: 'ISO 14617-6',
+      category: 'processos', process: 'saneamento',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'BL-101', defaultColor: '#38bdf8', min: 0, max: 100,
+      zone: 'Aeração · Saneamento',
+      description: 'Soprador/aerador de lodo ISO 14617-6. Clique alterna o Bool (OPERANDO/PARADA).',
+    },
+    clarifier: {
+      label: 'Decantador / sedimentador', shortLabel: 'Decantador', norm: 'saneamento', std: 'ISO 14617-6',
+      category: 'processos', process: 'saneamento',
+      bool: false, hasText: false, hasRange: true, hasLineMode: false,
+      hasUnit: true, defaultUnit: '%', hasRangeColor: true, rangeLow: '#38bdf8', rangeHigh: '#b45309',
+      defaultDesignation: 'DC-101', defaultColor: '#38bdf8', min: 0, max: 100,
+      zone: 'Tratamento · Saneamento',
+      description: 'Decantador/sedimentador ISO 14617-6 com indicação de nível de lodo em % (unidade editável).',
+    },
+    mixer: {
+      label: 'Misturador / agitador', shortLabel: 'Misturador', norm: 'pid', std: 'ISO 14617-6',
+      category: 'processos', process: 'producao',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'MX-101', defaultColor: '#22c55e', min: 0, max: 100,
+      zone: 'Processo · Produção',
+      description: 'Misturador/agitador de tanque ISO 14617-6. Clique alterna o Bool (OPERANDO/PARADA).',
+    },
+    conveyor: {
+      label: 'Esteira transportadora', shortLabel: 'Esteira', norm: 'pid', std: 'ISO 14617-6',
+      category: 'processos', process: 'producao',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'CV-101', defaultColor: '#22c55e', min: 0, max: 100,
+      zone: 'Transporte · Produção',
+      description: 'Esteira transportadora ISO 14617-6. Clique alterna o Bool; a correia se move quando ativa.',
+    },
+    filling_machine: {
+      label: 'Envasadora / dosadora', shortLabel: 'Envasadora', norm: 'pid', std: 'ISO 14617-6',
+      category: 'processos', process: 'producao',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'FM-101', defaultColor: '#22c55e', min: 0, max: 100,
+      zone: 'Envase · Produção',
+      description: 'Envasadora/dosadora ISO 14617-6. Clique alterna o Bool (ENCHENDO/PARADA).',
+    },
+    traffic_light: {
+      label: 'Semáforo veicular', shortLabel: 'Semáforo', norm: 'automacao', std: 'Automação viária',
+      category: 'processos', process: 'transito',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'TL-101', defaultColor: '#22c55e', min: 0, max: 100,
+      zone: 'Trânsito · Automação',
+      description: 'Semáforo veicular (simbologia didática de automação viária). Bool true = verde/livre; false = vermelho/pare.',
+    },
+    barrier: {
+      label: 'Cancela automática', shortLabel: 'Cancela', norm: 'automacao', std: 'Automação viária',
+      category: 'processos', process: 'transito',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'BG-101', defaultColor: '#f59e0b', min: 0, max: 100,
+      zone: 'Trânsito · Automação',
+      description: 'Cancela automática (simbologia didática de automação viária). Bool true = aberta; false = fechada.',
+    },
+    loop_detector: {
+      label: 'Detector de laço indutivo', shortLabel: 'Laço indutivo', norm: 'automacao', std: 'Automação viária',
+      category: 'processos', process: 'transito',
+      bool: true, hasText: false, hasRange: false, hasLineMode: false,
+      defaultDesignation: 'LD-101', defaultColor: '#38bdf8', min: 0, max: 100,
+      zone: 'Trânsito · Automação',
+      description: 'Detector de laço indutivo embutido no pavimento. Clique alterna a presença de veículo (Bool).',
     },
   };
 
@@ -1889,6 +2142,795 @@
       };
     },
 
+    coil(root, ctx) {
+      // Bobina de contator/relé IEC 60617 (-K): retângulo com terminais.
+      ln(root, 10, 46, 36, 46, { 'stroke-width': 2 });
+      ln(root, 94, 46, 120, 46, { 'stroke-width': 2 });
+      const glow = h('rect', { x: 34, y: 30, width: 62, height: 32, rx: 3, fill: ctx.color, opacity: 0, stroke: 'none' }, root);
+      const body = h('rect', {
+        x: 34, y: 30, width: 62, height: 32, rx: 3,
+        fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8,
+      }, root);
+      const desig = txt(root, 65, 46, 'K1', 10, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 20, y: 22, width: 90, height: 48, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(body, 'stroke', s.on ? s.color : 'currentColor');
+        setA(glow, 'fill', s.color);
+        setA(glow, 'opacity', s.on ? 0.2 : 0);
+        setT(desig, shortTagDesignation(s.obj.designation) || '-K1');
+        setA(desig, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    motor_dc(root, ctx) {
+      // Motor de corrente contínua IEC 60617 (M + CC).
+      ln(root, 8, 58, 28, 58, { 'stroke-width': 2.2 });
+      ln(root, 88, 58, 112, 58, { 'stroke-width': 2.2 });
+      const glow = h('circle', { cx: 58, cy: 58, r: 34, fill: ctx.color, opacity: 0, stroke: 'none' }, root);
+      const ring = h('circle', { cx: 58, cy: 58, r: 34, fill: 'none', stroke: ctx.color, 'stroke-width': 1.6, 'stroke-dasharray': '6 8', opacity: 0.55 }, root);
+      const body = h('circle', { cx: 58, cy: 58, r: 29, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      txt(root, 50, 57, 'M', 15, { 'font-weight': '700' });
+      txt(root, 70, 57, '=', 13, { 'font-weight': '700' });
+      const desig = txt(root, 104, 20, '-M2', 9, { 'font-weight': '700' });
+      const st = txt(root, 58, 100, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 18, y: 22, width: 96, height: 74, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(body, 'stroke', s.on ? s.color : 'currentColor');
+        setA(ring, 'stroke', s.color);
+        setA(ring, 'class', s.on ? 'sym-spin-ring' : '');
+        setA(glow, 'fill', s.color);
+        setA(glow, 'opacity', s.on ? 0.16 : 0);
+        setT(desig, shortTagDesignation(s.obj.designation) || '-M2');
+        setT(st, s.on ? 'GIRANDO' : 'PARADO');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    servo_motor(root, ctx) {
+      // Servo motor IEC 60617 (M + acionador SV).
+      ln(root, 8, 58, 24, 58, { 'stroke-width': 2.2 });
+      ln(root, 76, 58, 94, 58, { 'stroke-width': 2.2 });
+      const glow = h('circle', { cx: 50, cy: 58, r: 32, fill: ctx.color, opacity: 0, stroke: 'none' }, root);
+      const ring = h('circle', { cx: 50, cy: 58, r: 32, fill: 'none', stroke: ctx.color, 'stroke-width': 1.5, 'stroke-dasharray': '5 7', opacity: 0.55 }, root);
+      const body = h('circle', { cx: 50, cy: 58, r: 27, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      txt(root, 50, 58, 'M', 15, { 'font-weight': '700' });
+      const drive = h('rect', { x: 94, y: 44, width: 26, height: 28, rx: 2, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.6 }, root);
+      const sv = txt(root, 107, 58, 'SV', 9, { 'font-weight': '700' });
+      const desig = txt(root, 104, 18, '-M3', 9, { 'font-weight': '700' });
+      const st = txt(root, 50, 100, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 14, y: 22, width: 110, height: 74, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(body, 'stroke', s.on ? s.color : 'currentColor');
+        setA(drive, 'stroke', s.on ? s.color : 'currentColor');
+        setA(ring, 'stroke', s.color);
+        setA(ring, 'class', s.on ? 'sym-spin-ring' : '');
+        setA(glow, 'fill', s.color);
+        setA(glow, 'opacity', s.on ? 0.16 : 0);
+        setT(desig, shortTagDesignation(s.obj.designation) || '-M3');
+        setT(st, s.on ? 'GIRANDO' : 'PARADO');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+        void sv;
+      };
+    },
+
+    fan(root, ctx) {
+      // Ventilador/exaustor IEC: carcaça circular com pás giratórias.
+      const glow = h('circle', { cx: 60, cy: 54, r: 35, fill: ctx.color, opacity: 0, stroke: 'none' }, root);
+      const housing = h('circle', { cx: 60, cy: 54, r: 32, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      const blades = h('g', {}, root);
+      const bladePath = 'M 60 54 C 68 42 78 32 86 38 C 82 46 74 52 60 54 Z';
+      const bladesEl = [];
+      for (let i = 0; i < 4; i++) {
+        bladesEl.push(h('path', {
+          d: bladePath, fill: ctx.color, stroke: 'currentColor', 'stroke-width': 1,
+          transform: `rotate(${i * 90} 60 54)`,
+        }, blades));
+      }
+      h('circle', { cx: 60, cy: 54, r: 5, fill: 'currentColor', stroke: 'none' }, root);
+      const desig = txt(root, 110, 18, '-M4', 9, { 'font-weight': '700' });
+      const st = txt(root, 60, 100, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 24, y: 18, width: 76, height: 74, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(housing, 'stroke', s.on ? s.color : 'currentColor');
+        for (const el of bladesEl) setA(el, 'fill', s.on ? s.color : 'currentColor');
+        setA(blades, 'opacity', s.on ? 1 : 0.45);
+        setA(blades, 'class', s.on ? 'sym-spin-ring' : '');
+        setA(glow, 'fill', s.color);
+        setA(glow, 'opacity', s.on ? 0.16 : 0);
+        setT(desig, shortTagDesignation(s.obj.designation) || '-M4');
+        setT(st, s.on ? 'GIRANDO' : 'PARADO');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    limit_switch(root, ctx) {
+      // Chave fim de curso com rolete (contato NA em repouso).
+      ln(root, 12, 62, 34, 62, { 'stroke-width': 2 });
+      ln(root, 70, 62, 118, 62, { 'stroke-width': 2 });
+      h('circle', { cx: 38, cy: 62, r: 2.2, fill: 'currentColor', stroke: 'none' }, root);
+      h('circle', { cx: 66, cy: 62, r: 2.2, fill: 'currentColor', stroke: 'none' }, root);
+      const blade = ln(root, 38, 62, 74, 42, { 'stroke-width': 2, stroke: ctx.color });
+      h('circle', { cx: 82, cy: 38, r: 7, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      ln(root, 76, 43, 78, 45, { 'stroke-width': 1.4 });
+      const desig = txt(root, 65, 16, '-S4', 9, { 'font-weight': '700' });
+      const st = txt(root, 65, 88, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 10, y: 18, width: 110, height: 66, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        if (s.on) {
+          setA(blade, 'x2', '66'); setA(blade, 'y2', '62');
+        } else {
+          setA(blade, 'x2', '74'); setA(blade, 'y2', '42');
+        }
+        setA(blade, 'stroke', s.color);
+        setT(desig, shortTagDesignation(s.obj.designation) || '-S4');
+        setT(st, s.on ? 'ATUADA' : 'REPOUSO');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    pressure_switch(root, ctx) {
+      // Pressostato: câmara de pressão (PS) + contato elétrico.
+      ln(root, 12, 84, 36, 84, { 'stroke-width': 2 });
+      ln(root, 96, 84, 120, 84, { 'stroke-width': 2 });
+      h('circle', { cx: 66, cy: 28, r: 14, fill: 'var(--sym-bg)', stroke: ctx.color, 'stroke-width': 1.8 }, root);
+      txt(root, 66, 28, 'PS', 10, { 'font-weight': '700' });
+      ln(root, 66, 42, 66, 62, { 'stroke-width': 1.8 });
+      ln(root, 46, 62, 86, 62, { 'stroke-width': 1.4, stroke: 'currentColor', opacity: 0.7 });
+      h('circle', { cx: 38, cy: 84, r: 2.2, fill: 'currentColor', stroke: 'none' }, root);
+      h('circle', { cx: 64, cy: 84, r: 2.2, fill: 'currentColor', stroke: 'none' }, root);
+      const blade = ln(root, 38, 84, 74, 64, { 'stroke-width': 2, stroke: ctx.color });
+      const desig = txt(root, 112, 16, '-S5', 9, { 'font-weight': '700' });
+      const st = txt(root, 66, 100, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 10, y: 14, width: 112, height: 78, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        if (s.on) {
+          setA(blade, 'x2', '64'); setA(blade, 'y2', '84');
+        } else {
+          setA(blade, 'x2', '74'); setA(blade, 'y2', '64');
+        }
+        setA(blade, 'stroke', s.color);
+        setT(desig, shortTagDesignation(s.obj.designation) || '-S5');
+        setT(st, s.on ? 'ATUADO' : 'REPOUSO');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    sinaleira_3(root, ctx) {
+      // Torre luminosa de 3 módulos (vermelho/âmbar/verde).
+      h('rect', { x: 46, y: 18, width: 34, height: 78, rx: 7, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      const red = h('circle', { cx: 63, cy: 34, r: 9, fill: '#ef4444', stroke: 'currentColor', 'stroke-width': 1.4 }, root);
+      const amber = h('circle', { cx: 63, cy: 57, r: 9, fill: '#f59e0b', stroke: 'currentColor', 'stroke-width': 1.4 }, root);
+      const green = h('circle', { cx: 63, cy: 80, r: 9, fill: '#22c55e', stroke: 'currentColor', 'stroke-width': 1.4 }, root);
+      ln(root, 63, 96, 63, 114, { 'stroke-width': 2 });
+      ln(root, 48, 114, 78, 114, { 'stroke-width': 2 });
+      const desig = txt(root, 63, 9, '-HL2', 8.5, { 'font-weight': '700' });
+      const st = txt(root, 63, 122, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 38, y: 12, width: 50, height: 92, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(red, 'opacity', s.on ? 0.22 : 1);
+        setA(amber, 'opacity', 0.25);
+        setA(green, 'opacity', s.on ? 1 : 0.22);
+        setT(desig, shortTagDesignation(s.obj.designation) || '-HL2');
+        setT(st, s.on ? 'VERDE' : 'VERMELHO');
+        setA(st, 'fill', s.on ? '#22c55e' : '#ef4444');
+      };
+    },
+
+    buzzer(root, ctx) {
+      // Sinaleiro sonoro/buzina com ondas sonoras.
+      const glow = h('circle', { cx: 58, cy: 66, r: 30, fill: ctx.color, opacity: 0, stroke: 'none' }, root);
+      const dome = h('path', {
+        d: 'M 34 76 A 24 24 0 0 1 82 76 Z',
+        fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linejoin': 'round',
+      }, root);
+      ln(root, 34, 76, 82, 76, { 'stroke-width': 2 });
+      ln(root, 58, 76, 58, 88, { 'stroke-width': 2 });
+      const wave1 = h('path', { d: 'M 90 54 Q 100 66 90 78', fill: 'none', stroke: ctx.color, 'stroke-width': 1.8, opacity: 0.25 }, root);
+      const wave2 = h('path', { d: 'M 98 46 Q 114 66 98 86', fill: 'none', stroke: ctx.color, 'stroke-width': 1.8, opacity: 0.25 }, root);
+      const desig = txt(root, 58, 18, '-H2', 9, { 'font-weight': '700' });
+      const st = txt(root, 58, 100, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 26, y: 36, width: 80, height: 56, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(dome, 'stroke', s.on ? s.color : 'currentColor');
+        setA(wave1, 'opacity', s.on ? 1 : 0.25);
+        setA(wave2, 'opacity', s.on ? 1 : 0.25);
+        setA(wave1, 'stroke', s.color);
+        setA(wave2, 'stroke', s.color);
+        setA(glow, 'fill', s.color);
+        setA(glow, 'opacity', s.on ? 0.14 : 0);
+        setT(desig, shortTagDesignation(s.obj.designation) || '-H2');
+        setT(st, s.on ? 'SONANDO' : 'PARADO');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    compressor(root, ctx) {
+      // Compressor de ar ISO 1219-1: voluta com descarga.
+      ln(root, 10, 62, 32, 62, { 'stroke-width': 2.2 });
+      ln(root, 78, 62, 126, 62, { 'stroke-width': 2.2 });
+      arrowHead(root, 132, 62, 0, 6);
+      const glow = h('circle', { cx: 56, cy: 62, r: 28, fill: ctx.color, opacity: 0, stroke: 'none' }, root);
+      const body = h('circle', { cx: 56, cy: 62, r: 24, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      const tri = h('path', { d: 'M 44 74 L 68 62 L 44 50 Z', fill: ctx.color, stroke: 'none' }, root);
+      const desig = txt(root, 108, 18, '1C1', 9, { 'font-weight': '700' });
+      const st = txt(root, 108, 38, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 20, y: 34, width: 112, height: 56, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(body, 'stroke', s.on ? s.color : 'currentColor');
+        setA(tri, 'fill', s.on ? s.color : 'currentColor');
+        setA(tri, 'opacity', s.on ? 1 : 0.45);
+        setA(glow, 'fill', s.color);
+        setA(glow, 'opacity', s.on ? 0.16 : 0);
+        setT(desig, shortTagDesignation(s.obj.designation) || '1C1');
+        setT(st, s.on ? 'OPERANDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    air_receiver(root, ctx) {
+      // Reservatório de ar (pulmão) ISO 1219-1 com pressão analógica.
+      const uid = `arrec-clip-${uidSeq++}`;
+      const defs = h('defs', {}, root);
+      const cp = h('clipPath', { id: uid }, defs);
+      h('rect', { x: 32, y: 26, width: 48, height: 76, rx: 12 }, cp);
+      ln(root, 56, 8, 56, 24, { 'stroke-width': 2 });
+      ln(root, 56, 102, 56, 118, { 'stroke-width': 1.8 });
+      ln(root, 38, 102, 34, 116, { 'stroke-width': 1.5 });
+      ln(root, 74, 102, 78, 116, { 'stroke-width': 1.5 });
+      h('rect', { x: 30, y: 24, width: 52, height: 78, rx: 12, fill: 'var(--sym-bg)' }, root);
+      const fillGroup = h('g', { 'clip-path': `url(#${uid})` }, root);
+      const fill = h('rect', { x: 30, y: 90, width: 52, height: 12, fill: ctx.color, opacity: 0.4 }, fillGroup);
+      const surface = ln(root, 30, 90, 82, 90, { 'stroke-width': 2, stroke: ctx.color });
+      h('rect', { x: 30, y: 24, width: 52, height: 78, rx: 12, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      const desig = txt(root, 112, 24, '1T1', 9, { 'font-weight': '700' });
+      const val = txt(root, 112, 54, '', 10.5, { 'font-weight': '700' });
+      const unit = txt(root, 112, 70, '', 8.5, { opacity: 0.85 });
+      return function update(s) {
+        const topY = 96 - s.pos01 * 66;
+        setA(fill, 'y', topY.toFixed(1));
+        setA(fill, 'height', Math.max(0, 100 - topY).toFixed(1));
+        setA(fill, 'fill', s.color);
+        setA(surface, 'y1', topY.toFixed(1));
+        setA(surface, 'y2', topY.toFixed(1));
+        setA(surface, 'stroke', s.color);
+        setT(desig, shortTagDesignation(s.obj.designation) || '1T1');
+        setT(val, Number.isFinite(s.num) ? s.num.toFixed(1) : '—');
+        setA(val, 'fill', s.color);
+        const u = unitOf(s);
+        setT(unit, u);
+        setA(unit, 'font-size', u.length > 7 ? 7.5 : 8.5);
+      };
+    },
+
+    flow_control_valve(root, ctx) {
+      // Válvula reguladora de fluxo unidirecional ISO 1219-1.
+      ln(root, 8, 50, 42, 50, { 'stroke-width': 2.2 });
+      ln(root, 98, 50, 132, 50, { 'stroke-width': 2.2 });
+      const body = h('rect', { x: 42, y: 26, width: 56, height: 48, rx: 2, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      const arc1 = h('path', { d: 'M 62 30 Q 76 50 62 70', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      const arc2 = h('path', { d: 'M 78 30 Q 64 50 78 70', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      ln(root, 54, 68, 86, 32, { 'stroke-width': 1.6 });
+      arrowHead(root, 88, 30, -45, 5);
+      // Bypass de retenção (bola + sede) abaixo do corpo.
+      ln(root, 42, 84, 98, 84, { 'stroke-width': 1.8 });
+      ln(root, 46, 74, 46, 84, { 'stroke-width': 1.8 });
+      ln(root, 94, 74, 94, 84, { 'stroke-width': 1.8 });
+      const ball = h('circle', { cx: 64, cy: 84, r: 4.2, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.5 }, root);
+      h('path', { d: 'M 71 78 L 78 84 L 71 90', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5 }, root);
+      const desig = txt(root, 70, 14, '1V2', 9, { 'font-weight': '700' });
+      const st = txt(root, 70, 106, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 32, y: 22, width: 76, height: 72, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        const c = s.on ? s.color : 'currentColor';
+        setA(body, 'stroke', c);
+        setA(arc1, 'stroke', c);
+        setA(arc2, 'stroke', c);
+        setA(ball, 'stroke', c);
+        setT(desig, shortTagDesignation(s.obj.designation) || '1V2');
+        setT(st, s.on ? 'LIVRE' : 'BLOQUEADO');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    vacuum_generator(root, ctx) {
+      // Gerador de vácuo venturi/ejetor ISO 1219-1.
+      ln(root, 8, 52, 36, 52, { 'stroke-width': 2.2 });
+      ln(root, 106, 52, 132, 52, { 'stroke-width': 2.2 });
+      const nozzle = h('path', { d: 'M 36 38 L 64 48 L 64 56 L 36 66 Z', fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, root);
+      const diffuser = h('path', { d: 'M 76 42 L 106 52 L 76 62 Z', fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, root);
+      ln(root, 70, 52, 70, 86, { 'stroke-width': 1.8 });
+      arrowHead(root, 70, 88, 90, 5);
+      const desig = txt(root, 70, 14, '1G1', 9, { 'font-weight': '700' });
+      const st = txt(root, 70, 98, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 26, y: 28, width: 88, height: 46, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        const c = s.on ? s.color : 'currentColor';
+        setA(nozzle, 'stroke', c);
+        setA(diffuser, 'stroke', c);
+        setT(desig, shortTagDesignation(s.obj.designation) || '1G1');
+        setT(st, s.on ? 'VÁCUO' : 'PARADO');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    hyd_pump(root, ctx) {
+      // Bomba hidráulica ISO 1219-1: círculo com triângulo cheio para fora.
+      ln(root, 8, 58, 28, 58, { 'stroke-width': 2.2 });
+      ln(root, 52, 34, 52, 12, { 'stroke-width': 2.2 });
+      arrowHead(root, 52, 6, -90, 6);
+      const glow = h('circle', { cx: 52, cy: 58, r: 28, fill: ctx.color, opacity: 0, stroke: 'none' }, root);
+      const body = h('circle', { cx: 52, cy: 58, r: 24, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      const tri = h('path', { d: 'M 42 68 L 62 68 L 52 40 Z', fill: ctx.color, stroke: 'none' }, root);
+      const desig = txt(root, 104, 24, 'HP-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 104, 44, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 12, y: 10, width: 112, height: 82, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(body, 'stroke', s.on ? s.color : 'currentColor');
+        setA(tri, 'fill', s.on ? s.color : 'currentColor');
+        setA(tri, 'opacity', s.on ? 1 : 0.45);
+        setA(glow, 'fill', s.color);
+        setA(glow, 'opacity', s.on ? 0.16 : 0);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'HP-101');
+        setT(st, s.on ? 'OPERANDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    hyd_motor(root, ctx) {
+      // Motor hidráulico ISO 1219-1: círculo com triângulo cheio para dentro.
+      ln(root, 8, 58, 28, 58, { 'stroke-width': 2.2 });
+      ln(root, 76, 58, 100, 58, { 'stroke-width': 2.2 });
+      const glow = h('circle', { cx: 52, cy: 58, r: 28, fill: ctx.color, opacity: 0, stroke: 'none' }, root);
+      const body = h('circle', { cx: 52, cy: 58, r: 24, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      const tri = h('path', { d: 'M 62 44 L 38 58 L 62 72 Z', fill: ctx.color, stroke: 'none' }, root);
+      const desig = txt(root, 104, 24, 'HM-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 104, 44, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 12, y: 16, width: 112, height: 78, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(body, 'stroke', s.on ? s.color : 'currentColor');
+        setA(tri, 'fill', s.on ? s.color : 'currentColor');
+        setA(tri, 'opacity', s.on ? 1 : 0.45);
+        setA(glow, 'fill', s.color);
+        setA(glow, 'opacity', s.on ? 0.16 : 0);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'HM-101');
+        setT(st, s.on ? 'OPERANDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    hyd_cylinder(root, ctx) {
+      return BUILDERS.cylinder_da(root, ctx);
+    },
+
+    hyd_valve_4_3(root, ctx) {
+      // Válvula direcional 4/3 vias ISO 1219-1 (P, T, A, B).
+      const boxL = h('rect', { x: 34, y: 34, width: 44, height: 44, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      const boxC = h('rect', { x: 78, y: 34, width: 44, height: 44, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      const boxR = h('rect', { x: 122, y: 34, width: 44, height: 44, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      // Portas A/B (topo) e P/T (base).
+      ln(root, 56, 16, 56, 34, { 'stroke-width': 2 });
+      ln(root, 144, 16, 144, 34, { 'stroke-width': 2 });
+      ln(root, 56, 78, 56, 96, { 'stroke-width': 2 });
+      ln(root, 144, 78, 144, 96, { 'stroke-width': 2 });
+      txt(root, 56, 8, 'A', 8.5, { 'font-weight': '700' });
+      txt(root, 144, 8, 'B', 8.5, { 'font-weight': '700' });
+      txt(root, 56, 106, 'P', 8.5, { 'font-weight': '700' });
+      txt(root, 144, 106, 'T', 8.5, { 'font-weight': '700' });
+      // Posição esquerda: fluxo; centro: bloqueado; direita: fluxo invertido.
+      ln(root, 46, 70, 64, 42, { 'stroke-width': 1.6 });
+      arrowHead(root, 66, 39, -58, 5);
+      ln(root, 98, 42, 116, 70, { 'stroke-width': 1.6 });
+      ln(root, 90, 56, 110, 56, { 'stroke-width': 1.6 });
+      ln(root, 100, 45, 100, 67, { 'stroke-width': 1.6 });
+      arrowHead(root, 134, 42, 58, 5);
+      ln(root, 150, 70, 134, 42, { 'stroke-width': 1.6 });
+      const desig = txt(root, 100, 8, 'HV-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 100, 92, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 30, y: 28, width: 140, height: 56, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(boxC, 'stroke', s.on ? 'currentColor' : s.color);
+        setA(boxR, 'stroke', s.on ? s.color : 'currentColor');
+        setT(desig, shortTagDesignation(s.obj.designation) || 'HV-101');
+        setT(st, s.on ? 'POS B' : 'CENTRO');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+        void boxL;
+      };
+    },
+
+    hyd_relief_valve(root, ctx) {
+      // Válvula de alívio ISO 1219-1: caixa com seta e mola.
+      ln(root, 8, 56, 32, 56, { 'stroke-width': 2.2 });
+      ln(root, 55, 78, 55, 100, { 'stroke-width': 2.2 });
+      const box = h('rect', { x: 32, y: 34, width: 46, height: 44, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      const arrLine = ln(root, 44, 68, 68, 44, { 'stroke-width': 1.8 });
+      arrowHead(root, 70, 42, -45, 5);
+      ln(root, 78, 56, 88, 56, { 'stroke-width': 1.5 });
+      h('polyline', {
+        points: '88,56 94,44 94,68 102,44 102,68 96,56',
+        fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4, 'stroke-linejoin': 'round',
+      }, root);
+      const desig = txt(root, 108, 22, 'HV-102', 9, { 'font-weight': '700' });
+      const st = txt(root, 104, 98, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 24, y: 24, width: 104, height: 66, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(box, 'stroke', s.on ? s.color : 'currentColor');
+        setA(arrLine, 'stroke', s.on ? s.color : 'currentColor');
+        setT(desig, shortTagDesignation(s.obj.designation) || 'HV-102');
+        setT(st, s.on ? 'ALIVIANDO' : 'FECHADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    hyd_accumulator(root, ctx) {
+      // Acumulador hidráulico ISO 1219-1 com pressão analógica.
+      const uid = `hydacc-clip-${uidSeq++}`;
+      const defs = h('defs', {}, root);
+      const cp = h('clipPath', { id: uid }, defs);
+      h('circle', { cx: 58, cy: 58, r: 28 }, cp);
+      h('circle', { cx: 58, cy: 58, r: 28, fill: 'var(--sym-bg)' }, root);
+      const fillGroup = h('g', { 'clip-path': `url(#${uid})` }, root);
+      const fill = h('rect', { x: 28, y: 70, width: 60, height: 18, fill: ctx.color, opacity: 0.4 }, fillGroup);
+      const surface = ln(root, 28, 70, 88, 70, { 'stroke-width': 2, stroke: ctx.color });
+      h('circle', { cx: 58, cy: 58, r: 28, fill: 'none', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      h('path', { d: 'M 38 58 H 78', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0.8 }, root);
+      txt(root, 58, 42, 'N₂', 8.5, { opacity: 0.85 });
+      ln(root, 58, 86, 58, 112, { 'stroke-width': 2 });
+      const desig = txt(root, 110, 24, 'HA-101', 9, { 'font-weight': '700' });
+      const val = txt(root, 110, 54, '', 10.5, { 'font-weight': '700' });
+      const unit = txt(root, 110, 70, '', 8.5, { opacity: 0.85 });
+      return function update(s) {
+        const topY = 80 - s.pos01 * 44;
+        setA(fill, 'y', topY.toFixed(1));
+        setA(fill, 'height', Math.max(0, 86 - topY).toFixed(1));
+        setA(fill, 'fill', s.color);
+        setA(surface, 'y1', topY.toFixed(1));
+        setA(surface, 'y2', topY.toFixed(1));
+        setA(surface, 'stroke', s.color);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'HA-101');
+        setT(val, Number.isFinite(s.num) ? s.num.toFixed(1) : '—');
+        setA(val, 'fill', s.color);
+        const u = unitOf(s);
+        setT(unit, u);
+        setA(unit, 'font-size', u.length > 7 ? 7.5 : 8.5);
+      };
+    },
+
+    hyd_filter(root, ctx) {
+      // Filtro hidráulico ISO 1219-1 (losango com elemento tracejado).
+      ln(root, 8, 56, 26, 56, { 'stroke-width': 2.2 });
+      ln(root, 82, 56, 96, 56, { 'stroke-width': 2.2 });
+      const diamond = h('path', {
+        d: 'M 54 28 L 82 56 L 54 84 L 26 56 Z',
+        fill: 'var(--sym-bg)', stroke: ctx.color, 'stroke-width': 1.8, 'stroke-linejoin': 'round',
+      }, root);
+      ln(root, 38, 56, 70, 56, { 'stroke-width': 1.4, 'stroke-dasharray': '3 3' });
+      ln(root, 54, 40, 54, 72, { 'stroke-width': 1.4, 'stroke-dasharray': '3 3' });
+      const desig = txt(root, 112, 24, 'HF-101', 9, { 'font-weight': '700' });
+      const val = txt(root, 112, 52, '', 10.5, { 'font-weight': '700' });
+      const unit = txt(root, 112, 68, '', 8.5, { opacity: 0.85 });
+      return function update(s) {
+        setA(diamond, 'stroke', s.color);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'HF-101');
+        setT(val, Number.isFinite(s.num) ? s.num.toFixed(0) : '—');
+        setA(val, 'fill', s.color);
+        const u = unitOf(s);
+        setT(unit, u);
+        setA(unit, 'font-size', u.length > 7 ? 7.5 : 8.5);
+      };
+    },
+
+    bucket_elevator(root, ctx) {
+      // Elevador de caçambas ISO 14617-6.
+      ln(root, 88, 40, 120, 40, { 'stroke-width': 1.6 });
+      arrowHead(root, 124, 40, 0, 5);
+      const casing = h('rect', { x: 44, y: 28, width: 44, height: 96, rx: 14, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      h('circle', { cx: 66, cy: 44, r: 9, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.2 }, root);
+      h('circle', { cx: 66, cy: 108, r: 9, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.2 }, root);
+      const belt1 = h('path', { d: 'M 57 44 V 108', fill: 'none', stroke: ctx.color, 'stroke-width': 1.4, 'stroke-dasharray': '5 5' }, root);
+      const belt2 = h('path', { d: 'M 75 44 V 108', fill: 'none', stroke: ctx.color, 'stroke-width': 1.4, 'stroke-dasharray': '5 5' }, root);
+      const bucket1 = h('rect', { x: 70, y: 58, width: 10, height: 8, fill: ctx.color, stroke: 'none' }, root);
+      const bucket2 = h('rect', { x: 70, y: 78, width: 10, height: 8, fill: ctx.color, stroke: 'none' }, root);
+      const bucket3 = h('rect', { x: 70, y: 98, width: 10, height: 8, fill: ctx.color, stroke: 'none' }, root);
+      const desig = txt(root, 114, 68, 'BE-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 114, 86, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 36, y: 20, width: 96, height: 112, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(casing, 'stroke', s.on ? s.color : 'currentColor');
+        setA(belt1, 'stroke', s.on ? s.color : 'currentColor');
+        setA(belt2, 'stroke', s.on ? s.color : 'currentColor');
+        setA(belt1, 'class', s.on ? 'sym-belt-run' : '');
+        setA(belt2, 'class', s.on ? 'sym-belt-run' : '');
+        for (const b of [bucket1, bucket2, bucket3]) {
+          setA(b, 'fill', s.on ? s.color : 'currentColor');
+          setA(b, 'opacity', s.on ? 1 : 0.45);
+        }
+        setT(desig, shortTagDesignation(s.obj.designation) || 'BE-101');
+        setT(st, s.on ? 'OPERANDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    screw_conveyor(root, ctx) {
+      // Rosca transportadora ISO 14617-6.
+      h('rect', { x: 14, y: 40, width: 128, height: 32, rx: 4, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      ln(root, 36, 16, 36, 40, { 'stroke-width': 2 });
+      ln(root, 128, 72, 128, 96, { 'stroke-width': 2 });
+      ln(root, 20, 56, 136, 56, { 'stroke-width': 1.2, opacity: 0.35 });
+      const helix = h('path', {
+        d: 'M 24 56 Q 32 42 40 56 T 56 56 T 72 56 T 88 56 T 104 56 T 120 56 T 132 56',
+        fill: 'none', stroke: ctx.color, 'stroke-width': 2, 'stroke-dasharray': '6 4',
+      }, root);
+      const desig = txt(root, 130, 22, 'SC-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 52, 90, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 10, y: 32, width: 136, height: 48, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(helix, 'stroke', s.on ? s.color : 'currentColor');
+        setA(helix, 'class', s.on ? 'sym-belt-run' : '');
+        setT(desig, shortTagDesignation(s.obj.designation) || 'SC-101');
+        setT(st, s.on ? 'OPERANDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    rotary_valve(root, ctx) {
+      // Válvula rotativa / eclusa ISO 14617-6.
+      h('path', { d: 'M 42 8 H 70 L 66 32 H 46 Z', fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, root);
+      const body = h('circle', { cx: 56, cy: 56, r: 24, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      h('circle', { cx: 56, cy: 56, r: 16, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.2, opacity: 0.75 }, root);
+      const rotor = h('g', {}, root);
+      for (let i = 0; i < 4; i++) {
+        const a = (i * 90 * Math.PI) / 180;
+        ln(rotor, 56, 56, 56 + Math.cos(a) * 16, 56 + Math.sin(a) * 16, { 'stroke-width': 2, stroke: ctx.color });
+      }
+      h('circle', { cx: 56, cy: 56, r: 3, fill: 'currentColor', stroke: 'none' }, root);
+      ln(root, 56, 80, 56, 102, { 'stroke-width': 2 });
+      arrowHead(root, 56, 106, 90, 5);
+      const desig = txt(root, 106, 38, 'RV-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 106, 58, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 28, y: 28, width: 58, height: 58, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(body, 'stroke', s.on ? s.color : 'currentColor');
+        setA(rotor, 'class', s.on ? 'sym-spin-ring' : '');
+        setA(rotor, 'opacity', s.on ? 1 : 0.55);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'RV-101');
+        setT(st, s.on ? 'OPERANDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    screen(root, ctx) {
+      // Gradeamento / peneira em canal aberto (ISO 14617-6).
+      h('path', { d: 'M 18 26 V 88 H 132 V 26', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linejoin': 'round' }, root);
+      const water = h('path', { d: 'M 20 48 H 130', fill: 'none', stroke: ctx.color, 'stroke-width': 1.2, 'stroke-dasharray': '5 4', opacity: 0.75 }, root);
+      const bars = h('g', {}, root);
+      for (let i = 0; i < 6; i++) {
+        ln(bars, 50 + i * 10, 30, 54 + i * 10, 86, { 'stroke-width': 1.8 });
+      }
+      const debris = h('g', { opacity: 0 }, root);
+      h('circle', { cx: 58, cy: 78, r: 4, fill: '#ef4444', stroke: 'none' }, debris);
+      h('circle', { cx: 76, cy: 82, r: 3.4, fill: '#ef4444', stroke: 'none' }, debris);
+      h('circle', { cx: 90, cy: 76, r: 4.2, fill: '#ef4444', stroke: 'none' }, debris);
+      const desig = txt(root, 118, 14, 'GR-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 75, 102, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 16, y: 20, width: 118, height: 72, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(water, 'stroke', s.on ? s.color : '#ef4444');
+        setA(bars, 'stroke', s.on ? 'currentColor' : '#ef4444');
+        setA(debris, 'opacity', s.on ? 0 : 1);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'GR-101');
+        setT(st, s.on ? 'LIVRE' : 'OBSTRUÍDO');
+        setA(st, 'fill', s.on ? s.color : '#ef4444');
+      };
+    },
+
+    blower(root, ctx) {
+      // Soprador / aerador de lóbulos (ISO 14617-6).
+      ln(root, 8, 56, 30, 56, { 'stroke-width': 2.2 });
+      ln(root, 94, 56, 128, 56, { 'stroke-width': 2.2 });
+      arrowHead(root, 132, 56, 0, 6);
+      const housing = h('rect', { x: 30, y: 34, width: 64, height: 44, rx: 20, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      const rotors = h('g', {}, root);
+      h('circle', { cx: 47, cy: 56, r: 10, fill: 'none', stroke: ctx.color, 'stroke-width': 1.6 }, rotors);
+      h('circle', { cx: 77, cy: 56, r: 10, fill: 'none', stroke: ctx.color, 'stroke-width': 1.6 }, rotors);
+      ln(rotors, 47, 56, 57, 56, { 'stroke-width': 1.6, stroke: ctx.color });
+      ln(rotors, 77, 56, 67, 56, { 'stroke-width': 1.6, stroke: ctx.color });
+      const desig = txt(root, 108, 24, 'BL-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 108, 80, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 24, y: 26, width: 108, height: 62, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(housing, 'stroke', s.on ? s.color : 'currentColor');
+        setA(rotors, 'opacity', s.on ? 1 : 0.5);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'BL-101');
+        setT(st, s.on ? 'OPERANDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    clarifier(root, ctx) {
+      // Decantador / sedimentador (ISO 14617-6) com nível de lodo.
+      const uid = `clar-clip-${uidSeq++}`;
+      const defs = h('defs', {}, root);
+      const cp = h('clipPath', { id: uid }, defs);
+      const shape = 'M 22 34 H 118 V 88 L 100 108 H 40 L 22 88 Z';
+      h('path', { d: shape }, cp);
+      ln(root, 70, 8, 70, 22, { 'stroke-width': 2 });
+      h('rect', { x: 60, y: 22, width: 20, height: 26, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.5 }, root);
+      h('path', { d: shape, fill: 'var(--sym-bg)' }, root);
+      const fillGroup = h('g', { 'clip-path': `url(#${uid})` }, root);
+      const fill = h('rect', { x: 20, y: 80, width: 100, height: 30, fill: ctx.color, opacity: 0.38 }, fillGroup);
+      const surface = ln(root, 20, 80, 120, 80, { 'stroke-width': 2, stroke: ctx.color });
+      h('path', { d: shape, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linejoin': 'round' }, root);
+      ln(root, 24, 46, 116, 46, { 'stroke-width': 1.2 });
+      const desig = txt(root, 120, 18, 'DC-101', 9, { 'font-weight': '700' });
+      const val = txt(root, 70, 126, '', 10.5, { 'font-weight': '700' });
+      const unit = txt(root, 70, 140, '', 8.5, { opacity: 0.85 });
+      return function update(s) {
+        const topY = 102 - s.pos01 * 66;
+        setA(fill, 'y', topY.toFixed(1));
+        setA(fill, 'height', Math.max(0, 108 - topY).toFixed(1));
+        setA(fill, 'fill', s.color);
+        setA(surface, 'y1', topY.toFixed(1));
+        setA(surface, 'y2', topY.toFixed(1));
+        setA(surface, 'stroke', s.color);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'DC-101');
+        setT(val, Number.isFinite(s.num) ? s.num.toFixed(1) : '—');
+        setA(val, 'fill', s.color);
+        const u = unitOf(s);
+        setT(unit, u);
+        setA(unit, 'font-size', u.length > 8 ? 7.5 : 8.5);
+      };
+    },
+
+    mixer(root, ctx) {
+      // Misturador / agitador de tanque (ISO 14617-6).
+      const tank = h('path', { d: 'M 32 40 H 108 V 88 Q 108 104 92 104 H 48 Q 32 104 32 88 Z', fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      const motor = h('circle', { cx: 70, cy: 22, r: 12, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      txt(root, 70, 22, 'M', 10, { 'font-weight': '700' });
+      ln(root, 70, 34, 70, 86, { 'stroke-width': 2 });
+      const blades = h('g', {}, root);
+      ln(blades, 52, 80, 88, 80, { 'stroke-width': 2.2, stroke: ctx.color });
+      ln(blades, 56, 86, 52, 96, { 'stroke-width': 2, stroke: ctx.color });
+      ln(blades, 84, 86, 88, 96, { 'stroke-width': 2, stroke: ctx.color });
+      ln(root, 32, 62, 108, 62, { 'stroke-width': 1.2, opacity: 0.55 });
+      const desig = txt(root, 114, 20, 'MX-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 70, 122, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 28, y: 10, width: 88, height: 98, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(tank, 'stroke', s.on ? s.color : 'currentColor');
+        setA(motor, 'stroke', s.on ? s.color : 'currentColor');
+        setA(blades, 'opacity', s.on ? 1 : 0.5);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'MX-101');
+        setT(st, s.on ? 'OPERANDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    conveyor(root, ctx) {
+      // Esteira transportadora (ISO 14617-6).
+      const belt = h('path', {
+        d: 'M 34 52 H 122 A 12 12 0 0 1 122 76 H 34 A 12 12 0 0 1 34 52 Z',
+        fill: 'none', stroke: 'currentColor', 'stroke-width': 2,
+      }, root);
+      h('circle', { cx: 34, cy: 64, r: 7, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4 }, root);
+      h('circle', { cx: 122, cy: 64, r: 7, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4 }, root);
+      const trail = h('path', { d: 'M 34 58 H 122', fill: 'none', stroke: ctx.color, 'stroke-width': 1.4, 'stroke-dasharray': '6 6' }, root);
+      const boxes = h('g', {}, root);
+      for (const x of [46, 74, 102]) {
+        h('rect', { x, y: 36, width: 18, height: 12, rx: 1.5, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.3 }, boxes);
+      }
+      ln(root, 48, 76, 42, 96, { 'stroke-width': 1.8 });
+      ln(root, 108, 76, 114, 96, { 'stroke-width': 1.8 });
+      const desig = txt(root, 136, 24, 'CV-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 78, 98, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 16, y: 24, width: 124, height: 64, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(belt, 'stroke', s.on ? s.color : 'currentColor');
+        setA(trail, 'stroke', s.on ? s.color : 'currentColor');
+        setA(trail, 'class', s.on ? 'sym-belt-run' : '');
+        setT(desig, shortTagDesignation(s.obj.designation) || 'CV-101');
+        setT(st, s.on ? 'OPERANDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    filling_machine(root, ctx) {
+      // Envasadora / dosadora (ISO 14617-6).
+      h('path', { d: 'M 50 12 H 90 L 78 34 H 62 Z', fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, root);
+      ln(root, 70, 34, 70, 44, { 'stroke-width': 2 });
+      const bottle = h('path', {
+        d: 'M 62 50 H 78 V 58 H 86 V 106 H 54 V 58 H 62 Z',
+        fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round',
+      }, root);
+      const liquid = h('rect', { x: 56, y: 86, width: 28, height: 18, fill: ctx.color, opacity: 0.35 }, root);
+      const stream = h('path', { d: 'M 70 44 V 50', fill: 'none', stroke: ctx.color, 'stroke-width': 2, 'stroke-dasharray': '2 2' }, root);
+      ln(root, 24, 112, 116, 112, { 'stroke-width': 1.8 });
+      ln(root, 54, 106, 54, 112, { 'stroke-width': 1.2 });
+      ln(root, 86, 106, 86, 112, { 'stroke-width': 1.2 });
+      const desig = txt(root, 112, 20, 'FM-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 70, 122, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 46, y: 18, width: 52, height: 88, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(bottle, 'stroke', s.on ? s.color : 'currentColor');
+        setA(liquid, 'opacity', s.on ? 0.75 : 0.28);
+        setA(stream, 'opacity', s.on ? 1 : 0);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'FM-101');
+        setT(st, s.on ? 'ENCHENDO' : 'PARADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    traffic_light(root, ctx) {
+      // Semáforo veicular com três lâmpadas independentes (verde/amarelo/vermelho).
+      h('rect', { x: 42, y: 14, width: 36, height: 92, rx: 9, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 2 }, root);
+      const red = h('circle', { cx: 60, cy: 34, r: 10, fill: '#ef4444', stroke: 'currentColor', 'stroke-width': 1.4 }, root);
+      const amber = h('circle', { cx: 60, cy: 60, r: 10, fill: '#f59e0b', stroke: 'currentColor', 'stroke-width': 1.4 }, root);
+      const green = h('circle', { cx: 60, cy: 86, r: 10, fill: '#22c55e', stroke: 'currentColor', 'stroke-width': 1.4 }, root);
+      ln(root, 60, 106, 60, 126, { 'stroke-width': 2 });
+      ln(root, 44, 126, 76, 126, { 'stroke-width': 2 });
+      const desig = txt(root, 60, 7, 'TL-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 98, 60, '', 8.5, { 'font-weight': '700' });
+      return function update(s) {
+        const fallbackOn = !!s.on;
+        const lamps = s.lamps || { green: fallbackOn, yellow: false, red: !fallbackOn };
+        setA(red, 'opacity', lamps.red ? 1 : 0.2);
+        setA(amber, 'opacity', lamps.yellow ? 1 : 0.25);
+        setA(green, 'opacity', lamps.green ? 1 : 0.2);
+        setT(desig, shortTagDesignation(s.obj.designation) || 'TL-101');
+        let label = 'APAGADO';
+        let color = 'currentColor';
+        if (lamps.green) { label = 'LIVRE'; color = '#22c55e'; }
+        else if (lamps.yellow) { label = 'ATENÇÃO'; color = '#f59e0b'; }
+        else if (lamps.red) { label = 'PARE'; color = '#ef4444'; }
+        setT(st, label);
+        setA(st, 'fill', color);
+      };
+    },
+
+    barrier(root, ctx) {
+      // Cancela automática (simbologia didática de automação viária).
+      h('rect', { x: 18, y: 62, width: 16, height: 40, rx: 2, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, root);
+      ln(root, 8, 102, 44, 102, { 'stroke-width': 2.2 });
+      const arm = h('g', {}, root);
+      const armRect = h('rect', { x: 26, y: 76, width: 86, height: 12, rx: 3, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, arm);
+      h('rect', { x: 42, y: 76, width: 8, height: 12, fill: '#ef4444', stroke: 'none', opacity: 0.85 }, arm);
+      h('rect', { x: 58, y: 76, width: 8, height: 12, fill: '#ef4444', stroke: 'none', opacity: 0.85 }, arm);
+      h('rect', { x: 74, y: 76, width: 8, height: 12, fill: '#ef4444', stroke: 'none', opacity: 0.85 }, arm);
+      h('rect', { x: 90, y: 76, width: 8, height: 12, fill: '#ef4444', stroke: 'none', opacity: 0.85 }, arm);
+      h('circle', { cx: 26, cy: 82, r: 5, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.8 }, arm);
+      const desig = txt(root, 124, 20, 'BG-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 124, 38, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 8, y: 22, width: 136, height: 82, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(arm, 'transform', `rotate(${s.on ? -60 : 0} 26 82)`);
+        setA(armRect, 'stroke', s.on ? s.color : 'currentColor');
+        setT(desig, shortTagDesignation(s.obj.designation) || 'BG-101');
+        setT(st, s.on ? 'ABERTA' : 'FECHADA');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+      };
+    },
+
+    loop_detector(root, ctx) {
+      // Detector de laço indutivo no pavimento.
+      const asphalt = h('rect', { x: 14, y: 30, width: 112, height: 64, rx: 8, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.3, opacity: 0.65 }, root);
+      const loop = h('rect', { x: 36, y: 41, width: 68, height: 30, rx: 15, fill: 'none', stroke: ctx.color, 'stroke-width': 2.2 }, root);
+      const inner = h('rect', { x: 44, y: 49, width: 52, height: 14, rx: 7, fill: 'none', stroke: 'currentColor', 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0.7 }, root);
+      h('path', { d: 'M 70 71 V 86 H 104', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6 }, root);
+      h('rect', { x: 104, y: 76, width: 28, height: 20, rx: 3, fill: 'var(--sym-bg)', stroke: 'currentColor', 'stroke-width': 1.5 }, root);
+      const led = h('circle', { cx: 118, cy: 86, r: 3.5, fill: 'currentColor', stroke: 'none' }, root);
+      const desig = txt(root, 70, 16, 'LD-101', 9, { 'font-weight': '700' });
+      const st = txt(root, 70, 104, '', 8.5, { 'font-weight': '700' });
+      h('rect', { 'data-act': 'toggle', x: 22, y: 30, width: 110, height: 64, fill: 'transparent', stroke: 'none', style: 'cursor:pointer' }, root);
+      return function update(s) {
+        setA(asphalt, 'stroke', s.on ? s.color : 'currentColor');
+        setA(loop, 'stroke', s.on ? s.color : 'currentColor');
+        setA(led, 'fill', s.on ? s.color : 'currentColor');
+        setT(desig, shortTagDesignation(s.obj.designation) || 'LD-101');
+        setT(st, s.on ? 'PRESENTE' : 'LIVRE');
+        setA(st, 'fill', s.on ? s.color : 'currentColor');
+        void inner;
+      };
+    },
+
     process_switch(root, ctx) {
       // Balão ISA 5.1 (LSH/LSL/...) com status elétrico da saída e referência de setpoint.
       const glow = h('circle', {
@@ -2002,6 +3044,37 @@
       case 'pump_suction': return '0 0 150 124';
       case 'pump_discharge': return '0 0 150 128';
       case 'well_pump': return '0 0 140 150';
+      case 'coil': return '0 0 130 92';
+      case 'motor_dc': return '0 0 132 108';
+      case 'servo_motor': return '0 0 132 108';
+      case 'fan': return '0 0 132 108';
+      case 'limit_switch': return '0 0 130 96';
+      case 'pressure_switch': return '0 0 132 108';
+      case 'sinaleira_3': return '0 0 132 130';
+      case 'buzzer': return '0 0 130 110';
+      case 'compressor': return '0 0 140 120';
+      case 'air_receiver': return '0 0 140 138';
+      case 'flow_control_valve': return '0 0 140 116';
+      case 'vacuum_generator': return '0 0 140 108';
+      case 'hyd_pump': return '0 0 132 108';
+      case 'hyd_motor': return '0 0 132 108';
+      case 'hyd_cylinder': return '0 0 154 96';
+      case 'hyd_valve_4_3': return '0 0 200 116';
+      case 'hyd_relief_valve': return '0 0 140 116';
+      case 'hyd_accumulator': return '0 0 140 120';
+      case 'hyd_filter': return '0 0 140 110';
+      case 'bucket_elevator': return '0 0 140 156';
+      case 'screw_conveyor': return '0 0 156 104';
+      case 'rotary_valve': return '0 0 130 114';
+      case 'screen': return '0 0 150 108';
+      case 'blower': return '0 0 140 112';
+      case 'clarifier': return '0 0 140 148';
+      case 'mixer': return '0 0 140 130';
+      case 'conveyor': return '0 0 156 108';
+      case 'filling_machine': return '0 0 140 130';
+      case 'traffic_light': return '0 0 120 140';
+      case 'barrier': return '0 0 150 112';
+      case 'loop_detector': return '0 0 140 112';
       default: return '0 0 120 90';
     }
   }
@@ -2057,6 +3130,33 @@
         base.on = true;
         base.tag = { value: true, data_type: 'Bool' };
         break;
+      case 'coil':
+      case 'motor_dc':
+      case 'servo_motor':
+      case 'fan':
+      case 'buzzer':
+      case 'compressor':
+      case 'flow_control_valve':
+      case 'vacuum_generator':
+      case 'hyd_pump':
+      case 'hyd_motor':
+      case 'hyd_cylinder':
+      case 'hyd_valve_4_3':
+      case 'hyd_relief_valve':
+      case 'bucket_elevator':
+      case 'screw_conveyor':
+      case 'rotary_valve':
+      case 'screen':
+      case 'blower':
+      case 'mixer':
+      case 'conveyor':
+      case 'filling_machine':
+      case 'traffic_light':
+      case 'barrier':
+      case 'loop_detector':
+        base.on = true;
+        base.tag = { value: true, data_type: 'Bool' };
+        break;
       case 'button':
       case 'botoeira':
         base.pressed = true;
@@ -2067,6 +3167,12 @@
       case 'breaker':
         base.switchOut = true;
         base.on = true;
+        break;
+      case 'limit_switch':
+      case 'pressure_switch':
+        base.switchOut = true;
+        base.on = true;
+        base.tag = { value: true, data_type: 'Bool' };
         break;
       case 'proximity_sensor':
         base.pressed = true;
@@ -2093,6 +3199,15 @@
       case 'slider':
       case 'frl':
       case 'control_valve':
+        base.tag = { value: base.num, data_type: 'Real' };
+        break;
+      case 'air_receiver':
+        base.num = 6.2;
+        base.tag = { value: 6.2, data_type: 'Real' };
+        break;
+      case 'hyd_accumulator':
+      case 'hyd_filter':
+      case 'clarifier':
         base.tag = { value: base.num, data_type: 'Real' };
         break;
       case 'counter':

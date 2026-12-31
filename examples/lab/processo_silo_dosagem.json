@@ -1,0 +1,298 @@
+{
+  "format": "openlogic-sim-instance",
+  "version": 1,
+  "view": {
+    "background": "paper"
+  },
+  "objects": [
+    {
+      "id": 1,
+      "kind": "silo",
+      "tag_id": 1,
+      "tag_name": "silo_nivel",
+      "label": "Nível do silo",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 82.0,
+      "x": 50.0,
+      "y": 100.0,
+      "group": null,
+      "designation": "SL-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "panel",
+        "unit": "%",
+        "color_by_range": true,
+        "range_color_low": "#fbbf24",
+        "range_color_high": "#b45309"
+      }
+    },
+    {
+      "id": 2,
+      "kind": "rotary_valve",
+      "tag_id": 3,
+      "tag_name": "valvula_rotativa",
+      "label": "Eclusa rotativa",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f59e0b",
+      "size": 54.0,
+      "x": 330.0,
+      "y": 130.0,
+      "group": null,
+      "designation": "RV-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 3,
+      "kind": "screw_conveyor",
+      "tag_id": 4,
+      "tag_name": "rosca_transportadora",
+      "label": "Rosca transportadora",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f59e0b",
+      "size": 58.0,
+      "x": 300.0,
+      "y": 360.0,
+      "group": null,
+      "designation": "SC-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 4,
+      "kind": "bucket_elevator",
+      "tag_id": 5,
+      "tag_name": "elevador_cacambas",
+      "label": "Elevador de caçambas",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#f59e0b",
+      "size": 68.0,
+      "x": 545.0,
+      "y": 120.0,
+      "group": null,
+      "designation": "BE-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 5,
+      "kind": "lamp",
+      "tag_id": 2,
+      "tag_name": "alarme_silo",
+      "label": "Alarme nível baixo",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 48.0,
+      "x": 70.0,
+      "y": 440.0,
+      "group": null,
+      "designation": "-H1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": 1,
+      "from": {
+        "object": 1,
+        "port": ""
+      },
+      "to": {
+        "object": 2,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 2,
+      "from": {
+        "object": 2,
+        "port": ""
+      },
+      "to": {
+        "object": 3,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 3,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 4,
+        "port": ""
+      },
+      "kind": "process",
+      "label": ""
+    },
+    {
+      "id": 4,
+      "from": {
+        "object": 1,
+        "port": ""
+      },
+      "to": {
+        "object": 5,
+        "port": ""
+      },
+      "kind": "link",
+      "label": ""
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "kind": "rect",
+      "x": 24.0,
+      "y": 68.0,
+      "w": 786.0,
+      "h": 618.0,
+      "text": "",
+      "color": "#cbd5e1",
+      "fill": "none",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 2,
+      "kind": "text",
+      "x": 42.0,
+      "y": 16.0,
+      "w": 700.0,
+      "h": 28.0,
+      "text": "Processo · Silo de dosagem e transporte",
+      "color": "#0f172a",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 20.0
+    },
+    {
+      "id": 3,
+      "kind": "text",
+      "x": 42.0,
+      "y": 45.0,
+      "w": 760.0,
+      "h": 18.0,
+      "text": "Silo → eclusa rotativa → rosca transportadora → elevador de caçambas",
+      "color": "#475569",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 12.0
+    },
+    {
+      "id": 4,
+      "kind": "text",
+      "x": 42.0,
+      "y": 694.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Lógica: silo_nivel <= 25 liga o alarme; >= 35 desliga.",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 5,
+      "kind": "text",
+      "x": 42.0,
+      "y": 711.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Programa de apoio do exemplo (carregado automaticamente) · clique Run.",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 6,
+      "kind": "text",
+      "x": 600.0,
+      "y": 400.0,
+      "w": 180.0,
+      "h": 20.0,
+      "text": "Alarme: silo baixo",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    }
+  ]
+}

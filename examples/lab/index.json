@@ -1,0 +1,110 @@
+[
+  {
+    "id": "processo_silo_dosagem",
+    "title": "Silo de dosagem e transporte",
+    "category": "processos",
+    "category_label": "Processos",
+    "description": "Silo com nível analógico, eclusa rotativa, rosca transportadora, elevador de caçambas e alarme.",
+    "program": "programs/exemplos/processo_silo_dosagem.rs",
+    "file": "processo_silo_dosagem.json"
+  },
+  {
+    "id": "processo_saneamento",
+    "title": "Estação de saneamento",
+    "category": "processos",
+    "category_label": "Processos",
+    "description": "Captação no poço, gradeamento, decantador com nível de lodo, soprador e bomba de recalque.",
+    "program": "programs/exemplos/processo_saneamento.rs",
+    "file": "processo_saneamento.json"
+  },
+  {
+    "id": "processo_producao",
+    "title": "Linha de produção e envase",
+    "category": "processos",
+    "category_label": "Processos",
+    "description": "Tanque de mistura, misturador, esteira transportadora, envasadora e luz de produção.",
+    "program": "programs/exemplos/processo_producao.rs",
+    "file": "processo_producao.json"
+  },
+  {
+    "id": "processo_transito",
+    "title": "Trânsito e automação viária",
+    "category": "processos",
+    "category_label": "Processos",
+    "description": "Semáforo com três variáveis Bool, cancela automática e detector de laço indutivo.",
+    "program": "programs/exemplos/processo_transito.rs",
+    "file": "processo_transito.json"
+  },
+  {
+    "id": "circuito_eletrico_partida_motor",
+    "title": "Partida direta de motor com emergência",
+    "category": "eletricos",
+    "category_label": "Circuitos elétricos",
+    "description": "Disjuntor, emergência, parada NF, partida NA, contator, motor, exaustor e luz de marcha.",
+    "program": "programs/exemplos/circuito_eletrico_partida_motor.rs",
+    "file": "circuito_eletrico_partida_motor.json"
+  },
+  {
+    "id": "circuito_eletrico_reversao",
+    "title": "Reversão de motor com intertravamento",
+    "category": "eletricos",
+    "category_label": "Circuitos elétricos",
+    "description": "Botoeiras frente/reverso, contatores intertravados, lâmpadas de marcha e motor.",
+    "program": "programs/exemplos/circuito_eletrico_reversao.rs",
+    "file": "circuito_eletrico_reversao.json"
+  },
+  {
+    "id": "circuito_eletrico_sinalizacao",
+    "title": "Sinalização e painel elétrico",
+    "category": "eletricos",
+    "category_label": "Circuitos elétricos",
+    "description": "Chave, fim de curso, pressostato, luz de painel, buzina, torre luminosa e torre tripla.",
+    "program": "programs/exemplos/circuito_eletrico_sinalizacao.rs",
+    "file": "circuito_eletrico_sinalizacao.json"
+  },
+  {
+    "id": "circuito_pneumatico_cilindro_simples",
+    "title": "Cilindro pneumático de simples ação",
+    "category": "pneumaticos",
+    "category_label": "Circuitos pneumáticos",
+    "description": "Compressor, reservatório, FRL, regulador de fluxo, válvula 3/2 e cilindro de simples ação.",
+    "program": "programs/exemplos/circuito_pneumatico_cilindro_simples.rs",
+    "file": "circuito_pneumatico_cilindro_simples.json"
+  },
+  {
+    "id": "circuito_pneumatico_cilindro_dupla",
+    "title": "Cilindro pneumático de dupla ação",
+    "category": "pneumaticos",
+    "category_label": "Circuitos pneumáticos",
+    "description": "Válvula direcional 5/2 (portas ISO 11727) e cilindro de dupla ação com preparação de ar.",
+    "program": "programs/exemplos/circuito_pneumatico_cilindro_dupla.rs",
+    "file": "circuito_pneumatico_cilindro_dupla.json"
+  },
+  {
+    "id": "circuito_pneumatico_vacuo",
+    "title": "Estação de vácuo com gerador venturi",
+    "category": "pneumaticos",
+    "category_label": "Circuitos pneumáticos",
+    "description": "Preparação de ar, regulador de fluxo, válvula 3/2, gerador de vácuo e manômetro.",
+    "program": "programs/exemplos/circuito_pneumatico_vacuo.rs",
+    "file": "circuito_pneumatico_vacuo.json"
+  },
+  {
+    "id": "circuito_hidraulico_central",
+    "title": "Central hidráulica com acumulador",
+    "category": "hidraulicos",
+    "category_label": "Circuitos hidráulicos",
+    "description": "Bomba, filtro, acumulador, alívio, válvula 4/3, cilindro, motor hidráulico e reservatório.",
+    "program": "programs/exemplos/circuito_hidraulico_central.rs",
+    "file": "circuito_hidraulico_central.json"
+  },
+  {
+    "id": "circuito_hidraulico_prensa",
+    "title": "Prensa hidráulica com indicador de pressão",
+    "category": "hidraulicos",
+    "category_label": "Circuitos hidráulicos",
+    "description": "Bomba, filtro, acumulador, alívio, válvula 4/3, cilindro da prensa e luz de pressão atingida.",
+    "program": "programs/exemplos/circuito_hidraulico_prensa.rs",
+    "file": "circuito_hidraulico_prensa.json"
+  }
+]

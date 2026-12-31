@@ -330,7 +330,7 @@ fn widgets_reconcile_tag_id_by_tag_name_when_program_reloads() {
 #[test]
 fn widget_params_and_widget_actions_validate_inputs() {
     let mut sim = sim_with_program();
-    assert_eq!(WidgetKind::ALL.len(), 32);
+    assert_eq!(WidgetKind::ALL.len(), 63);
     for kind in WidgetKind::ALL {
         assert_eq!(WidgetKind::parse(kind.as_str()), Some(kind));
     }
@@ -339,6 +339,15 @@ fn widget_params_and_widget_actions_validate_inputs() {
     assert!(WidgetKind::PumpSuction.requires_bool());
     assert!(WidgetKind::PumpDischarge.requires_bool());
     assert!(WidgetKind::WellPump.requires_bool());
+    // Categorias/processos e novos atuadores.
+    assert_eq!(WidgetKind::HydPump.category(), "hidraulica");
+    assert_eq!(WidgetKind::HydPump.process(), "");
+    assert_eq!(WidgetKind::AirReceiver.category(), "pneumatica");
+    assert!(WidgetKind::HydCylinder.is_cylinder());
+    assert!(WidgetKind::TrafficLight.process() == "transito");
+    assert_eq!(WidgetKind::Mixer.process(), "producao");
+    assert_eq!(WidgetKind::Screen.process(), "saneamento");
+    assert_eq!(WidgetKind::Gauge.process(), "instrumentacao");
 
     // Toggle em tipo incompatível retorna erro descritivo.
     let gauge_id = add_widget(&mut sim, WidgetKind::Gauge, 10);

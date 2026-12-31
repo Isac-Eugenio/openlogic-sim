@@ -1,0 +1,373 @@
+{
+  "format": "openlogic-sim-instance",
+  "version": 1,
+  "view": {
+    "background": "dark"
+  },
+  "objects": [
+    {
+      "id": 1,
+      "kind": "compressor",
+      "tag_id": 56,
+      "tag_name": "compressor_vacuo",
+      "label": "Compressor",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#38bdf8",
+      "size": 56.0,
+      "x": 45.0,
+      "y": 100.0,
+      "group": null,
+      "designation": "1C1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 2,
+      "kind": "air_receiver",
+      "tag_id": 57,
+      "tag_name": "pressao_rede_vacuo",
+      "label": "Reservatório (bar)",
+      "text": "",
+      "min": 0.0,
+      "max": 10.0,
+      "color": "#38bdf8",
+      "size": 64.0,
+      "x": 225.0,
+      "y": 90.0,
+      "group": null,
+      "designation": "1T1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "bar",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 3,
+      "kind": "frl",
+      "tag_id": 58,
+      "tag_name": "pressao_frl_vacuo",
+      "label": "FRL",
+      "text": "",
+      "min": 0.0,
+      "max": 10.0,
+      "color": "#5aaaff",
+      "size": 58.0,
+      "x": 425.0,
+      "y": 105.0,
+      "group": null,
+      "designation": "1Z1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "bar",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 4,
+      "kind": "flow_control_valve",
+      "tag_id": 59,
+      "tag_name": "regulador_vacuo",
+      "label": "Regulador de fluxo",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#38bdf8",
+      "size": 52.0,
+      "x": 620.0,
+      "y": 100.0,
+      "group": null,
+      "designation": "1V2",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 5,
+      "kind": "valve_3_2",
+      "tag_id": 60,
+      "tag_name": "valvula_vacuo",
+      "label": "Válvula 3/2",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#5aaaff",
+      "size": 44.0,
+      "x": 400.0,
+      "y": 330.0,
+      "group": null,
+      "designation": "1V1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 6,
+      "kind": "vacuum_generator",
+      "tag_id": 61,
+      "tag_name": "gerador_vacuo",
+      "label": "Gerador de vácuo",
+      "text": "",
+      "min": 0.0,
+      "max": 100.0,
+      "color": "#38bdf8",
+      "size": 58.0,
+      "x": 120.0,
+      "y": 350.0,
+      "group": null,
+      "designation": "1G1",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "",
+        "color_by_range": false,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    },
+    {
+      "id": 7,
+      "kind": "manometer",
+      "tag_id": 62,
+      "tag_name": "vacuo",
+      "label": "Vácuo (bar)",
+      "text": "",
+      "min": 0.0,
+      "max": 1.0,
+      "color": "#5aaaff",
+      "size": 52.0,
+      "x": 630.0,
+      "y": 330.0,
+      "group": null,
+      "designation": "PI-101",
+      "source_tag_id": null,
+      "source_tag_name": "",
+      "params": {
+        "passo": 1.0,
+        "curso_mm": 100.0,
+        "tempo_curso_ms": 1000.0,
+        "switch_kind": "LSH",
+        "setpoint": 80.0,
+        "histerese": 5.0,
+        "line_mode": "field",
+        "unit": "bar",
+        "color_by_range": true,
+        "range_color_low": "#38bdf8",
+        "range_color_high": "#ef4444"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": 1,
+      "from": {
+        "object": 1,
+        "port": ""
+      },
+      "to": {
+        "object": 2,
+        "port": ""
+      },
+      "kind": "pneumatic",
+      "label": ""
+    },
+    {
+      "id": 2,
+      "from": {
+        "object": 2,
+        "port": ""
+      },
+      "to": {
+        "object": 3,
+        "port": ""
+      },
+      "kind": "pneumatic",
+      "label": ""
+    },
+    {
+      "id": 3,
+      "from": {
+        "object": 3,
+        "port": ""
+      },
+      "to": {
+        "object": 4,
+        "port": ""
+      },
+      "kind": "pneumatic",
+      "label": ""
+    },
+    {
+      "id": 4,
+      "from": {
+        "object": 4,
+        "port": ""
+      },
+      "to": {
+        "object": 5,
+        "port": ""
+      },
+      "kind": "pneumatic",
+      "label": ""
+    },
+    {
+      "id": 5,
+      "from": {
+        "object": 5,
+        "port": ""
+      },
+      "to": {
+        "object": 6,
+        "port": ""
+      },
+      "kind": "pneumatic",
+      "label": ""
+    },
+    {
+      "id": 6,
+      "from": {
+        "object": 6,
+        "port": ""
+      },
+      "to": {
+        "object": 7,
+        "port": ""
+      },
+      "kind": "link",
+      "label": ""
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "kind": "rect",
+      "x": 24.0,
+      "y": 68.0,
+      "w": 786.0,
+      "h": 618.0,
+      "text": "",
+      "color": "#334155",
+      "fill": "none",
+      "stroke_width": 1.0,
+      "font_size": 16.0
+    },
+    {
+      "id": 2,
+      "kind": "text",
+      "x": 42.0,
+      "y": 16.0,
+      "w": 700.0,
+      "h": 28.0,
+      "text": "Circuito pneumático · Estação de vácuo (venturi)",
+      "color": "#e2e8f0",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 20.0
+    },
+    {
+      "id": 3,
+      "kind": "text",
+      "x": 42.0,
+      "y": 45.0,
+      "w": 760.0,
+      "h": 18.0,
+      "text": "Compressor → reservatório → FRL → regulador → válvula 3/2 → gerador de vácuo",
+      "color": "#94a3b8",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 12.0
+    },
+    {
+      "id": 4,
+      "kind": "text",
+      "x": 42.0,
+      "y": 694.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Lógica: válvula 3/2 E regulador de fluxo acionados geram vácuo (Coil gerador_vacuo).",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    },
+    {
+      "id": 5,
+      "kind": "text",
+      "x": 42.0,
+      "y": 711.0,
+      "w": 760.0,
+      "h": 16.0,
+      "text": "Manômetro indica o vácuo em bar (faixa 0..1). Programa do exemplo (carregado automaticamente).",
+      "color": "#64748b",
+      "fill": "none",
+      "stroke_width": 2.0,
+      "font_size": 11.0
+    }
+  ]
+}

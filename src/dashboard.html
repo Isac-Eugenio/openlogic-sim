@@ -503,6 +503,57 @@
   .empty { color: var(--muted); font-size: 13px; padding: 4px 0; }
   #tags .empty { padding: 2px 0; }
 
+  /* Ferramentas do canvas: conectar e desenhar */
+  .tool-btn.active {
+    background: var(--selection);
+    border-color: var(--selection);
+    color: var(--accent);
+  }
+  .tool-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+
+  .drawing-layer, .connections-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .drawing-layer { z-index: 0; }
+  .connections-layer { z-index: 1; }
+  .drawing-item { pointer-events: auto; cursor: move; }
+  .drawing-item.dragging { opacity: 0.8; }
+  .drawing-hit { fill: transparent; stroke: none; pointer-events: all; }
+  .ann-selection { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 3; pointer-events: none; }
+  .draw-preview { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+  .conn-line { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .conn-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+  .conn-arrow { pointer-events: none; }
+  .conn-preview { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; pointer-events: none; }
+  .conn-delete {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--error);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    padding: 0;
+  }
+  .conn-delete:hover { border-color: var(--error); color: #ff9a9a; background: var(--faint); }
+  .canvas.connecting .canvas-item .sym-host { cursor: crosshair; }
+  .canvas.connecting .canvas-item:hover .sym-host { outline: 1px dashed var(--accent); outline-offset: 4px; border-radius: 4px; }
+  .canvas-item.connect-source .sym-host { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+  .canvas.drawing-mode { cursor: crosshair; }
+
   /* --- Canvas do dashboard --- */
   .canvas {
     position: relative;
@@ -524,6 +575,7 @@
     color: var(--muted);
     font-size: 13px;
     pointer-events: none;
+    z-index: 3;
   }
   .canvas-item {
     position: absolute;
@@ -534,9 +586,9 @@
     user-select: none;
     touch-action: none;
     cursor: default;
-    z-index: 1;
+    z-index: 2;
   }
-  .canvas-item.selected { z-index: 3; }
+  .canvas-item.selected { z-index: 4; }
   .canvas-item.missing { opacity: .45; }
   .item-actions {
     position: absolute;
@@ -588,8 +640,18 @@
     animation: sym-spin-anim 1.5s linear infinite;
   }
   @keyframes sym-spin-anim { to { transform: rotate(360deg); } }
+  .sym-belt-run { animation: sym-belt-dash 0.9s linear infinite; }
+  @keyframes sym-belt-dash { to { stroke-dashoffset: -24; } }
 
-  /* Fundos da bancada: Escuro CAD (dark) e Papel claro (paper) */
+  /* Fundos da bancada: Cinza (padrão), Escuro CAD (dark) e Papel claro (paper) */
+  .canvas.bg-gray {
+    background-color: #232323;
+    background-image: radial-gradient(circle, #353535 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: #e2e2e2;
+    --sym-bg: #232323;
+    --sym-ink: #e6e6e6;
+  }
   .canvas.bg-dark {
     background-color: #15181d;
     background-image: radial-gradient(circle, #272d37 1px, transparent 1px);
@@ -643,6 +705,8 @@
     background: var(--selection);
     border-color: var(--selection);
   }
+  #process-filter { margin-top: -2px; }
+  #process-filter button { font-size: 10.5px; padding: 3px 4px; }
 
   .canvas.bg-paper .float-label {
     background: rgba(255, 255, 255, .92);
@@ -657,6 +721,10 @@
   .canvas.bg-paper .canvas-empty { color: #64748b; }
 
   .float-label {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
     display: inline-flex;
     align-items: baseline;
     gap: 6px;
@@ -668,6 +736,7 @@
     white-space: nowrap;
     cursor: grab;
     max-width: 240px;
+    z-index: 1;
   }
   .canvas-item:hover .float-label { border-color: var(--border); }
   .canvas-item.selected .float-label { border-color: var(--accent); }
@@ -697,6 +766,57 @@
     border-color: rgba(90, 170, 255, .5);
     color: #c0deff;
   }
+
+  /* Galeria de exemplos */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 280;
+    background: rgba(0, 0, 0, .58);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-box {
+    width: min(860px, 100%);
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head strong { color: var(--text-strong); font-size: 14px; }
+  .modal-body { padding: 12px 14px 14px; overflow-y: auto; }
+  .examples-group { margin-bottom: 14px; }
+  .examples-group:last-child { margin-bottom: 0; }
+  .examples-group-title { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .examples-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+  .example-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+    padding: 9px 10px;
+    background: var(--faint);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+  }
+  .example-card:hover { background: var(--widget); border-color: var(--accent); }
+  .example-card strong { font-size: 13px; color: var(--text-strong); }
+  .example-card p { margin: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
+  .example-card .example-meta { font-family: var(--mono); font-size: 10.5px; color: var(--link); }
 
   @media (max-width: 980px) {
     body { height: auto; overflow: auto; overflow-x: hidden; }
@@ -743,8 +863,17 @@
         <span class="value-display" id="canvas-hint">arraste pelo rótulo ou alça ⠿ · clique nos símbolos para interagir</span>
       </div>
       <div class="dashboard-tools">
+        <button id="btn-examples" type="button" title="Abrir exemplos prontos de processos e circuitos elétricos, pneumáticos e hidráulicos">Exemplos</button>
+        <span class="tool-sep"></span>
+        <button id="btn-connect" type="button" class="tool-btn" title="Modo conectar: ligue um item a outro com uma linha de fluxograma (Esc sai)">⇄ Conectar</button>
+        <span class="tool-sep"></span>
+        <button id="btn-draw-rect" type="button" class="tool-btn" data-draw="rect" title="Desenhar retângulo/quadrado no canvas">▭ Retângulo</button>
+        <button id="btn-draw-ellipse" type="button" class="tool-btn" data-draw="ellipse" title="Desenhar círculo/elipse no canvas">◯ Círculo</button>
+        <button id="btn-draw-text" type="button" class="tool-btn" data-draw="text" title="Adicionar texto no canvas">T Texto</button>
+        <span class="tool-sep"></span>
         <label class="bg-picker" for="sel-background">Fundo
           <select id="sel-background">
+            <option value="gray">Cinza (padrão)</option>
             <option value="paper">Papel claro</option>
             <option value="dark">Escuro CAD</option>
           </select>
@@ -754,7 +883,11 @@
         <input id="file-open-instance" type="file" accept=".json,application/json" class="hidden">
       </div>
     </div>
-    <div id="canvas" class="canvas bg-dark"></div>
+    <div id="canvas" class="canvas bg-gray">
+      <svg id="drawing-layer" class="drawing-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="connections-layer" class="connections-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="conn-delete" class="conn-delete hidden" title="Remover conexão">×</div>
+    </div>
   </main>
 
   <aside id="right-panel" class="right-panel">
@@ -767,12 +900,20 @@
       <div class="rp-separator"></div>
       <div id="items-body" class="rp-items-body">
         <div class="rp-scroll">
-          <div class="norm-filter" id="norm-filter" role="group" aria-label="Filtrar itens por norma">
-            <button type="button" data-norm="all" class="active">Todos</button>
-            <button type="button" data-norm="eletrica">Elétrica</button>
-            <button type="button" data-norm="pid">P&amp;ID</button>
-            <button type="button" data-norm="pneumatica">Pneumática</button>
-            <button type="button" data-norm="saneamento">Saneamento</button>
+          <div class="norm-filter" id="category-filter" role="group" aria-label="Categorias de itens">
+            <button type="button" data-category="all" class="active">Todos</button>
+            <button type="button" data-category="eletrica">Elétrica</button>
+            <button type="button" data-category="pneumatica">Pneumática</button>
+            <button type="button" data-category="hidraulica">Hidráulica</button>
+            <button type="button" data-category="processos">Processos</button>
+          </div>
+          <div class="norm-filter hidden" id="process-filter" role="group" aria-label="Processos">
+            <button type="button" data-process="all" class="active">Todos</button>
+            <button type="button" data-process="instrumentacao">Instrumentação</button>
+            <button type="button" data-process="silo">Silo</button>
+            <button type="button" data-process="saneamento">Saneamento</button>
+            <button type="button" data-process="producao">Produção</button>
+            <button type="button" data-process="transito">Trânsito</button>
           </div>
           <div id="palette-root"></div>
         </div>
@@ -787,8 +928,65 @@
       <div id="props-body" class="rp-props-body">
         <div class="rp-scroll">
           <div id="props-empty" class="rp-props-empty">
-            <p class="rp-text">Selecione um item para ver detalhes, propriedades e variáveis.</p>
-            <p class="rp-hint">Arraste um objeto de Itens para a dashboard ou clique em um objeto existente.</p>
+            <p class="rp-text">Selecione um item, desenho ou conexão para ver detalhes e propriedades.</p>
+            <p class="rp-hint">Arraste um objeto de Itens para a dashboard ou use Conectar/Desenho na barra da bancada.</p>
+          </div>
+
+          <div id="props-annotation" class="hidden">
+            <div class="rp-subsection" style="margin-top: 0;">
+              <div class="rp-sub-head"><strong id="ann-kind-title">Desenho</strong></div>
+              <div class="rp-separator"></div>
+              <div class="rp-sub-body">
+                <div class="rp-grid">
+                  <span class="rp-weak">ID</span><span id="ann-id-val" class="mono"></span>
+                  <span class="rp-weak">Posição</span><span id="ann-pos-val" class="mono"></span>
+                  <span class="rp-weak">Tipo</span><span id="ann-type-val"></span>
+                </div>
+              </div>
+            </div>
+            <div class="rp-subsection">
+              <div class="rp-sub-head"><strong>Propriedades do desenho</strong></div>
+              <div class="rp-separator"></div>
+              <div class="rp-sub-body">
+                <label class="rp-field-row" id="ann-text-row">
+                  <span class="rp-weak">Texto</span>
+                  <input id="ann-text" type="text" maxlength="200">
+                </label>
+                <label class="rp-field-row" id="ann-w-row">
+                  <span class="rp-weak">Largura</span>
+                  <input id="ann-w" type="number" min="1" max="5000" step="1">
+                </label>
+                <label class="rp-field-row" id="ann-h-row">
+                  <span class="rp-weak">Altura</span>
+                  <input id="ann-h" type="number" min="1" max="5000" step="1">
+                </label>
+                <label class="rp-field-row" id="ann-font-row">
+                  <span class="rp-weak">Fonte</span>
+                  <input id="ann-font" type="number" min="6" max="200" step="1">
+                </label>
+                <label class="rp-field-row">
+                  <span class="rp-weak">Cor</span>
+                  <input id="ann-color" type="color">
+                </label>
+                <label class="rp-field-row rp-check-row" id="ann-fill-on-row">
+                  <span class="rp-weak">Preencher</span>
+                  <input id="ann-fill-on" type="checkbox">
+                </label>
+                <label class="rp-field-row" id="ann-fill-row">
+                  <span class="rp-weak">Fundo</span>
+                  <input id="ann-fill" type="color">
+                </label>
+                <label class="rp-field-row" id="ann-stroke-row">
+                  <span class="rp-weak">Traço</span>
+                  <input id="ann-stroke" type="number" min="0.5" max="20" step="0.5">
+                </label>
+                <p class="rp-hint rp-note">Arraste no canvas para mover. Delete remove o desenho selecionado.</p>
+              </div>
+            </div>
+            <div class="rp-actions">
+              <button id="ann-apply" class="primary">Aplicar</button>
+              <button id="ann-remove" class="danger">Remover</button>
+            </div>
           </div>
 
           <div id="props-item" class="hidden">
@@ -820,11 +1018,27 @@
               <div class="rp-sub-head"><strong>Variáveis</strong></div>
               <div class="rp-separator"></div>
               <div class="rp-sub-body">
-                <label class="rp-field-row">
+                <label class="rp-field-row" id="insp-tag-row">
                   <span class="rp-weak" id="insp-tag-label">Variável</span>
                   <select id="insp-tag"></select>
                 </label>
                 <div id="insp-tag-error" class="rp-error hidden">Sem variável: escolha uma tag existente</div>
+                <div id="insp-traffic-section" class="hidden">
+                  <label class="rp-field-row">
+                    <span class="rp-weak">Verde</span>
+                    <select id="insp-traffic-green"></select>
+                  </label>
+                  <label class="rp-field-row">
+                    <span class="rp-weak">Amarelo</span>
+                    <select id="insp-traffic-yellow"></select>
+                  </label>
+                  <label class="rp-field-row">
+                    <span class="rp-weak">Vermelho</span>
+                    <select id="insp-traffic-red"></select>
+                  </label>
+                  <div id="insp-traffic-error" class="rp-error hidden">Escolha a variável Verde do semáforo</div>
+                  <p class="rp-hint rp-note">Cada lâmpada segue sua variável Bool; vazio = apagada.</p>
+                </div>
                 <div id="insp-source-section" class="hidden">
                   <label class="rp-field-row">
                     <span class="rp-weak">Processo PV</span>
@@ -962,12 +1176,46 @@
     </div>
   </aside>
 </div>
+<div id="examples-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Exemplos prontos">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong>Exemplos prontos</strong>
+      <button id="btn-close-examples" type="button" class="rp-small-btn" title="Fechar">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="rp-hint" style="margin: 0 0 10px;">Escolha um exemplo: o Lab carrega a bancada (objetos, linhas, desenhos) e o programa Ladder de apoio automaticamente. Depois clique em <strong>Run</strong> para executar a lógica.</p>
+      <div id="examples-list"></div>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast"></div>
 <script src="/symbols.js"></script>
 <script>
 const SYMBOLS = window.OpenLogicSymbols;
-const NORM_LABELS = { eletrica: 'Elétrica', pid: 'P&ID', pneumatica: 'Pneumática', saneamento: 'Saneamento' };
+const NORM_LABELS = { eletrica: 'Elétrica', pid: 'P&ID', pneumatica: 'Pneumática', saneamento: 'Saneamento', hidraulica: 'Hidráulica', automacao: 'Automação' };
+const CATEGORY_LABELS = { eletrica: 'Elétrica', pneumatica: 'Pneumática', hidraulica: 'Hidráulica', processos: 'Processos' };
+const PROCESS_LABELS = { instrumentacao: 'Instrumentação & P&ID', silo: 'Silo', saneamento: 'Saneamento', producao: 'Produção', transito: 'Trânsito & Automação' };
 const SWITCH_KINDS = ['LSH', 'LSL', 'PSH', 'PSL', 'TSH', 'TSL'];
+const CONNECTION_COLORS = {
+  electrical: '#f59e0b',
+  pneumatic: '#38bdf8',
+  hydraulic: '#f97316',
+  process: '#22c55e',
+  signal: '#a78bfa',
+  link: '#94a3b8',
+};
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const DEFAULT_CANVAS_HINT = 'arraste pelo rótulo ou alça ⠿ · clique nos símbolos para interagir';
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS(SVG_NS, tag);
+  if (attrs) {
+    for (const [key, value] of Object.entries(attrs)) {
+      if (value !== undefined && value !== null) el.setAttribute(key, String(value));
+    }
+  }
+  return el;
+}
 
 const state = {
   tagControls: new Map(),
@@ -975,14 +1223,26 @@ const state = {
   tagsById: new Map(),
   tags: [],
   objects: [],
+  connections: [],
+  annotations: [],
   selectedId: null,
+  selectedConnectionId: null,
+  selectedAnnotationId: null,
+  connectMode: false,
+  connectingFrom: null,
+  connectCursor: null,
+  drawTool: null,
+  drawDrag: null,
+  annotationDrag: null,
   propsTagSignature: '',
+  trafficSig: '',
   propsSourceSignature: '',
   drag: null,
   paletteDrag: null,
-  normFilter: 'all',
+  categoryFilter: 'all',
+  processFilter: 'all',
   tagFilter: '',
-  background: 'dark',
+  background: 'gray',
   bgSyncedFromServer: false,
   pendingStartupBg: null,
   pendingWrites: 0,
@@ -996,7 +1256,12 @@ const state = {
   writeQueue: Promise.resolve(),
 };
 const canvas = document.getElementById('canvas');
+const drawingLayer = document.getElementById('drawing-layer');
+const connectionsLayer = document.getElementById('connections-layer');
+const connDelete = document.getElementById('conn-delete');
+const examplesModal = document.getElementById('examples-modal');
 const toast = document.getElementById('toast');
+let examplesCache = null;
 let toastTimer = null;
 
 function showToast(message, isInfo) {
@@ -1059,10 +1324,11 @@ function objectAction(id, action, value) {
 }
 
 function applyBackground(bg, persistLocal = true) {
-  const normalized = bg === 'paper' ? 'paper' : 'dark';
+  const normalized = bg === 'paper' ? 'paper' : (bg === 'dark' ? 'dark' : 'gray');
   state.background = normalized;
   canvas.classList.toggle('bg-paper', normalized === 'paper');
   canvas.classList.toggle('bg-dark', normalized === 'dark');
+  canvas.classList.toggle('bg-gray', normalized === 'gray');
   const select = document.getElementById('sel-background');
   if (select && document.activeElement !== select) select.value = normalized;
   if (persistLocal) savePref('background', normalized);
@@ -1083,9 +1349,17 @@ function updateState(data) {
   const objects = data.objects || [];
   state.tags = tags;
   state.objects = objects;
+  state.connections = Array.isArray(data.connections) ? data.connections : [];
+  state.annotations = Array.isArray(data.annotations) ? data.annotations : [];
   state.tagsById = new Map(tags.map((tag) => [tag.id, tag]));
+  if (state.selectedConnectionId !== null && !state.connections.some((c) => c.id === state.selectedConnectionId)) {
+    state.selectedConnectionId = null;
+  }
+  if (state.selectedAnnotationId !== null && !state.annotations.some((a) => a.id === state.selectedAnnotationId)) {
+    state.selectedAnnotationId = null;
+  }
 
-  if (data.view && (data.view.background === 'paper' || data.view.background === 'dark')) {
+  if (data.view && (data.view.background === 'paper' || data.view.background === 'dark' || data.view.background === 'gray')) {
     const firstBg = !state.bgSyncedFromServer;
     state.bgSyncedFromServer = true;
     applyBackground(data.view.background);
@@ -1104,6 +1378,8 @@ function updateState(data) {
   document.getElementById('stat-objects').textContent = String(objects.length);
   renderTagList(tags);
   renderCanvas(objects, state.tagsById);
+  renderDrawings();
+  renderConnections();
   syncSelection();
 }
 
@@ -1123,28 +1399,54 @@ for (const [kind, meta] of Object.entries(SYMBOLS.META)) {
 
 const PALETTE_GROUPS = [
   {
-    title: 'Botões, chaves e proteção',
-    kinds: ['button', 'button_nc', 'botoeira', 'emergency_stop', 'switch', 'breaker', 'proximity_sensor'],
+    category: 'eletrica', process: '',
+    title: 'Elétrica · Comandos e proteção',
+    kinds: ['button', 'button_nc', 'botoeira', 'emergency_stop', 'switch', 'breaker', 'proximity_sensor', 'limit_switch', 'pressure_switch'],
   },
   {
-    title: 'Sinalização, motor e resistor',
-    kinds: ['lamp', 'sinaleira', 'motor', 'potentiometer'],
+    category: 'eletrica', process: '',
+    title: 'Elétrica · Acionamentos e sinalização',
+    kinds: ['coil', 'motor', 'motor_dc', 'servo_motor', 'fan', 'potentiometer', 'lamp', 'sinaleira', 'sinaleira_3', 'buzzer'],
   },
   {
-    title: 'P&ID · equipamentos e medição',
-    kinds: ['valve', 'pump', 'tank', 'thermometer', 'counter', 'gauge', 'manometer', 'speedometer'],
+    category: 'pneumatica', process: '',
+    title: 'Pneumática · Geração e preparação',
+    kinds: ['compressor', 'air_receiver', 'frl', 'vacuum_generator'],
   },
   {
-    title: 'P&ID · controle e chaves de processo',
-    kinds: ['slider', 'incrementer', 'control_valve', 'process_switch'],
+    category: 'pneumatica', process: '',
+    title: 'Pneumática · Válvulas e atuadores',
+    kinds: ['valve_3_2', 'valve_5_2', 'flow_control_valve', 'cylinder_sa', 'cylinder_da'],
   },
   {
-    title: 'Pneumática · ISO 1219-1',
-    kinds: ['valve_3_2', 'valve_5_2', 'cylinder_sa', 'cylinder_da', 'frl'],
+    category: 'hidraulica', process: '',
+    title: 'Hidráulica · ISO 1219-1',
+    kinds: ['hyd_pump', 'hyd_motor', 'hyd_cylinder', 'hyd_valve_4_3', 'hyd_relief_valve', 'hyd_accumulator', 'hyd_filter'],
   },
   {
-    title: 'Saneamento · ISO 14617-6',
-    kinds: ['silo', 'pump_suction', 'pump_discharge', 'well_pump'],
+    category: 'processos', process: 'instrumentacao',
+    title: 'Processos · Instrumentação & P&ID',
+    kinds: ['gauge', 'manometer', 'thermometer', 'tank', 'counter', 'speedometer', 'slider', 'incrementer', 'valve', 'control_valve', 'pump', 'process_switch'],
+  },
+  {
+    category: 'processos', process: 'silo',
+    title: 'Processos · Silo',
+    kinds: ['silo', 'bucket_elevator', 'screw_conveyor', 'rotary_valve'],
+  },
+  {
+    category: 'processos', process: 'saneamento',
+    title: 'Processos · Saneamento',
+    kinds: ['pump_suction', 'pump_discharge', 'well_pump', 'screen', 'blower', 'clarifier'],
+  },
+  {
+    category: 'processos', process: 'producao',
+    title: 'Processos · Produção',
+    kinds: ['mixer', 'conveyor', 'filling_machine'],
+  },
+  {
+    category: 'processos', process: 'transito',
+    title: 'Processos · Trânsito & Automação',
+    kinds: ['traffic_light', 'barrier', 'loop_detector'],
   },
 ];
 
@@ -1165,7 +1467,8 @@ function buildPalette() {
   for (const group of PALETTE_GROUPS) {
     const groupEl = document.createElement('div');
     groupEl.className = 'palette-group';
-    groupEl.dataset.norm = KIND_META[group.kinds[0]].norm;
+    groupEl.dataset.category = group.category;
+    groupEl.dataset.process = group.process || '';
     const title = document.createElement('div');
     title.className = 'palette-group-title';
     title.textContent = group.title + ' (' + group.kinds.length + ')';
@@ -1179,6 +1482,8 @@ function buildPalette() {
       const tile = document.createElement('div');
       tile.className = 'palette-tile';
       tile.dataset.kind = kind;
+      tile.dataset.category = meta.category;
+      tile.dataset.process = meta.process || '';
       tile.dataset.norm = meta.norm;
       tile.title = meta.label + ' · ' + meta.std + '\n' + meta.description + '\nArraste e solte na bancada para adicionar.';
 
@@ -1205,26 +1510,45 @@ function buildPalette() {
   }
 }
 
-function setupNormFilter() {
-  const initial = loadPref('normFilter', 'all');
-  state.normFilter = ['all', 'eletrica', 'pid', 'pneumatica', 'saneamento'].includes(initial) ? initial : 'all';
-  document.querySelectorAll('#norm-filter button').forEach((btn) => {
+function setupCategoryFilter() {
+  const validCats = ['all', 'eletrica', 'pneumatica', 'hidraulica', 'processos'];
+  const validProcs = ['all', 'instrumentacao', 'silo', 'saneamento', 'producao', 'transito'];
+  const savedCat = loadPref('categoryFilter', 'all');
+  const savedProc = loadPref('processFilter', 'all');
+  state.categoryFilter = validCats.includes(savedCat) ? savedCat : 'all';
+  state.processFilter = validProcs.includes(savedProc) ? savedProc : 'all';
+  document.querySelectorAll('#category-filter button').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.normFilter = btn.dataset.norm;
-      savePref('normFilter', state.normFilter);
-      applyNormFilter();
+      state.categoryFilter = btn.dataset.category;
+      savePref('categoryFilter', state.categoryFilter);
+      applyCategoryFilter();
     });
   });
-  applyNormFilter();
+  document.querySelectorAll('#process-filter button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.processFilter = btn.dataset.process;
+      savePref('processFilter', state.processFilter);
+      applyCategoryFilter();
+    });
+  });
+  applyCategoryFilter();
 }
 
-function applyNormFilter() {
-  const filter = state.normFilter;
-  document.querySelectorAll('#norm-filter button').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.norm === filter);
+function applyCategoryFilter() {
+  const cat = state.categoryFilter;
+  const proc = state.processFilter;
+  document.querySelectorAll('#category-filter button').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.category === cat);
+  });
+  document.getElementById('process-filter').classList.toggle('hidden', cat !== 'processos');
+  document.querySelectorAll('#process-filter button').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.process === proc);
   });
   document.querySelectorAll('#palette-root .palette-group').forEach((groupEl) => {
-    const show = filter === 'all' || groupEl.dataset.norm === filter;
+    const groupCat = groupEl.dataset.category;
+    const groupProc = groupEl.dataset.process;
+    let show = cat === 'all' || groupCat === cat;
+    if (show && cat === 'processos' && proc !== 'all') show = groupProc === proc;
     groupEl.classList.toggle('hidden', !show);
   });
   layoutPalette();
@@ -1298,6 +1622,36 @@ function tagMatchesFilter(tag, filter) {
     formatTagValue(tag),
   ].join(' ').toLowerCase();
   return filter.split(/\s+/).every((term) => !term || haystack.includes(term));
+}
+
+function refreshTrafficSelects(object, tags) {
+  const boolTags = tags.filter((tag) => tag.data_type === 'Bool');
+  const signature = boolTags.map((tag) => tag.id + ':' + tag.name).join(',');
+  const ids = ['insp-traffic-green', 'insp-traffic-yellow', 'insp-traffic-red'];
+  if (state.trafficSig !== signature) {
+    state.trafficSig = signature;
+    for (const id of ids) {
+      const select = document.getElementById(id);
+      select.innerHTML = '';
+      const empty = document.createElement('option');
+      empty.value = '';
+      empty.textContent = '— (apagado)';
+      select.appendChild(empty);
+      for (const tag of boolTags) {
+        const option = document.createElement('option');
+        option.value = String(tag.id);
+        option.textContent = '#' + tag.id + ' ' + tag.name;
+        select.appendChild(option);
+      }
+    }
+  }
+  const values = [object.tag_id, object.tag2_id, object.tag3_id];
+  ids.forEach((id, idx) => {
+    const select = document.getElementById(id);
+    if (document.activeElement !== select) {
+      select.value = values[idx] !== null && values[idx] !== undefined ? String(values[idx]) : '';
+    }
+  });
 }
 
 function renderTagList(tags) {
@@ -1485,6 +1839,15 @@ function createCanvasItem(object) {
     event.stopPropagation();
     startDrag(event, entry.object, true);
   });
+  const linkButton = document.createElement('button');
+  linkButton.className = 'link-handle';
+  linkButton.textContent = '⇄';
+  linkButton.title = 'Ligar este item a outro (linha de fluxograma)';
+  linkButton.addEventListener('pointerdown', (event) => event.stopPropagation());
+  linkButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+    beginConnectionFrom(entry.object.id);
+  });
   const editButton = document.createElement('button');
   editButton.className = 'edit-handle';
   editButton.textContent = '✎';
@@ -1494,7 +1857,7 @@ function createCanvasItem(object) {
     event.stopPropagation();
     openEditor(entry.object.id);
   });
-  actions.append(handle, editButton);
+  actions.append(handle, linkButton, editButton);
 
   const symbol = document.createElement('div');
   symbol.className = 'sym-host';
@@ -1745,6 +2108,25 @@ function buildSymbolState(entry, object, tag) {
       break;
   }
 
+  const lamps = { green: false, yellow: false, red: false };
+  if (kind === 'traffic_light') {
+    const yellowTag = object.tag2_id !== null && object.tag2_id !== undefined
+      ? state.tagsById.get(object.tag2_id)
+      : null;
+    const redTag = object.tag3_id !== null && object.tag3_id !== undefined
+      ? state.tagsById.get(object.tag3_id)
+      : null;
+    if ((object.tag2_id !== null && object.tag2_id !== undefined) ||
+        (object.tag3_id !== null && object.tag3_id !== undefined)) {
+      lamps.green = !!(tag && tag.value === true);
+      lamps.yellow = !!(yellowTag && yellowTag.value === true);
+      lamps.red = !!(redTag && redTag.value === true);
+    } else {
+      lamps.green = !!tagBool;
+      lamps.red = !tagBool;
+    }
+  }
+
   const defDesignation = meta.defaultDesignation || 'PI-101';
   const fallbackLetters = (defDesignation.replace(/^-/, '').match(/^[A-Za-z]+/) || ['PI'])[0];
   const [letters, loop] = SYMBOLS.splitDesignation(object.designation, fallbackLetters, '101');
@@ -1762,6 +2144,7 @@ function buildSymbolState(entry, object, tag) {
     color: object.color || meta.defaultColor || '#5aaaff',
     letters: kind === 'process_switch' ? (params.switch_kind || 'LSH') : letters,
     loop: loop || '101',
+    lamps,
   };
 }
 
@@ -1818,6 +2201,572 @@ function formatPotValue(kind, value) {
   return String(Number(value.toFixed(3)));
 }
 
+/* ---------- Camada de desenho (formas e textos) ---------- */
+
+function renderDrawings() {
+  if (!drawingLayer) return;
+  drawingLayer.innerHTML = '';
+  for (const ann of state.annotations) {
+    const drag = state.annotationDrag && state.annotationDrag.id === ann.id ? state.annotationDrag : null;
+    const x = ann.x + (drag ? drag.dx : 0);
+    const y = ann.y + (drag ? drag.dy : 0);
+    const selected = state.selectedAnnotationId === ann.id;
+    const g = svgEl('g', {
+      class: 'drawing-item' + (selected ? ' selected' : '') + (drag ? ' dragging' : ''),
+      'data-ann-id': ann.id,
+    });
+    const color = ann.color || '#5aaaff';
+    const fill = ann.fill && ann.fill !== 'none' ? ann.fill : 'none';
+    const w = Number(ann.w) || 120;
+    const h = Number(ann.h) || 80;
+    const fs = Number(ann.font_size) || 16;
+    let selBox = null;
+
+    if (ann.kind === 'text') {
+      const label = ann.text || 'Texto';
+      const textEl = svgEl('text', {
+        x: x.toFixed(1),
+        y: (y + fs).toFixed(1),
+        fill: color,
+        'font-size': fs,
+        'font-family': 'ui-sans-serif, system-ui, sans-serif',
+        'font-weight': 600,
+      });
+      textEl.textContent = label;
+      g.appendChild(textEl);
+      const tw = Math.max(24, label.length * fs * 0.62 + 8);
+      const th = fs * 1.35 + 4;
+      g.appendChild(svgEl('rect', { class: 'drawing-hit', x: (x - 4).toFixed(1), y: (y - 2).toFixed(1), width: tw.toFixed(1), height: th.toFixed(1) }));
+      selBox = { x: x - 4, y: y - 2, width: tw, height: th };
+    } else if (ann.kind === 'ellipse') {
+      const cx = (x + w / 2).toFixed(1);
+      const cy = (y + h / 2).toFixed(1);
+      const rx = (w / 2).toFixed(1);
+      const ry = (h / 2).toFixed(1);
+      g.appendChild(svgEl('ellipse', { cx, cy, rx, ry, fill, stroke: color, 'stroke-width': ann.stroke_width }));
+      g.appendChild(svgEl('ellipse', { class: 'drawing-hit', cx, cy, rx, ry }));
+      selBox = { x: x - 3, y: y - 3, width: w + 6, height: h + 6 };
+    } else {
+      g.appendChild(svgEl('rect', {
+        x: x.toFixed(1), y: y.toFixed(1), width: w.toFixed(1), height: h.toFixed(1),
+        rx: 2, fill, stroke: color, 'stroke-width': ann.stroke_width,
+      }));
+      g.appendChild(svgEl('rect', { class: 'drawing-hit', x: x.toFixed(1), y: y.toFixed(1), width: w.toFixed(1), height: h.toFixed(1) }));
+      selBox = { x: x - 3, y: y - 3, width: w + 6, height: h + 6 };
+    }
+    if (selected && selBox) {
+      g.appendChild(svgEl('rect', {
+        class: 'ann-selection', x: selBox.x, y: selBox.y,
+        width: selBox.width, height: selBox.height,
+      }));
+    }
+    g.addEventListener('pointerdown', (event) => startAnnotationDrag(event, ann));
+    drawingLayer.appendChild(g);
+  }
+  if (state.drawDrag) {
+    const d = state.drawDrag;
+    const x = Math.min(d.startX, d.curX);
+    const y = Math.min(d.startY, d.curY);
+    const w = Math.abs(d.curX - d.startX);
+    const h = Math.abs(d.curY - d.startY);
+    if (d.tool === 'ellipse') {
+      drawingLayer.appendChild(svgEl('ellipse', {
+        class: 'draw-preview',
+        cx: (x + w / 2).toFixed(1), cy: (y + h / 2).toFixed(1),
+        rx: (w / 2).toFixed(1), ry: (h / 2).toFixed(1),
+      }));
+    } else {
+      drawingLayer.appendChild(svgEl('rect', {
+        class: 'draw-preview', x: x.toFixed(1), y: y.toFixed(1),
+        width: w.toFixed(1), height: h.toFixed(1),
+      }));
+    }
+  }
+}
+
+function startAnnotationDrag(event, ann) {
+  if (event.button !== undefined && event.button !== 0) return;
+  if (state.connectMode || state.drawTool) return;
+  event.preventDefault();
+  event.stopPropagation();
+  selectAnnotation(ann.id);
+  const pointerId = event.pointerId;
+  const startX = event.clientX;
+  const startY = event.clientY;
+  state.annotationDrag = { id: ann.id, dx: 0, dy: 0, moved: false };
+  const move = (ev) => {
+    const d = state.annotationDrag;
+    if (!d || d.id !== ann.id || ev.pointerId !== pointerId) return;
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    if (!d.moved && Math.hypot(dx, dy) < 3) return;
+    d.moved = true;
+    d.dx = dx;
+    d.dy = dy;
+    renderDrawings();
+  };
+  const finish = (ev) => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', finish);
+    window.removeEventListener('pointercancel', finish);
+    const d = state.annotationDrag;
+    state.annotationDrag = null;
+    if (!d || !d.moved || (ev && ev.type === 'pointercancel')) {
+      renderDrawings();
+      return;
+    }
+    const target = state.annotations.find((a) => a.id === ann.id);
+    if (target) {
+      target.x = Math.max(0, Math.round(target.x + d.dx));
+      target.y = Math.max(0, Math.round(target.y + d.dy));
+      renderDrawings();
+      syncSelection();
+      enqueueWrite('/api/annotations/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: target.id, x: target.x, y: target.y }),
+      });
+    }
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', finish);
+  window.addEventListener('pointercancel', finish);
+}
+
+function syncAnnotationInspector(annotation, forcePopulate = false) {
+  const isText = annotation.kind === 'text';
+  document.getElementById('ann-kind-title').textContent =
+    isText ? 'Texto' : (annotation.kind === 'ellipse' ? 'Elipse / círculo' : 'Retângulo');
+  document.getElementById('ann-id-val').textContent = '#' + annotation.id;
+  document.getElementById('ann-pos-val').textContent =
+    Math.round(annotation.x) + ', ' + Math.round(annotation.y);
+  document.getElementById('ann-type-val').textContent =
+    isText ? 'Texto' : (annotation.kind === 'ellipse' ? 'Elipse' : 'Retângulo');
+  const show = (id, visible) => document.getElementById(id).classList.toggle('hidden', !visible);
+  show('ann-text-row', isText);
+  show('ann-font-row', isText);
+  show('ann-w-row', !isText);
+  show('ann-h-row', !isText);
+  show('ann-fill-on-row', !isText);
+  show('ann-fill-row', !isText);
+  show('ann-stroke-row', !isText);
+  const fallbackFill = state.background === 'paper' ? '#ffffff' : '#1b1b1b';
+  const fields = [
+    ['ann-text', annotation.text || ''],
+    ['ann-w', String(annotation.w)],
+    ['ann-h', String(annotation.h)],
+    ['ann-font', String(annotation.font_size)],
+    ['ann-color', normalizeColor(annotation.color)],
+    ['ann-fill', normalizeColor(annotation.fill && annotation.fill !== 'none' ? annotation.fill : fallbackFill)],
+    ['ann-stroke', String(annotation.stroke_width)],
+  ];
+  for (const [id, value] of fields) {
+    const input = document.getElementById(id);
+    if (input && (forcePopulate || (document.activeElement !== input && state.pendingWrites === 0))) {
+      input.value = value;
+    }
+  }
+  const fillOn = document.getElementById('ann-fill-on');
+  if (fillOn && (forcePopulate || (document.activeElement !== fillOn && state.pendingWrites === 0))) {
+    fillOn.checked = annotation.fill !== 'none';
+  }
+}
+
+function applyAnnotationProperties() {
+  if (state.selectedAnnotationId === null) return;
+  const annotation = state.annotations.find((a) => a.id === state.selectedAnnotationId);
+  if (!annotation) return;
+  const body = {
+    id: annotation.id,
+    color: document.getElementById('ann-color').value,
+  };
+  if (annotation.kind === 'text') {
+    const text = document.getElementById('ann-text').value.trim() || 'Texto';
+    const font = Number(document.getElementById('ann-font').value);
+    if (!Number.isFinite(font) || font < 6 || font > 200) {
+      showError('Fonte deve estar entre 6 e 200.');
+      return;
+    }
+    body.text = text;
+    body.font_size = font;
+  } else {
+    const w = Number(document.getElementById('ann-w').value);
+    const h = Number(document.getElementById('ann-h').value);
+    const stroke = Number(document.getElementById('ann-stroke').value);
+    if (!Number.isFinite(w) || w < 1 || w > 5000 || !Number.isFinite(h) || h < 1 || h > 5000) {
+      showError('Largura e altura devem estar entre 1 e 5000.');
+      return;
+    }
+    if (!Number.isFinite(stroke) || stroke < 0.5 || stroke > 20) {
+      showError('Traço deve estar entre 0.5 e 20.');
+      return;
+    }
+    body.w = w;
+    body.h = h;
+    body.stroke_width = stroke;
+    body.fill = document.getElementById('ann-fill-on').checked
+      ? document.getElementById('ann-fill').value
+      : 'none';
+  }
+  enqueueWrite('/api/annotations/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+async function createAnnotation(payload) {
+  const known = new Set(state.annotations.map((a) => a.id));
+  const data = await enqueueWrite('/api/annotations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (data && !data.error) {
+    const created = (data.annotations || []).filter((a) => !known.has(a.id));
+    if (created.length > 0) selectAnnotation(created[created.length - 1].id);
+  }
+}
+
+function removeSelectedAnnotation() {
+  if (state.selectedAnnotationId === null) return;
+  const id = state.selectedAnnotationId;
+  state.selectedAnnotationId = null;
+  renderDrawings();
+  syncSelection();
+  enqueueWrite('/api/annotations?id=' + id, { method: 'DELETE' });
+}
+
+/* ---------- Conexões (linhas de fluxograma) ---------- */
+
+function canvasPointFromClient(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: clientX - rect.left - canvas.clientLeft,
+    y: clientY - rect.top - canvas.clientTop,
+  };
+}
+
+function connectionColor(kind) {
+  return CONNECTION_COLORS[kind] || CONNECTION_COLORS.link;
+}
+
+function objectEntryRect(entry) {
+  return {
+    x: entry.el.offsetLeft,
+    y: entry.el.offsetTop,
+    w: entry.symbol.offsetWidth || 40,
+    h: entry.symbol.offsetHeight || 40,
+  };
+}
+
+function anchorFor(entry, side) {
+  const r = objectEntryRect(entry);
+  switch (side) {
+    case 'left': return { x: r.x, y: r.y + r.h / 2 };
+    case 'right': return { x: r.x + r.w, y: r.y + r.h / 2 };
+    case 'top': return { x: r.x + r.w / 2, y: r.y };
+    default: return { x: r.x + r.w / 2, y: r.y + r.h };
+  }
+}
+
+function routeConnectionPoints(entryA, entryB) {
+  const ra = objectEntryRect(entryA);
+  const rb = objectEntryRect(entryB);
+  const ca = { x: ra.x + ra.w / 2, y: ra.y + ra.h / 2 };
+  const cb = { x: rb.x + rb.w / 2, y: rb.y + rb.h / 2 };
+  const dx = cb.x - ca.x;
+  const dy = cb.y - ca.y;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    const start = anchorFor(entryA, dx >= 0 ? 'right' : 'left');
+    const end = anchorFor(entryB, dx >= 0 ? 'left' : 'right');
+    const midX = (start.x + end.x) / 2;
+    return [start, { x: midX, y: start.y }, { x: midX, y: end.y }, end];
+  }
+  const start = anchorFor(entryA, dy >= 0 ? 'bottom' : 'top');
+  const end = anchorFor(entryB, dy >= 0 ? 'top' : 'bottom');
+  const midY = (start.y + end.y) / 2;
+  return [start, { x: start.x, y: midY }, { x: end.x, y: midY }, end];
+}
+
+function pointsPath(points) {
+  return points.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+}
+
+function pointsMidpoint(points) {
+  const lens = [];
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    const len = Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+    lens.push(len);
+    total += len;
+  }
+  let remaining = total / 2;
+  for (let i = 0; i < lens.length; i++) {
+    if (remaining <= lens[i] || i === lens.length - 1) {
+      const t = lens[i] > 0 ? Math.min(1, remaining / lens[i]) : 0;
+      const a = points[i];
+      const b = points[i + 1];
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    }
+    remaining -= lens[i];
+  }
+  return points[0] || { x: 0, y: 0 };
+}
+
+function arrowPolygonPoints(points) {
+  const end = points[points.length - 1];
+  const prev = points[points.length - 2] || end;
+  const dx = end.x - prev.x;
+  const dy = end.y - prev.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const bx = end.x - ux * 8;
+  const by = end.y - uy * 8;
+  const px = -uy * 4;
+  const py = ux * 4;
+  return `${end.x.toFixed(1)},${end.y.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}`;
+}
+
+function renderConnections() {
+  if (!connectionsLayer) return;
+  connectionsLayer.innerHTML = '';
+  let selectedMid = null;
+  for (const conn of state.connections) {
+    const fromEntry = state.objectEntries.get(conn.from && conn.from.object);
+    const toEntry = state.objectEntries.get(conn.to && conn.to.object);
+    if (!fromEntry || !toEntry) continue;
+    const points = routeConnectionPoints(fromEntry, toEntry);
+    const d = pointsPath(points);
+    const color = connectionColor(conn.kind);
+    const selected = state.selectedConnectionId === conn.id;
+    const g = svgEl('g', { 'data-conn-id': conn.id });
+    g.appendChild(svgEl('path', {
+      class: 'conn-line' + (selected ? ' selected' : ''),
+      d, stroke: color, 'stroke-width': selected ? 3.4 : 2.2,
+    }));
+    g.appendChild(svgEl('polygon', { class: 'conn-arrow', points: arrowPolygonPoints(points), fill: color }));
+    const hit = svgEl('path', { class: 'conn-hit', d });
+    hit.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      selectConnection(conn.id);
+    });
+    g.appendChild(hit);
+    connectionsLayer.appendChild(g);
+    if (selected) selectedMid = pointsMidpoint(points);
+  }
+  if (state.connectMode && state.connectingFrom !== null) {
+    const fromEntry = state.objectEntries.get(state.connectingFrom);
+    if (fromEntry) {
+      const r = objectEntryRect(fromEntry);
+      const center = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+      const target = state.connectCursor || center;
+      const dx = target.x - center.x;
+      const dy = target.y - center.y;
+      let start;
+      let points;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        start = anchorFor(fromEntry, dx >= 0 ? 'right' : 'left');
+        const midX = (start.x + target.x) / 2;
+        points = [start, { x: midX, y: start.y }, { x: midX, y: target.y }, target];
+      } else {
+        start = anchorFor(fromEntry, dy >= 0 ? 'bottom' : 'top');
+        const midY = (start.y + target.y) / 2;
+        points = [start, { x: start.x, y: midY }, { x: target.x, y: midY }, target];
+      }
+      connectionsLayer.appendChild(svgEl('path', { class: 'conn-preview', d: pointsPath(points) }));
+    }
+  }
+  if (connDelete) {
+    if (selectedMid) {
+      connDelete.classList.remove('hidden');
+      connDelete.style.left = selectedMid.x + 'px';
+      connDelete.style.top = selectedMid.y + 'px';
+    } else {
+      connDelete.classList.add('hidden');
+    }
+  }
+}
+
+function removeSelectedConnection() {
+  if (state.selectedConnectionId === null) return;
+  const id = state.selectedConnectionId;
+  state.selectedConnectionId = null;
+  renderConnections();
+  syncSelection();
+  enqueueWrite('/api/connections?id=' + id, { method: 'DELETE' });
+}
+
+function setConnectMode(active) {
+  state.connectMode = !!active;
+  if (state.connectMode) {
+    state.drawTool = null;
+    state.drawDrag = null;
+  } else {
+    state.connectingFrom = null;
+    state.connectCursor = null;
+    for (const entry of state.objectEntries.values()) entry.el.classList.remove('connect-source');
+  }
+  updateCanvasModeUi();
+  renderDrawings();
+  renderConnections();
+}
+
+function beginConnectionFrom(id) {
+  state.drawTool = null;
+  state.drawDrag = null;
+  state.connectMode = true;
+  state.connectingFrom = id;
+  for (const [entryId, entry] of state.objectEntries) {
+    entry.el.classList.toggle('connect-source', entryId === id);
+  }
+  selectObject(id);
+  updateCanvasModeUi();
+  renderConnections();
+}
+
+function setDrawTool(tool) {
+  state.drawTool = state.drawTool === tool ? null : tool;
+  if (state.drawTool) {
+    state.connectMode = false;
+    state.connectingFrom = null;
+    state.connectCursor = null;
+    for (const entry of state.objectEntries.values()) entry.el.classList.remove('connect-source');
+  }
+  state.drawDrag = null;
+  updateCanvasModeUi();
+  renderConnections();
+  renderDrawings();
+}
+
+function updateCanvasModeUi() {
+  canvas.classList.toggle('connecting', state.connectMode);
+  canvas.classList.toggle('drawing-mode', !!state.drawTool);
+  const connectBtn = document.getElementById('btn-connect');
+  if (connectBtn) connectBtn.classList.toggle('active', state.connectMode);
+  document.querySelectorAll('[data-draw]').forEach((btn) => {
+    btn.classList.toggle('active', state.drawTool === btn.dataset.draw);
+  });
+  const hint = document.getElementById('canvas-hint');
+  if (!hint) return;
+  if (state.drawTool === 'rect') {
+    hint.textContent = 'Desenho: arraste no canvas para criar um retângulo (Esc cancela)';
+  } else if (state.drawTool === 'ellipse') {
+    hint.textContent = 'Desenho: arraste no canvas para criar um círculo/elipse (Esc cancela)';
+  } else if (state.drawTool === 'text') {
+    hint.textContent = 'Desenho: clique no canvas para adicionar um texto (Esc cancela)';
+  } else if (state.connectMode && state.connectingFrom !== null) {
+    hint.textContent = 'Conectar: clique no item de destino para criar a linha (Esc cancela)';
+  } else if (state.connectMode) {
+    hint.textContent = 'Conectar: clique no item de origem e depois no destino (Esc sai)';
+  } else {
+    hint.textContent = DEFAULT_CANVAS_HINT;
+  }
+}
+
+function handleConnectPointerDown(event) {
+  const itemEl = event.target.closest ? event.target.closest('.canvas-item') : null;
+  const point = canvasPointFromClient(event.clientX, event.clientY);
+  if (!itemEl) {
+    state.connectingFrom = null;
+    state.connectCursor = null;
+    for (const entry of state.objectEntries.values()) entry.el.classList.remove('connect-source');
+    updateCanvasModeUi();
+    renderConnections();
+    return;
+  }
+  const id = Number(itemEl.dataset.id);
+  if (state.connectingFrom === null) {
+    state.connectingFrom = id;
+    state.connectCursor = point;
+    for (const [entryId, entry] of state.objectEntries) {
+      entry.el.classList.toggle('connect-source', entryId === id);
+    }
+    updateCanvasModeUi();
+    renderConnections();
+  } else if (state.connectingFrom === id) {
+    state.connectingFrom = null;
+    state.connectCursor = null;
+    for (const entry of state.objectEntries.values()) entry.el.classList.remove('connect-source');
+    updateCanvasModeUi();
+    renderConnections();
+  } else {
+    const from = state.connectingFrom;
+    state.connectingFrom = null;
+    state.connectCursor = null;
+    for (const entry of state.objectEntries.values()) entry.el.classList.remove('connect-source');
+    updateCanvasModeUi();
+    renderConnections();
+    enqueueWrite('/api/connections', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from_object: from, to_object: id, kind: 'auto' }),
+    }).then((data) => {
+      if (data && !data.error) showInfo('Itens conectados.');
+    });
+  }
+}
+
+function startDrawInteraction(event) {
+  if (event.button !== undefined && event.button !== 0) return;
+  const tool = state.drawTool;
+  const p = canvasPointFromClient(event.clientX, event.clientY);
+  const x = Math.max(0, Math.min(canvas.clientWidth, p.x));
+  const y = Math.max(0, Math.min(canvas.clientHeight, p.y));
+  const pointerId = event.pointerId;
+  if (tool === 'text') {
+    const color = state.background === 'paper' ? '#16191d' : '#d7dde8';
+    setDrawTool(null);
+    createAnnotation({
+      kind: 'text', x: Math.round(x), y: Math.round(y), w: 160, h: 28,
+      text: 'Texto', color, fill: 'none', stroke_width: 2, font_size: 18,
+    });
+    return;
+  }
+  state.drawDrag = { pointerId, tool, startX: x, startY: y, curX: x, curY: y };
+  renderDrawings();
+  const move = (ev) => {
+    if (ev.pointerId !== pointerId || !state.drawDrag) return;
+    const q = canvasPointFromClient(ev.clientX, ev.clientY);
+    state.drawDrag.curX = Math.max(0, Math.min(canvas.clientWidth, q.x));
+    state.drawDrag.curY = Math.max(0, Math.min(canvas.clientHeight, q.y));
+    renderDrawings();
+  };
+  const finish = (ev) => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', finish);
+    window.removeEventListener('pointercancel', finish);
+    const d = state.drawDrag;
+    state.drawDrag = null;
+    if (!d || (ev && ev.type === 'pointercancel')) {
+      renderDrawings();
+      return;
+    }
+    let x0 = Math.min(d.startX, d.curX);
+    let y0 = Math.min(d.startY, d.curY);
+    let w = Math.abs(d.curX - d.startX);
+    let h = Math.abs(d.curY - d.startY);
+    if (w < 8 || h < 8) {
+      w = d.tool === 'ellipse' ? 100 : 140;
+      h = d.tool === 'ellipse' ? 100 : 90;
+      x0 = Math.max(0, d.startX - w / 2);
+      y0 = Math.max(0, d.startY - h / 2);
+    }
+    const color = state.background === 'paper' ? '#16191d' : '#d7dde8';
+    setDrawTool(null);
+    createAnnotation({
+      kind: d.tool, x: Math.round(x0), y: Math.round(y0),
+      w: Math.round(w), h: Math.round(h), text: '',
+      color, fill: 'none', stroke_width: 2, font_size: 16,
+    });
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', finish);
+  window.addEventListener('pointercancel', finish);
+}
+
 /* ---------- Drag, seleção e grupos ---------- */
 
 function startDrag(event, object, fromHandle = false) {
@@ -1870,6 +2819,7 @@ function onDragMove(event) {
       object.y = ny;
     }
   }
+  renderConnections();
 }
 
 function onDragEnd(event) {
@@ -1907,9 +2857,33 @@ function onDragEnd(event) {
 
 function selectObject(id) {
   state.selectedId = id;
+  state.selectedAnnotationId = null;
+  state.selectedConnectionId = null;
   for (const [entryId, entry] of state.objectEntries) {
     entry.el.classList.toggle('selected', entryId === id);
   }
+  renderDrawings();
+  renderConnections();
+  syncSelection();
+}
+
+function selectAnnotation(id) {
+  state.selectedId = null;
+  state.selectedConnectionId = null;
+  state.selectedAnnotationId = id;
+  for (const entry of state.objectEntries.values()) entry.el.classList.remove('selected');
+  renderDrawings();
+  renderConnections();
+  syncSelection();
+}
+
+function selectConnection(id) {
+  state.selectedId = null;
+  state.selectedAnnotationId = null;
+  state.selectedConnectionId = id;
+  for (const entry of state.objectEntries.values()) entry.el.classList.remove('selected');
+  renderDrawings();
+  renderConnections();
   syncSelection();
 }
 
@@ -1926,7 +2900,11 @@ function openEditor(id) {
 
 function clearSelection() {
   state.selectedId = null;
+  state.selectedConnectionId = null;
+  state.selectedAnnotationId = null;
   for (const entry of state.objectEntries.values()) entry.el.classList.remove('selected');
+  renderDrawings();
+  renderConnections();
   syncSelection();
 }
 
@@ -1935,8 +2913,28 @@ function syncSelection(forcePopulate = false) {
     state.selectedId = null;
     for (const entry of state.objectEntries.values()) entry.el.classList.remove('selected');
   }
+  if (state.selectedAnnotationId !== null && !state.annotations.some((a) => a.id === state.selectedAnnotationId)) {
+    state.selectedAnnotationId = null;
+  }
+  if (state.selectedConnectionId !== null && !state.connections.some((c) => c.id === state.selectedConnectionId)) {
+    state.selectedConnectionId = null;
+  }
   const emptyEl = document.getElementById('props-empty');
   const itemEl = document.getElementById('props-item');
+  const annEl = document.getElementById('props-annotation');
+  const annotation = state.selectedAnnotationId === null
+    ? null
+    : state.annotations.find((a) => a.id === state.selectedAnnotationId);
+  if (annotation) {
+    emptyEl.classList.add('hidden');
+    itemEl.classList.add('hidden');
+    annEl.classList.remove('hidden');
+    state.propsTagSignature = '';
+    state.propsSourceSignature = '';
+    syncAnnotationInspector(annotation, forcePopulate);
+    return;
+  }
+  annEl.classList.add('hidden');
   const object = state.selectedId === null
     ? null
     : state.objects.find((o) => o.id === state.selectedId);
@@ -1966,10 +2964,17 @@ function syncSelection(forcePopulate = false) {
   document.getElementById('insp-desig-val').textContent = object.designation || '—';
 
   const tag = state.tagsById.get(object.tag_id);
+  const isTraffic = object.kind === 'traffic_light';
   document.getElementById('insp-type-val').textContent = tag ? tag.data_type : 'ausente';
-  document.getElementById('insp-tag-error').classList.toggle('hidden', !!tag);
   document.getElementById('insp-tag-label').textContent = object.kind === 'process_switch' ? 'Saída Bool' : 'Variável';
-  refreshPropsTagSelect(object, state.tags);
+  document.getElementById('insp-tag-row').classList.toggle('hidden', isTraffic);
+  document.getElementById('insp-tag-error').classList.toggle('hidden', isTraffic || !!tag);
+  document.getElementById('insp-traffic-section').classList.toggle('hidden', !isTraffic);
+  if (isTraffic) {
+    refreshTrafficSelects(object, state.tags);
+  } else {
+    refreshPropsTagSelect(object, state.tags);
+  }
 
   const isProcessSwitch = object.kind === 'process_switch';
   document.getElementById('insp-source-section').classList.toggle('hidden', !isProcessSwitch);
@@ -2023,10 +3028,13 @@ function syncSelection(forcePopulate = false) {
   ];
   for (const [fieldId, value] of fields) {
     const input = document.getElementById(fieldId);
-    if (input && (forcePopulate || document.activeElement !== input)) input.value = value;
+    // Enquanto há escritas na fila, preserva edições locais ainda não confirmadas.
+    if (input && (forcePopulate || (document.activeElement !== input && state.pendingWrites === 0))) {
+      input.value = value;
+    }
   }
   const colorByRange = document.getElementById('insp-color-by-range');
-  if (colorByRange && (forcePopulate || document.activeElement !== colorByRange)) {
+  if (colorByRange && (forcePopulate || (document.activeElement !== colorByRange && state.pendingWrites === 0))) {
     colorByRange.checked = !!params.color_by_range;
   }
 }
@@ -2203,6 +3211,19 @@ function createObjectFromPalette(kind, x, y) {
     range_color_high: meta.rangeHigh || '#ef4444',
   };
 
+  const extraTrafficTags = [];
+  if (kind === 'traffic_light') {
+    const trafficUsed = new Set(used);
+    trafficUsed.add(tag.id);
+    const otherBool = compatible.filter((t) => !trafficUsed.has(t.id));
+    const yellowTag = otherBool[0] || null;
+    const redTag = otherBool[1] || null;
+    body.tag2 = yellowTag ? yellowTag.id : 'none';
+    body.tag3 = redTag ? redTag.id : 'none';
+    if (yellowTag) { state.pendingTagIds.add(yellowTag.id); extraTrafficTags.push(yellowTag.id); }
+    if (redTag) { state.pendingTagIds.add(redTag.id); extraTrafficTags.push(redTag.id); }
+  }
+
   if (kind === 'process_switch') {
     const numericTags = state.tags.filter((t) => t.data_type !== 'Bool');
     if (numericTags.length === 0) {
@@ -2227,6 +3248,7 @@ function createObjectFromPalette(kind, x, y) {
     if (created.length > 0) selectObject(created[created.length - 1].id);
   }).finally(() => {
     state.pendingTagIds.delete(tag.id);
+    for (const tid of extraTrafficTags) state.pendingTagIds.delete(tid);
     if (body.source_tag_id) state.pendingSourceTagIds.delete(body.source_tag_id);
   });
 }
@@ -2402,8 +3424,21 @@ function applyProperties() {
     group: document.getElementById('insp-group').value.trim(),
     designation,
   };
-  const tagValue = document.getElementById('insp-tag').value;
-  if (tagValue) body.tag = Number(tagValue);
+  if (kind === 'traffic_light') {
+    const greenVal = document.getElementById('insp-traffic-green').value;
+    if (!greenVal) {
+      fail('Escolha a variável Verde do semáforo.');
+      return;
+    }
+    const yellowVal = document.getElementById('insp-traffic-yellow').value;
+    const redVal = document.getElementById('insp-traffic-red').value;
+    body.tag = Number(greenVal);
+    body.tag2 = yellowVal || 'none';
+    body.tag3 = redVal || 'none';
+  } else {
+    const tagValue = document.getElementById('insp-tag').value;
+    if (tagValue) body.tag = Number(tagValue);
+  }
 
   if (meta.hasText) body.text = document.getElementById('insp-text').value.trim();
   if (meta.hasUnit) body.unit = document.getElementById('insp-unit').value.trim();
@@ -2573,7 +3608,7 @@ function setupInstanceControls() {
 
   const bgSelect = document.getElementById('sel-background');
   bgSelect.addEventListener('change', () => {
-    const bg = bgSelect.value === 'paper' ? 'paper' : 'dark';
+    const bg = bgSelect.value === 'paper' ? 'paper' : (bgSelect.value === 'dark' ? 'dark' : 'gray');
     applyBackground(bg, true);
     enqueueWrite('/api/view', {
       method: 'POST',
@@ -2583,9 +3618,95 @@ function setupInstanceControls() {
   });
 }
 
+async function openExamplesModal() {
+  examplesModal.classList.remove('hidden');
+  if (!examplesCache) {
+    try {
+      examplesCache = await api('/api/examples');
+    } catch (err) {
+      showError('Falha ao carregar exemplos: ' + err);
+      return;
+    }
+  }
+  renderExamplesList();
+}
+
+function closeExamplesModal() {
+  examplesModal.classList.add('hidden');
+}
+
+function renderExamplesList() {
+  const root = document.getElementById('examples-list');
+  if (!root) return;
+  root.innerHTML = '';
+  const groups = new Map();
+  for (const ex of examplesCache || []) {
+    if (!groups.has(ex.category)) {
+      groups.set(ex.category, { label: ex.category_label || ex.category, items: [] });
+    }
+    groups.get(ex.category).items.push(ex);
+  }
+  for (const group of groups.values()) {
+    const section = document.createElement('div');
+    section.className = 'examples-group';
+    const heading = document.createElement('div');
+    heading.className = 'examples-group-title';
+    heading.textContent = group.label + ' (' + group.items.length + ')';
+    const grid = document.createElement('div');
+    grid.className = 'examples-grid';
+    for (const ex of group.items) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'example-card';
+      card.dataset.exampleId = ex.id;
+      const title = document.createElement('strong');
+      title.textContent = ex.title;
+      const desc = document.createElement('p');
+      desc.textContent = ex.description;
+      const meta = document.createElement('span');
+      meta.className = 'example-meta';
+      meta.textContent = ex.program || 'programa de apoio';
+      card.append(title, desc, meta);
+      card.addEventListener('click', () => loadExample(ex));
+      grid.appendChild(card);
+    }
+    section.append(heading, grid);
+    root.appendChild(section);
+  }
+}
+
+async function loadExample(ex) {
+  closeExamplesModal();
+  showInfo('Carregando exemplo: ' + ex.title + '…');
+  try {
+    const data = await api('/api/examples/open?id=' + encodeURIComponent(ex.id), { method: 'POST' });
+    if (data && data.error) {
+      showError('Falha ao abrir exemplo: ' + data.error);
+      return;
+    }
+    clearSelection();
+    updateState(data);
+    const missing = (data.objects || []).filter((o) =>
+      o.tag_name && !(data.tags || []).some((t) => t.name === o.tag_name));
+    if (missing.length > 0) {
+      showError('Exemplo aberto, mas ' + missing.length + ' vínculo(s) não encontraram variável no programa.');
+    } else {
+      showInfo('Exemplo aberto: ' + ex.title + ' — clique Run para executar a lógica.');
+    }
+  } catch (err) {
+    showError('Falha ao abrir exemplo: ' + err);
+  }
+}
+
+document.getElementById('btn-examples').addEventListener('click', openExamplesModal);
+document.getElementById('btn-close-examples').addEventListener('click', closeExamplesModal);
+examplesModal.addEventListener('pointerdown', (event) => {
+  if (event.target === examplesModal) closeExamplesModal();
+});
+
 setupInstanceControls();
 buildPalette();
-setupNormFilter();
+setupCategoryFilter();
 setupRightPanel();
 syncSelection();
 
@@ -2594,8 +3715,8 @@ document.getElementById('tag-filter').addEventListener('input', (event) => {
   renderTagList(state.tags);
 });
 
-const savedBg = loadPref('background', 'dark');
-applyBackground(savedBg === 'paper' ? 'paper' : 'dark', false);
+const savedBg = loadPref('background', 'gray');
+applyBackground(savedBg === 'paper' ? 'paper' : (savedBg === 'dark' ? 'dark' : 'gray'), false);
 
 document.getElementById('btn-run').addEventListener('click', () => {
   api('/api/run', { method: 'POST' }).then(updateState).catch((err) => showError(String(err)));
@@ -2618,7 +3739,8 @@ document.getElementById('insp-switch-kind').addEventListener('change', (event) =
 });
 
 const INSPECTOR_FIELDS = [
-  'insp-tag', 'insp-source-tag', 'insp-designation', 'insp-label', 'insp-text', 'insp-unit',
+  'insp-tag', 'insp-source-tag', 'insp-traffic-green', 'insp-traffic-yellow', 'insp-traffic-red',
+  'insp-designation', 'insp-label', 'insp-text', 'insp-unit',
   'insp-color', 'insp-size', 'insp-group', 'insp-min', 'insp-max', 'insp-range-low',
   'insp-range-high', 'insp-color-by-range', 'insp-passo', 'insp-curso', 'insp-tempo',
   'insp-setpoint', 'insp-hist', 'insp-line-mode',
@@ -2636,12 +3758,79 @@ for (const id of [
   });
 }
 
+// Ferramentas do canvas: botões, atalhos, captura de cliques para conectar/desenhar.
+document.getElementById('btn-connect').addEventListener('click', () => setConnectMode(!state.connectMode));
+document.querySelectorAll('[data-draw]').forEach((btn) => {
+  btn.addEventListener('click', () => setDrawTool(btn.dataset.draw));
+});
+if (connDelete) {
+  connDelete.addEventListener('click', (event) => {
+    event.stopPropagation();
+    removeSelectedConnection();
+  });
+}
+document.getElementById('ann-apply').addEventListener('click', applyAnnotationProperties);
+document.getElementById('ann-remove').addEventListener('click', removeSelectedAnnotation);
+for (const id of ['ann-text', 'ann-w', 'ann-h', 'ann-font', 'ann-color', 'ann-fill', 'ann-stroke', 'ann-fill-on']) {
+  document.getElementById(id).addEventListener('change', applyAnnotationProperties);
+}
+for (const id of ['ann-text', 'ann-w', 'ann-h', 'ann-font', 'ann-stroke']) {
+  document.getElementById(id).addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') event.currentTarget.blur();
+  });
+}
+canvas.addEventListener('pointermove', (event) => {
+  if (state.connectMode && state.connectingFrom !== null) {
+    state.connectCursor = canvasPointFromClient(event.clientX, event.clientY);
+    renderConnections();
+  }
+});
+canvas.addEventListener('pointerdown', (event) => {
+  if (state.drawTool) {
+    event.preventDefault();
+    event.stopPropagation();
+    startDrawInteraction(event);
+    return;
+  }
+  if (state.connectMode) {
+    event.preventDefault();
+    event.stopPropagation();
+    handleConnectPointerDown(event);
+  }
+}, true);
+canvas.addEventListener('click', (event) => {
+  if (state.drawTool || state.connectMode) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
+
 canvas.addEventListener('pointerdown', (event) => {
   if (event.target === canvas) clearSelection();
 });
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
+    if (!examplesModal.classList.contains('hidden')) {
+      closeExamplesModal();
+      return;
+    }
     if (state.paletteDrag) cleanupPaletteDrag();
+    if (state.drawTool) {
+      setDrawTool(null);
+      return;
+    }
+    if (state.connectMode) {
+      if (state.connectingFrom !== null) {
+        state.connectingFrom = null;
+        state.connectCursor = null;
+        for (const entry of state.objectEntries.values()) entry.el.classList.remove('connect-source');
+        updateCanvasModeUi();
+        renderConnections();
+      } else {
+        setConnectMode(false);
+      }
+      return;
+    }
     const active = document.activeElement;
     if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA')) {
       active.blur();
@@ -2652,11 +3841,25 @@ window.addEventListener('keydown', (event) => {
   const activeEl = document.activeElement;
   const tag = activeEl ? activeEl.tagName : '';
   const editingText = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (activeEl && activeEl.isContentEditable);
-  if (event.key === 'Delete' && state.selectedId !== null && !editingText) {
-    event.preventDefault();
-    removeSelected();
+  if (event.key === 'Delete' && !editingText) {
+    if (state.selectedAnnotationId !== null) {
+      event.preventDefault();
+      removeSelectedAnnotation();
+    } else if (state.selectedConnectionId !== null) {
+      event.preventDefault();
+      removeSelectedConnection();
+    } else if (state.selectedId !== null) {
+      event.preventDefault();
+      removeSelected();
+    }
   }
 });
+if (window.ResizeObserver) {
+  new ResizeObserver(() => { renderConnections(); renderDrawings(); }).observe(canvas);
+}
+updateCanvasModeUi();
+renderDrawings();
+renderConnections();
 
 poll();
 setInterval(poll, 200);
