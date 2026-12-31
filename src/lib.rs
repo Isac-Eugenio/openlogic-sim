@@ -1,4 +1,4 @@
-//! Simulador do OpenLogic Studio.
+//! Simulador do OpenLogic Studio (visualmente "OpenLogic Lab").
 //!
 //! Roda o mesmo `ScanCycle`/`Vm`/`SharedTags` do firmware, com GPIO virtual,
 //! e expõe o mesmo protocolo de fio (`Envelope` COBS + postcard) via TCP.
@@ -9,15 +9,20 @@ pub mod http;
 pub mod loader;
 pub mod server;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
 use openlogic_core::ir::IrProgram;
-use openlogic_core::model::{Binding, GpioConfig, PinDirection, TagId, TagWire, Value};
+use openlogic_core::model::{Binding, DataType, GpioConfig, PinDirection, TagId, TagWire, Value};
 use openlogic_core::runtime::{GpioIo, ScanCycle, TagError};
 use openlogic_core::service::CoreService;
 use openlogic_protocol::{
     Envelope, ErrorKind, MAX_IR_BYTES, MAX_TAGS, Payload, Request, Response,
+};
+
+use bench::{
+    numeric_value_for_type, valid_color, Bench, InstanceDocument, InstanceView, Widget, WidgetKind,
+    INSTANCE_FORMAT, INSTANCE_VERSION,
 };
 
 const SIM_TAGS: usize = MAX_TAGS;
@@ -77,11 +82,28 @@ struct Runtime {
     input_pins: BTreeMap<TagId, u8>,
 }
 
-/// Simulador stateful: mantém o IR carregado, o scan e os pinos virtuais.
-#[derive(Default)]
+/// Simulador stateful: mantém o IR carregado, o scan, os objetos de bancada e os pinos virtuais.
 pub struct Simulator {
     state: Option<Runtime>,
     gpio: VirtualGpio,
+    /// Bancada de instrumentos/objetos: vive no simulador (sobrevive a F5 da dashboard).
+    pub bench: Bench,
+    /// Período do loop de scan em ms (usado como `dt` na dinâmica dos objetos).
+    pub tick_ms: f64,
+    /// Fundo da dashboard (`dark` = Escuro CAD, `paper` = Papel claro).
+    pub view_background: String,
+}
+
+impl Default for Simulator {
+    fn default() -> Self {
+        Self {
+            state: None,
+            gpio: VirtualGpio::default(),
+            bench: Bench::new(),
+            tick_ms: 20.0,
+            view_background: "dark".to_string(),
+        }
+    }
 }
 
 impl Simulator {
@@ -111,6 +133,9 @@ impl Simulator {
                 }
             }
         }
+
+        // Reconcilia vínculos dos objetos por `tag_name` antes de substituir o runtime.
+        self.bench.reconcile(&ir.tags);
 
         let cycle = ScanCycle::<SIM_TAGS, SIM_MAILBOX>::new(ir)
             .map_err(|_| ErrorKind::BadProgram)?;
@@ -142,24 +167,66 @@ impl Simulator {
             .map(|runtime| runtime.cycle.vm.scan_count())
     }
 
-    /// Executa um ciclo de scan se houver programa carregado e o runtime estiver em Run.
-    /// É chamado periodicamente pelo loop do servidor; não faz nada se estiver parado.
-    pub fn tick(&mut self) -> Result<(), ErrorKind> {
-        let Simulator { state, gpio } = self;
-        let Some(runtime) = state.as_mut() else {
-            return Ok(());
-        };
-        if runtime.cycle.vm.is_running() {
+    pub fn tag_wires(&self) -> Option<Vec<TagWire>> {
+        let runtime = self.state.as_ref()?;
+        Some(
             runtime
                 .cycle
-                .run_once(gpio)
-                .map_err(|_| ErrorKind::BadProgram)?;
+                .tags
+                .consistent_snapshot()
+                .into_iter()
+                .collect(),
+        )
+    }
+
+    pub fn read_tag(&self, id: TagId) -> Option<Value> {
+        self.state.as_ref()?.cycle.tags.get(id)
+    }
+
+    /// Executa um passo do simulador:
+    /// 1. objetos de entrada impõem contato nas tags e na input image do GPIO virtual;
+    /// 2. `ScanCycle::run_once` roda o Ladder se o CLP estiver em Run;
+    /// 3. dinâmica local dos objetos (haste de cilindro, chave de processo com histerese)
+    ///    avança com `dt` — inclusive quando o CLP está em STOP ou ainda sem IR.
+    pub fn tick(&mut self) -> Result<(), ErrorKind> {
+        let dt_ms = self.tick_ms.max(0.0);
+        let Simulator {
+            state,
+            gpio,
+            bench,
+            ..
+        } = self;
+        let empty_pins = BTreeMap::new();
+
+        if let Some(runtime) = state.as_ref() {
+            bench.apply_inputs(&runtime.cycle.tags, &runtime.input_pins, gpio);
         }
-        Ok(())
+
+        let scan_result = match state.as_mut() {
+            Some(runtime) if runtime.cycle.vm.is_running() => runtime.cycle.run_once(gpio),
+            _ => Ok(()),
+        };
+
+        match state.as_ref() {
+            Some(runtime) => bench.advance_dynamics(
+                dt_ms,
+                Some(&runtime.cycle.tags),
+                &runtime.input_pins,
+                gpio,
+            ),
+            None => bench.advance_dynamics(dt_ms, None, &empty_pins, gpio),
+        }
+
+        scan_result.map_err(|_| ErrorKind::BadProgram)
     }
 
     fn set_tag(&mut self, id: TagId, value: Value) -> Result<(), ErrorKind> {
-        let Simulator { state, gpio } = self;
+        self.write_tag(id, value)
+    }
+
+    /// Escreve tag respeitando GPIO de entrada virtual e `DataType` (mesmo caminho do `SetTag`).
+    pub fn write_tag(&mut self, id: TagId, value: Value) -> Result<(), ErrorKind> {
+        let Simulator { state, gpio, .. } = self;
         let runtime = state.as_mut().ok_or(ErrorKind::BadProgram)?;
         if let Some(&pin) = runtime.input_pins.get(&id) {
             let Value::Bool(level) = value else {
@@ -175,6 +242,316 @@ impl Simulator {
         let scan = runtime.cycle.vm.scan_count();
         let tags = runtime.cycle.tags.consistent_snapshot();
         Ok((scan, tags))
+    }
+
+    /// Aplica uma ação de UI diretamente no estado do objeto no simulador.
+    /// `arg` carrega valor numérico/direção quando a ação exige (`set_value`, `adjust`, `step`).
+    pub fn object_action(
+        &mut self,
+        id: u32,
+        action: &str,
+        arg: Option<f64>,
+    ) -> Result<(), String> {
+        if let Some(v) = arg {
+            if !v.is_finite() {
+                return Err("argumento numérico inválido".to_string());
+            }
+        }
+        let widget = self
+            .bench
+            .get(id)
+            .ok_or_else(|| format!("objeto {id} não encontrado"))?;
+        let kind = widget.kind;
+        let tag_id = widget.tag_id;
+        let min = widget.min;
+        let max = widget.max;
+
+        enum Planned {
+            Write { tag: TagId, value: Value },
+        }
+
+        let planned = match action {
+            "press" => match kind {
+                WidgetKind::Button | WidgetKind::Botoeira => {
+                    let w = self.bench.get_mut(id).unwrap();
+                    w.pressed = true;
+                    Planned::Write { tag: tag_id, value: Value::Bool(true) }
+                }
+                WidgetKind::ButtonNc => {
+                    let w = self.bench.get_mut(id).unwrap();
+                    w.pressed = true;
+                    Planned::Write { tag: tag_id, value: Value::Bool(false) }
+                }
+                WidgetKind::EmergencyStop => {
+                    let w = self.bench.get_mut(id).unwrap();
+                    w.latched = !w.latched;
+                    let latched = w.latched;
+                    Planned::Write { tag: tag_id, value: Value::Bool(!latched) }
+                }
+                _ => return Err(format!("ação 'press' não se aplica a {}", kind.as_str())),
+            },
+            "release" => match kind {
+                WidgetKind::Button | WidgetKind::Botoeira => {
+                    self.bench.get_mut(id).unwrap().pressed = false;
+                    Planned::Write { tag: tag_id, value: Value::Bool(false) }
+                }
+                WidgetKind::ButtonNc => {
+                    self.bench.get_mut(id).unwrap().pressed = false;
+                    Planned::Write { tag: tag_id, value: Value::Bool(true) }
+                }
+                _ => return Err(format!("ação 'release' não se aplica a {}", kind.as_str())),
+            },
+            "unlock" => {
+                if kind != WidgetKind::EmergencyStop {
+                    return Err("'unlock' só se aplica a emergency_stop".to_string());
+                }
+                self.bench.get_mut(id).unwrap().latched = false;
+                Planned::Write { tag: tag_id, value: Value::Bool(true) }
+            }
+            "toggle" => match kind {
+                WidgetKind::Switch | WidgetKind::Breaker => {
+                    let w = self.bench.get_mut(id).unwrap();
+                    w.switch_out = !w.switch_out;
+                    Planned::Write { tag: tag_id, value: Value::Bool(w.switch_out) }
+                }
+                WidgetKind::EmergencyStop => {
+                    let w = self.bench.get_mut(id).unwrap();
+                    w.latched = !w.latched;
+                    let latched = w.latched;
+                    Planned::Write { tag: tag_id, value: Value::Bool(!latched) }
+                }
+                WidgetKind::ProximitySensor => {
+                    let w = self.bench.get_mut(id).unwrap();
+                    w.pressed = !w.pressed;
+                    Planned::Write { tag: tag_id, value: Value::Bool(w.pressed) }
+                }
+                WidgetKind::Valve
+                | WidgetKind::Valve3_2
+                | WidgetKind::Valve5_2
+                | WidgetKind::Motor
+                | WidgetKind::Pump
+                | WidgetKind::PumpSuction
+                | WidgetKind::PumpDischarge
+                | WidgetKind::WellPump
+                | WidgetKind::Lamp
+                | WidgetKind::Sinaleira
+                | WidgetKind::CylinderSa
+                | WidgetKind::CylinderDa => {
+                    let current = match self.read_tag(tag_id) {
+                        Some(Value::Bool(v)) => v,
+                        _ => return Err("variável Bool não encontrada para alternar".to_string()),
+                    };
+                    let next = !current;
+                    if kind.is_cylinder() {
+                        self.bench.get_mut(id).unwrap().switch_out = next;
+                    }
+                    Planned::Write { tag: tag_id, value: Value::Bool(next) }
+                }
+                _ => return Err(format!("ação 'toggle' não se aplica a {}", kind.as_str())),
+            },
+            "set_bool" => {
+                let level = arg.ok_or_else(|| "set_bool exige value (0 ou 1)".to_string())? != 0.0;
+                let w = self.bench.get_mut(id).unwrap();
+                match kind {
+                    WidgetKind::Button | WidgetKind::Botoeira | WidgetKind::ProximitySensor => {
+                        w.pressed = level;
+                    }
+                    WidgetKind::ButtonNc => w.pressed = !level,
+                    WidgetKind::EmergencyStop => w.latched = !level,
+                    WidgetKind::Switch | WidgetKind::Breaker => w.switch_out = level,
+                    _ => return Err(format!("set_bool não se aplica a {}", kind.as_str())),
+                }
+                Planned::Write { tag: tag_id, value: Value::Bool(w.bool_contact_value()) }
+            }
+            "step" | "adjust" | "set_value" => {
+                if kind.compatible(DataType::Bool) {
+                    return Err(format!("ação '{action}' exige objeto numérico"));
+                }
+                let current_num = match self.read_tag(tag_id) {
+                    Some(Value::Int(v)) => v as f64,
+                    Some(Value::Real(v)) if v.is_finite() => v as f64,
+                    Some(Value::Time(v)) => v as f64,
+                    _ => min,
+                };
+                let raw_next = match action {
+                    "set_value" => arg.ok_or_else(|| "set_value exige value".to_string())?,
+                    "step" => {
+                        let dir = arg.unwrap_or(1.0).signum();
+                        let passo = self.bench.get(id).unwrap().params.passo;
+                        current_num + dir * passo
+                    }
+                    _ => current_num + arg.unwrap_or(1.0),
+                };
+                let clamped = raw_next.max(min).min(max);
+                let data_type = self
+                    .read_tag(tag_id)
+                    .map(|v| v.data_type())
+                    .ok_or_else(|| format!("variável #{tag_id} não encontrada no programa"))?;
+                let value = numeric_value_for_type(data_type, clamped)
+                    .ok_or_else(|| "valor numérico fora do alcance do tipo da variável".to_string())?;
+                Planned::Write { tag: tag_id, value }
+            }
+            other => return Err(format!("ação de objeto desconhecida: {other}")),
+        };
+
+        match planned {
+            Planned::Write { tag, value } => self
+                .write_tag(tag, value)
+                .map_err(|err| format!("falha ao escrever tag #{tag}: {err:?}")),
+        }
+    }
+
+    /// Exporta layout/configuração/parâmetros/vínculos em JSON versionado (sem Ladder nem estado).
+    pub fn export_instance(&self) -> Result<String, String> {
+        let doc = InstanceDocument {
+            format: INSTANCE_FORMAT.to_string(),
+            version: INSTANCE_VERSION,
+            view: InstanceView {
+                background: self.view_background.clone(),
+            },
+            objects: self.bench.widgets().to_vec(),
+            connections: Vec::new(),
+        };
+        serde_json::to_string_pretty(&doc)
+            .map_err(|err| format!("falha ao serializar instância: {err}"))
+    }
+
+    /// Valida tudo antes de mutar; reconcilia `tag_id` por `tag_name` contra o IR carregado.
+    pub fn import_instance(&mut self, raw: &str) -> Result<(), String> {
+        let doc: InstanceDocument = serde_json::from_str(raw)
+            .map_err(|err| format!("JSON de instância inválido: {err}"))?;
+        if doc.format != INSTANCE_FORMAT {
+            return Err(format!(
+                "formato inválido: esperado '{INSTANCE_FORMAT}', recebido '{}'",
+                doc.format
+            ));
+        }
+        if doc.version != INSTANCE_VERSION {
+            return Err(format!(
+                "versão de instância não suportada: {} (esperado {INSTANCE_VERSION})",
+                doc.version
+            ));
+        }
+        if doc.view.background != "dark" && doc.view.background != "paper" {
+            return Err("view.background deve ser 'dark' ou 'paper'".to_string());
+        }
+        if doc.objects.len() > 500 {
+            return Err("instância excede o limite de 500 objetos".to_string());
+        }
+
+        let tags = self.tag_wires();
+        let mut seen_ids = BTreeSet::new();
+        let mut validated: Vec<Widget> = Vec::with_capacity(doc.objects.len());
+
+        for mut obj in doc.objects {
+            if obj.id == 0 || !seen_ids.insert(obj.id) {
+                return Err(format!(
+                    "id de objeto inválido ou duplicado: {} (deve ser inteiro positivo único)",
+                    obj.id
+                ));
+            }
+            for (name, value) in [
+                ("min", obj.min),
+                ("max", obj.max),
+                ("x", obj.x),
+                ("y", obj.y),
+                ("size", obj.size),
+            ] {
+                if !value.is_finite() {
+                    return Err(format!("objeto {}: campo {name} não finito", obj.id));
+                }
+            }
+            if obj.max <= obj.min {
+                return Err(format!("objeto {}: max deve ser maior que min", obj.id));
+            }
+            if !(8.0..=200.0).contains(&obj.size) {
+                return Err(format!("objeto {}: size deve estar entre 8 e 200", obj.id));
+            }
+            if !valid_color(&obj.color) {
+                return Err(format!(
+                    "objeto {}: color deve ser hex no formato #RRGGBB",
+                    obj.id
+                ));
+            }
+            obj.params
+                .validate()
+                .map_err(|err| format!("objeto {}: {err}", obj.id))?;
+
+            if let Some(tag_list) = &tags {
+                let resolved_main = resolve_tag(obj.tag_id, &obj.tag_name, tag_list);
+                if let Some(tag) = resolved_main {
+                    if !obj.kind.compatible(tag.data_type) {
+                        return Err(format!(
+                            "objeto {} ({}) incompatível com variável {} ({})",
+                            obj.id,
+                            obj.kind.as_str(),
+                            tag.name.as_str(),
+                            data_type_label(tag.data_type)
+                        ));
+                    }
+                    obj.tag_id = tag.id;
+                    obj.tag_name = tag.name.as_str().to_string();
+                } else if !obj.tag_name.is_empty() {
+                    // Mantém o vínculo salvo para reconciliar quando o IR correspondente carregar.
+                }
+                if obj.source_tag_id.is_some() || !obj.source_tag_name.is_empty() {
+                    if let Some(src_id) = obj.source_tag_id {
+                        let resolved_src = resolve_tag(src_id, &obj.source_tag_name, tag_list);
+                        if let Some(src) = resolved_src {
+                            if src.data_type == DataType::Bool {
+                                return Err(format!(
+                                    "objeto {}: variável de processo source_tag deve ser numérica",
+                                    obj.id
+                                ));
+                            }
+                            obj.source_tag_id = Some(src.id);
+                            obj.source_tag_name = src.name.as_str().to_string();
+                        }
+                    } else if let Some(src) = tag_list
+                        .iter()
+                        .find(|t| t.name.as_str() == obj.source_tag_name.trim())
+                    {
+                        if src.data_type == DataType::Bool {
+                            return Err(format!(
+                                "objeto {}: variável de processo source_tag deve ser numérica",
+                                obj.id
+                            ));
+                        }
+                        obj.source_tag_id = Some(src.id);
+                        obj.source_tag_name = src.name.as_str().to_string();
+                    }
+                }
+            }
+
+            obj.designation = clean_text(&obj.designation, 32);
+            if obj.designation.is_empty() {
+                obj.designation = obj.kind.default_designation().to_string();
+            }
+            obj.label = clean_text(&obj.label, 80);
+            if obj.label.is_empty() {
+                obj.label = if !obj.tag_name.is_empty() {
+                    obj.tag_name.clone()
+                } else {
+                    obj.designation.clone()
+                };
+            }
+            obj.text = clean_text(&obj.text, 40);
+            obj.group = obj
+                .group
+                .as_deref()
+                .map(|g| clean_text(g, 40))
+                .filter(|g| !g.is_empty());
+            obj.x = obj.x.clamp(0.0, 10_000.0);
+            obj.y = obj.y.clamp(0.0, 10_000.0);
+
+            // Zera estado de tempo de execução: instância guarda configuração, não estado.
+            obj.reset_runtime();
+            validated.push(obj);
+        }
+
+        self.bench.replace_all(validated);
+        self.view_background = doc.view.background;
+        Ok(())
     }
 
     fn response(payload: Payload) -> Envelope {
@@ -219,6 +596,57 @@ impl Simulator {
             },
         }
     }
+
+    pub fn is_tag_compatible(&self, kind: WidgetKind, tag_id: TagId) -> Result<(), String> {
+        let tags = self
+            .tag_wires()
+            .ok_or_else(|| "carregue um programa antes de vincular variáveis".to_string())?;
+        let tag = tags
+            .iter()
+            .find(|tag| tag.id == tag_id)
+            .ok_or_else(|| format!("tag {tag_id} não encontrada"))?;
+        if !kind.compatible(tag.data_type) {
+            return Err(format!(
+                "objeto {} não aceita variável do tipo {}",
+                kind.as_str(),
+                data_type_label(tag.data_type)
+            ));
+        }
+        Ok(())
+    }
+
+}
+
+pub(crate) fn data_type_label(data_type: DataType) -> &'static str {
+    match data_type {
+        DataType::Bool => "Bool",
+        DataType::Int => "Int",
+        DataType::Real => "Real",
+        DataType::Time => "Time",
+    }
+}
+
+fn resolve_tag<'a>(
+    id: TagId,
+    name: &str,
+    tags: &'a [TagWire],
+) -> Option<&'a TagWire> {
+    let trimmed = name.trim();
+    if !trimmed.is_empty() {
+        if let Some(tag) = tags.iter().find(|t| t.name.as_str() == trimmed) {
+            return Some(tag);
+        }
+    }
+    tags.iter().find(|t| t.id == id)
+}
+
+fn clean_text(raw: &str, max_chars: usize) -> String {
+    raw.chars()
+        .filter(|ch| !ch.is_control() || *ch == ' ')
+        .take(max_chars)
+        .collect::<String>()
+        .trim()
+        .to_string()
 }
 
 impl CoreService for Simulator {

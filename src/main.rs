@@ -74,6 +74,7 @@ fn main() {
     }
 
     let mut simulator = Simulator::new();
+    simulator.tick_ms = tick_ms as f64;
     if let Some(path) = &program_path {
         let path = Path::new(path);
         match loader::load_program_file(path) {

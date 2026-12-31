@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenLogic Sim</title>
+<title>OpenLogic Lab</title>
+<link rel="icon" href="data:,">
 <style>
   /* Paleta dark padrão do egui (mesma base visual do openlogic-studio). */
   :root {
@@ -134,10 +135,27 @@
   }
   .sidebar {
     border-right: 1px solid var(--border);
-    padding: 12px;
-    overflow-y: auto;
+    padding: 12px 0 0;
+    overflow: hidden;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
+  .sidebar-head { padding: 0 12px; flex-shrink: 0; }
+  .sidebar .pane-title { margin-bottom: 8px; justify-content: space-between; }
+  .count-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--faint);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 1px 7px;
+    line-height: 16px;
+  }
+  .var-search-wrap { margin-bottom: 8px; }
+  #tag-filter { width: 100%; font-size: 12.5px; padding: 5px 8px; }
   .pane-title {
     display: flex;
     align-items: center;
@@ -274,7 +292,7 @@
   }
   .palette-tile {
     width: 100%;
-    height: 62px;
+    height: 68px;
     border-radius: 3px;
     background: var(--faint);
     border: 1px solid var(--border);
@@ -282,8 +300,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding-top: 8px;
-    gap: 6px;
+    padding-top: 5px;
+    gap: 4px;
     cursor: grab;
     user-select: none;
     touch-action: none;
@@ -300,15 +318,17 @@
     opacity: .65;
   }
   .palette-icon {
-    width: 22px;
-    height: 22px;
-    color: var(--text-strong);
+    width: 100%;
+    height: 38px;
+    padding: 0 3px;
+    color: var(--text);
+    --sym-bg: #202020;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .palette-icon svg { width: 22px; height: 22px; display: block; }
+  .palette-icon svg { width: 100%; height: 38px; display: block; }
   .palette-tile:hover .palette-icon, .palette-tile.dragging .palette-icon { color: var(--accent); }
   .palette-label {
     font-size: 11.5px;
@@ -354,6 +374,7 @@
     padding: 4px 6px;
   }
   .rp-field-row > input[type="color"] { flex: 0 0 52px; width: 52px; height: 26px; }
+  .rp-check-row > input[type="checkbox"] { margin: 0; }
   .rp-note { margin: 4px 0 0; }
   .rp-actions { display: flex; gap: 6px; margin-top: 10px; }
   .rp-actions button { flex: 1; padding: 5px 8px; font-size: 12.5px; }
@@ -363,9 +384,9 @@
   .palette-drag-ghost {
     position: fixed;
     z-index: 250;
-    width: 88px;
-    height: 62px;
-    border-radius: 3px;
+    width: 104px;
+    height: 68px;
+    border-radius: 4px;
     background: rgba(32, 32, 32, .94);
     border: 1px solid var(--accent);
     box-shadow: 0 10px 26px rgba(0, 0, 0, .45);
@@ -373,8 +394,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 8px;
-    gap: 6px;
+    justify-content: flex-start;
+    padding-top: 5px;
+    gap: 4px;
     color: var(--accent);
   }
   .palette-drag-ghost .palette-icon, .palette-drag-ghost .palette-label { color: var(--accent); }
@@ -400,20 +422,45 @@
   }
 
   /* --- Área de variáveis (sidebar) --- */
-  #tags { display: flex; flex-direction: column; gap: 6px; }
-  .var-row {
+  #tags {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 7px 8px;
+    gap: 7px;
+    padding: 0 12px 12px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .var-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 9px 8px 12px;
     border-radius: var(--radius-sm);
     background: var(--faint);
     border: 1px solid var(--border);
+    transition: border-color .12s, background .12s;
   }
+  .var-row:hover { border-color: #4a4a4a; background: #232323; }
+  .var-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  .var-row[data-type="Bool"]::before { background: #2ea85a; }
+  .var-row[data-type="Int"]::before { background: var(--link); }
+  .var-row[data-type="Real"]::before { background: var(--warn); }
+  .var-row[data-type="Time"]::before { background: #a78bfa; }
   .var-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .var-name { font-size: 13px; color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .var-name { font-size: 13px; color: var(--text-strong); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .var-id { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
-  .var-meta { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .var-meta { display: flex; gap: 5px; flex-wrap: nowrap; align-items: center; min-width: 0; }
   .badge {
     font-size: 11px;
     font-family: var(--mono);
@@ -422,15 +469,39 @@
     background: var(--bg);
     color: var(--muted);
     border: 1px solid var(--border);
+    white-space: nowrap;
   }
   .badge.input { color: var(--warn); }
   .badge.output { color: var(--link); }
   .badge.kind { color: var(--accent); }
+  .var-row .value-display {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--extreme);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 5px;
+    line-height: 18px;
+    max-width: 58%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .var-row .value-display.on {
+    color: #7ee2a8;
+    background: rgba(46, 168, 90, .12);
+    border-color: rgba(46, 168, 90, .55);
+  }
   .var-control { display: flex; gap: 6px; align-items: center; }
+  .var-control input[type="number"] { flex: 1; min-width: 0; padding: 4px 6px; font-size: 12.5px; }
+  .var-control button { padding: 4px 8px; font-size: 12px; flex-shrink: 0; }
+  .var-control input[type="checkbox"] { width: 17px; height: 17px; }
   .value-display { font-family: var(--mono); color: var(--muted); font-size: 12.5px; }
-  .value-display.on { color: var(--accent); }
   input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--link); cursor: pointer; }
   .empty { color: var(--muted); font-size: 13px; padding: 4px 0; }
+  #tags .empty { padding: 2px 0; }
 
   /* --- Canvas do dashboard --- */
   .canvas {
@@ -498,439 +569,92 @@
   .drag-handle:active { cursor: grabbing; }
   .edit-handle { cursor: pointer; }
 
-  .symbol { position: relative; display: flex; align-items: center; justify-content: center; }
-
-  /* símbolos sem caixa: o item é o próprio desenho */
-  .symbol.lamp {
-    width: var(--obj-size);
-    height: var(--obj-size);
-    border-radius: 50%;
-    background: var(--extreme);
-    border: 2px solid color-mix(in srgb, var(--obj-color) 45%, var(--border));
-    cursor: grab;
-    transition: background .12s, box-shadow .12s, border-color .12s;
-  }
-  .symbol.lamp.on {
-    background: radial-gradient(circle at 35% 30%, #ffffff, var(--obj-color) 58%, color-mix(in srgb, var(--obj-color) 60%, #000000));
-    border-color: var(--obj-color);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--obj-color) 65%, transparent);
-  }
-  .symbol.button {
-    width: calc(var(--obj-size) * 1.9);
-    height: var(--obj-size);
-    border-radius: var(--obj-size);
-    background: color-mix(in srgb, var(--obj-color) 22%, var(--widget));
-    border: 1px solid var(--obj-color);
-    color: var(--text-strong);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 0;
-  }
-  .symbol.button.active {
-    background: var(--obj-color);
-    border-color: var(--text-strong);
-    color: #111111;
-  }
-  .symbol.switch {
-    width: calc(var(--obj-size) * 1.7);
-    height: calc(var(--obj-size) * 0.8);
-    min-height: 20px;
-    border-radius: 999px;
-    background: var(--extreme);
-    border: 1px solid color-mix(in srgb, var(--obj-color) 50%, var(--border));
-    padding: 0;
+  /* Símbolos SVG normativos (window.OpenLogicSymbols) */
+  .sym-host {
     position: relative;
-    overflow: hidden;
-  }
-  .symbol.switch .knob {
-    position: absolute;
-    left: 3px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: calc(var(--obj-size) * 0.8 * 0.72);
-    height: calc(var(--obj-size) * 0.8 * 0.72);
-    min-width: 12px;
-    min-height: 12px;
-    border-radius: 50%;
-    background: var(--muted);
-    transition: left .12s, background .12s;
-  }
-  .symbol.switch.on {
-    background: color-mix(in srgb, var(--obj-color) 28%, var(--extreme));
-    border-color: var(--obj-color);
-  }
-  .symbol.switch.on .knob {
-    left: calc(100% - (var(--obj-size) * 0.8 * 0.72) - 3px);
-    background: var(--obj-color);
-  }
-  .symbol.counter {
-    font-family: var(--mono);
-    font-size: calc(var(--obj-size) * 0.72);
-    font-weight: 700;
-    line-height: 1;
-    color: var(--obj-color);
-    cursor: grab;
-    white-space: nowrap;
-  }
-  .symbol.gauge {
     display: flex;
     align-items: center;
-    width: calc(var(--obj-size) * 2.6);
+    justify-content: center;
+    color: var(--sym-ink, currentColor);
     cursor: grab;
-  }
-  .gauge-track {
-    width: 100%;
-    height: calc(var(--obj-size) * 0.28);
-    min-height: 10px;
-    border-radius: 3px;
-    background: var(--extreme);
-    border: 1px solid var(--border);
-    overflow: hidden;
-  }
-  .gauge-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--obj-color);
-    transition: width .1s linear;
-  }
-  .symbol.slider {
-    width: calc(var(--obj-size) * 2.8);
-    accent-color: var(--obj-color);
-  }
-
-  /* velocímetro */
-  .symbol.speedometer {
-    width: calc(var(--obj-size) * 2.2);
-    height: calc(var(--obj-size) * 1.2);
-    cursor: grab;
-  }
-  .spd-face {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border-radius: 999px 999px 0 0;
-    background: var(--extreme);
-    border: 2px solid var(--border);
-    border-bottom: none;
-    overflow: hidden;
-  }
-  .spd-face::before {
-    content: "";
-    position: absolute;
-    left: 12%;
-    right: 12%;
-    top: 15%;
-    bottom: 0;
-    border-radius: 999px 999px 0 0;
-    border: 1px solid var(--border);
-    border-bottom: none;
-  }
-  .spd-needle {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: 2px;
-    height: 72%;
-    margin-left: -1px;
-    background: var(--obj-color);
-    border-radius: 2px;
-    transform-origin: 50% 100%;
-    transform: rotate(-90deg);
-    transition: transform .12s linear;
-    z-index: 2;
-  }
-  .spd-hub {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: 14px;
-    height: 14px;
-    transform: translate(-50%, 50%);
-    border-radius: 50%;
-    background: var(--obj-color);
-    border: 2px solid var(--border);
-    z-index: 3;
-  }
-
-  /* potenciômetro */
-  .symbol.potentiometer {
-    width: var(--obj-size);
-    height: var(--obj-size);
-    cursor: ns-resize;
     touch-action: none;
   }
-  .pot-knob {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #4a4a4a, #262626 70%);
-    border: 2px solid var(--border);
-    box-shadow: inset 0 0 0 4px var(--extreme);
-    position: relative;
-    transition: transform .08s linear;
+  .sym-svg { width: 100%; height: auto; display: block; }
+  .sym-svg [data-act], .sym-svg [data-drag-value] { touch-action: none; }
+  .sym-host:active { cursor: grabbing; }
+  .sym-spin-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sym-spin-anim 1.5s linear infinite;
   }
-  .pot-knob::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 10%;
-    width: 3px;
-    height: 28%;
-    transform: translateX(-50%);
-    background: var(--obj-color);
-    border-radius: 2px;
+  @keyframes sym-spin-anim { to { transform: rotate(360deg); } }
+
+  /* Fundos da bancada: Escuro CAD (dark) e Papel claro (paper) */
+  .canvas.bg-dark {
+    background-color: #15181d;
+    background-image: radial-gradient(circle, #272d37 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: #d7dde8;
+    --sym-bg: #15181d;
+    --sym-ink: #d7dde8;
+  }
+  .canvas.bg-paper {
+    background-color: #f6f7f9;
+    background-image:
+      linear-gradient(#e4e8ef 1px, transparent 1px),
+      linear-gradient(90deg, #e4e8ef 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: #16191d;
+    --sym-bg: #ffffff;
+    --sym-ink: #16191d;
+  }
+  .canvas .sym-host { color: var(--sym-ink); }
+
+  .dashboard-bar-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  .dashboard-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .dashboard-tools button { font-size: 12px; padding: 4px 9px; }
+  .bg-picker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .bg-picker select {
+    width: auto;
+    font-size: 12px;
+    padding: 3px 6px;
+    border-radius: var(--radius-sm);
   }
 
-  /* tanque */
-  .symbol.tank {
-    width: calc(var(--obj-size) * 1.25);
-    height: calc(var(--obj-size) * 1.9);
-    cursor: grab;
-  }
-  .tank-shell {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border: 2px solid var(--border);
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom-left-radius: 16px;
-    border-bottom-right-radius: 16px;
-    background: var(--extreme);
-    overflow: hidden;
-  }
-  .tank-fill {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 0%;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--obj-color) 85%, #ffffff), var(--obj-color));
-    opacity: .88;
-    transition: height .15s linear;
-  }
-  .tank-shell::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 1px;
-    background: color-mix(in srgb, var(--border) 70%, transparent);
-  }
-
-  /* termômetro */
-  .symbol.thermometer {
-    width: calc(var(--obj-size) * 0.8);
-    height: calc(var(--obj-size) * 2.1);
+  /* Filtro de normas na paleta Itens */
+  .norm-filter {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    cursor: grab;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 6px;
   }
-  .thermo-tube {
-    position: relative;
-    flex: 1;
-    width: calc(var(--obj-size) * 0.32);
-    min-width: 10px;
-    border: 2px solid var(--border);
-    border-radius: 999px 999px 0 0;
-    background: var(--extreme);
-    overflow: hidden;
-  }
-  .thermo-fill {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 0%;
-    background: var(--obj-color);
-    transition: height .15s linear;
-  }
-  .thermo-bulb {
-    width: calc(var(--obj-size) * 0.62);
-    height: calc(var(--obj-size) * 0.62);
-    min-width: 18px;
-    min-height: 18px;
-    border-radius: 50%;
-    background: var(--obj-color);
-    border: 2px solid var(--border);
-    margin-top: -4px;
-    box-shadow: 0 0 10px color-mix(in srgb, var(--obj-color) 35%, transparent);
-  }
-
-  /* motor demonstrativo */
-  .symbol.motor {
-    width: var(--obj-size);
-    height: var(--obj-size);
-    cursor: grab;
-  }
-  .motor-body {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #3a3a3a, #181818);
-    border: 2px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .symbol.motor.on .motor-body {
-    border-color: var(--obj-color);
-    box-shadow: 0 0 14px color-mix(in srgb, var(--obj-color) 40%, transparent);
-  }
-  .motor-rotor {
-    width: 72%;
-    height: 72%;
-    border-radius: 50%;
-    background: conic-gradient(
-      from 0deg,
-      var(--obj-color) 0 12%,
-      transparent 12% 25%,
-      var(--obj-color) 25% 37%,
-      transparent 37% 50%,
-      var(--obj-color) 50% 62%,
-      transparent 62% 75%,
-      var(--obj-color) 75% 87%,
-      transparent 87% 100%
-    );
-    opacity: .88;
-    animation: motor-spin 1.2s linear infinite;
-    animation-play-state: paused;
-  }
-  .symbol.motor.on .motor-rotor { animation-play-state: running; }
-  @keyframes motor-spin {
-    to { transform: rotate(360deg); }
-  }
-
-  /* válvula */
-  .symbol.valve {
-    width: calc(var(--obj-size) * 1.6);
-    height: var(--obj-size);
-    cursor: grab;
-  }
-  .valve-body {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .valve-body::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 6px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--border);
-  }
-  .valve-gate {
-    position: relative;
-    width: calc(var(--obj-size) * 0.55);
-    height: calc(var(--obj-size) * 0.55);
-    background: var(--extreme);
-    border: 2px solid var(--muted);
-    border-radius: 3px;
-    transition: transform .18s, background .12s, border-color .12s;
-  }
-  .symbol.valve.on .valve-gate {
-    transform: rotate(90deg);
-    background: var(--obj-color);
-    border-color: var(--obj-color);
-  }
-
-  /* botoeira industrial */
-  .symbol.botoeira {
-    width: var(--obj-size);
-    height: var(--obj-size);
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #4a4a4a, #222222);
-    border: 3px solid #555555;
-    box-shadow: inset 0 0 0 4px var(--extreme);
-    color: var(--text-strong);
-    font-size: max(10px, calc(var(--obj-size) * 0.2));
-    font-weight: 600;
-    line-height: 1.1;
-    padding: 4px;
-    white-space: normal;
-    word-break: break-word;
-    overflow: hidden;
-  }
-  .symbol.botoeira.active {
-    background: var(--obj-color);
-    border-color: var(--text-strong);
-    color: #111111;
-    box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--obj-color) 55%, #000000);
-  }
-
-  /* sinaleira industrial */
-  .symbol.sinaleira {
-    width: calc(var(--obj-size) * 0.95);
-    height: calc(var(--obj-size) * 1.7);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    cursor: grab;
-  }
-  .sinaleira-dome {
-    width: calc(var(--obj-size) * 0.72);
-    height: calc(var(--obj-size) * 0.95);
-    border-radius: 999px 999px 5px 5px;
-    background: var(--extreme);
-    border: 2px solid color-mix(in srgb, var(--obj-color) 40%, var(--border));
-    transition: background .12s, box-shadow .12s, border-color .12s;
-  }
-  .symbol.sinaleira.on .sinaleira-dome {
-    background: radial-gradient(circle at 35% 25%, #ffffff, var(--obj-color) 58%, color-mix(in srgb, var(--obj-color) 60%, #000000));
-    border-color: var(--obj-color);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--obj-color) 65%, transparent);
-  }
-  .sinaleira-base {
-    width: calc(var(--obj-size) * 0.95);
-    height: calc(var(--obj-size) * 0.22);
-    min-height: 8px;
-    background: #2a2a2a;
-    border: 1px solid var(--border);
-    border-radius: 0 0 4px 4px;
-    margin-top: -2px;
-  }
-
-  /* incrementador */
-  .symbol.incrementer {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--obj-color);
-  }
-  .symbol.incrementer .inc-btn {
-    width: max(26px, calc(var(--obj-size) * 0.58));
-    height: max(26px, calc(var(--obj-size) * 0.58));
-    padding: 0;
-    border-radius: 50%;
-    border: 1px solid var(--obj-color);
-    background: var(--widget);
-    color: var(--obj-color);
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .symbol.incrementer .inc-btn:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--obj-color) 22%, var(--widget));
-    border-color: var(--text-strong);
-  }
-  .inc-value {
-    min-width: calc(var(--obj-size) * 0.9);
-    text-align: center;
-    font-family: var(--mono);
-    font-size: calc(var(--obj-size) * 0.42);
-    font-weight: 700;
-    color: var(--obj-color);
+  .norm-filter button {
+    flex: 1 1 auto;
+    padding: 3px 5px;
+    font-size: 11px;
+    line-height: 15px;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    background: var(--faint);
     white-space: nowrap;
   }
+  .norm-filter button.active {
+    color: var(--accent);
+    background: var(--selection);
+    border-color: var(--selection);
+  }
+
+  .canvas.bg-paper .float-label {
+    background: rgba(255, 255, 255, .92);
+    border-color: #d5dce6;
+  }
+  .canvas.bg-paper .canvas-item:hover .float-label { border-color: #94a3b8; }
+  .canvas.bg-paper .canvas-item.selected .float-label { border-color: #0284c7; }
+  .canvas.bg-paper .float-title { color: #16191d; }
+  .canvas.bg-paper .float-value { color: #475569; }
+  .canvas.bg-paper .float-value.on { color: #0369a1; }
+  .canvas.bg-paper .float-group { color: #b45309; }
+  .canvas.bg-paper .canvas-empty { color: #64748b; }
 
   .float-label {
     display: inline-flex;
@@ -968,23 +692,31 @@
     z-index: 300;
   }
   .toast.show { display: block; }
+  .toast.info {
+    background: #102a3d;
+    border-color: rgba(90, 170, 255, .5);
+    color: #c0deff;
+  }
 
   @media (max-width: 980px) {
-    body { height: auto; overflow: auto; }
-    .layout { grid-template-columns: 1fr; }
-    .workspace { order: -1; min-height: 460px; }
+    body { height: auto; overflow: auto; overflow-x: hidden; }
+    header { padding: 8px 10px; gap: 8px; }
+    .toolbar { margin-left: 0; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .workspace { order: -1; min-height: 460px; padding: 8px; }
     .canvas { min-height: 400px; }
     .sidebar { max-height: 280px; border-right: none; border-top: 1px solid var(--border); }
     .right-panel { border-left: none; border-top: 1px solid var(--border); }
     .right-resizer, .rp-splitter { display: none; }
-    .rp-items-body { height: auto !important; max-height: 340px; }
+    .rp-items-body { height: auto !important; max-height: 360px; }
     .rp-props-body { overflow: visible; }
+    .toast { left: 12px; right: 12px; bottom: 12px; max-width: none; }
   }
 </style>
 </head>
 <body>
 <header>
-  <h1>OpenLogic <span>Sim</span></h1>
+  <h1>OpenLogic <span>Lab</span></h1>
   <div class="toolbar">
     <span id="running" class="pill stop"><span class="dot"></span><span id="running-text">STOP</span></span>
     <span class="pill">scan <span id="scan">0</span></span>
@@ -995,16 +727,34 @@
 
 <div class="layout">
   <aside class="sidebar">
-    <div class="pane-title">Variáveis</div>
+    <div class="sidebar-head">
+      <div class="pane-title"><span>Variáveis</span><span id="var-count" class="count-pill">0</span></div>
+      <div class="var-search-wrap">
+        <input id="tag-filter" type="search" placeholder="Filtrar por nome, tipo, valor…" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
     <div id="tags"><p class="empty">Nenhum programa carregado.</p></div>
   </aside>
 
   <main class="workspace">
     <div class="dashboard-bar">
-      <div class="pane-title">Dashboard</div>
-      <span class="value-display" id="canvas-hint">arraste itens da paleta para cá · arraste objetos pelo rótulo ou pela alça</span>
+      <div class="dashboard-bar-left">
+        <div class="pane-title">Bancada</div>
+        <span class="value-display" id="canvas-hint">arraste pelo rótulo ou alça ⠿ · clique nos símbolos para interagir</span>
+      </div>
+      <div class="dashboard-tools">
+        <label class="bg-picker" for="sel-background">Fundo
+          <select id="sel-background">
+            <option value="paper">Papel claro</option>
+            <option value="dark">Escuro CAD</option>
+          </select>
+        </label>
+        <button id="btn-save-instance" type="button" title="Salvar layout, parâmetros e vínculos em .json versionado">Salvar bancada (.json)</button>
+        <button id="btn-open-instance" type="button" title="Abrir instância .json salva do OpenLogic Lab">Abrir bancada</button>
+        <input id="file-open-instance" type="file" accept=".json,application/json" class="hidden">
+      </div>
     </div>
-    <div id="canvas" class="canvas"></div>
+    <div id="canvas" class="canvas bg-dark"></div>
   </main>
 
   <aside id="right-panel" class="right-panel">
@@ -1017,7 +767,13 @@
       <div class="rp-separator"></div>
       <div id="items-body" class="rp-items-body">
         <div class="rp-scroll">
-          <div class="rp-hint" style="margin-bottom: 6px;">Arraste para a dashboard</div>
+          <div class="norm-filter" id="norm-filter" role="group" aria-label="Filtrar itens por norma">
+            <button type="button" data-norm="all" class="active">Todos</button>
+            <button type="button" data-norm="eletrica">Elétrica</button>
+            <button type="button" data-norm="pid">P&amp;ID</button>
+            <button type="button" data-norm="pneumatica">Pneumática</button>
+            <button type="button" data-norm="saneamento">Saneamento</button>
+          </div>
           <div id="palette-root"></div>
         </div>
       </div>
@@ -1053,7 +809,9 @@
                 <div class="rp-grid">
                   <span class="rp-weak">ID</span><span id="insp-id-val" class="mono"></span>
                   <span class="rp-weak">Posição</span><span id="insp-pos-val" class="mono"></span>
-                  <span class="rp-weak">Tipo</span><span id="insp-type-val"></span>
+                  <span class="rp-weak">Tipo tag</span><span id="insp-type-val"></span>
+                  <span class="rp-weak">Norma</span><span id="insp-norm-val"></span>
+                  <span class="rp-weak">Designação</span><span id="insp-desig-val" class="mono"></span>
                 </div>
               </div>
             </div>
@@ -1063,10 +821,17 @@
               <div class="rp-separator"></div>
               <div class="rp-sub-body">
                 <label class="rp-field-row">
-                  <span class="rp-weak">Variável</span>
+                  <span class="rp-weak" id="insp-tag-label">Variável</span>
                   <select id="insp-tag"></select>
                 </label>
                 <div id="insp-tag-error" class="rp-error hidden">Sem variável: escolha uma tag existente</div>
+                <div id="insp-source-section" class="hidden">
+                  <label class="rp-field-row">
+                    <span class="rp-weak">Processo PV</span>
+                    <select id="insp-source-tag"></select>
+                  </label>
+                  <div id="insp-source-tag-error" class="rp-error hidden">Escolha uma variável numérica de processo (origem)</div>
+                </div>
               </div>
             </div>
 
@@ -1075,12 +840,20 @@
               <div class="rp-separator"></div>
               <div class="rp-sub-body">
                 <label class="rp-field-row">
+                  <span class="rp-weak">Designação</span>
+                  <input id="insp-designation" type="text" maxlength="32" placeholder="-S1">
+                </label>
+                <label class="rp-field-row">
                   <span class="rp-weak">Rótulo</span>
                   <input id="insp-label" type="text">
                 </label>
                 <label class="rp-field-row" id="insp-text-row">
                   <span class="rp-weak">Texto</span>
-                  <input id="insp-text" type="text" placeholder="Pressionar">
+                  <input id="insp-text" type="text" placeholder="LIGAR">
+                </label>
+                <label class="rp-field-row" id="insp-unit-row">
+                  <span class="rp-weak">Unidade</span>
+                  <input id="insp-unit" type="text" maxlength="12" placeholder="°C, bar, mca, %">
                 </label>
                 <label class="rp-field-row">
                   <span class="rp-weak">Cor</span>
@@ -1094,7 +867,15 @@
                   <span class="rp-weak">Grupo</span>
                   <input id="insp-group" type="text" placeholder="opcional">
                 </label>
-                <p class="rp-hint rp-note">Texto no corpo do botão. Itens do mesmo grupo movem juntos.</p>
+                <label class="rp-field-row" id="insp-line-mode-row">
+                  <span class="rp-weak">Ligação</span>
+                  <select id="insp-line-mode">
+                    <option value="field">Campo (sem linha)</option>
+                    <option value="panel">Painel (contínua)</option>
+                    <option value="aux">Auxiliar (tracejada)</option>
+                  </select>
+                </label>
+                <p class="rp-hint rp-note">Designação aparece no símbolo/balão. Tamanho 60 ≈ escala 1:1. Itens do mesmo grupo movem juntos.</p>
               </div>
             </div>
 
@@ -1110,6 +891,58 @@
                   <span class="rp-weak">Máx.</span>
                   <input id="insp-max" type="number" step="any">
                 </label>
+                <label class="rp-field-row rp-check-row" id="insp-color-range-row">
+                  <span class="rp-weak">Cor por faixa</span>
+                  <input id="insp-color-by-range" type="checkbox">
+                </label>
+                <label class="rp-field-row" id="insp-range-low-row">
+                  <span class="rp-weak">Cor Mín.</span>
+                  <input id="insp-range-low" type="color">
+                </label>
+                <label class="rp-field-row" id="insp-range-high-row">
+                  <span class="rp-weak">Cor Máx.</span>
+                  <input id="insp-range-high" type="color">
+                </label>
+                <p class="rp-hint rp-note" id="insp-range-note">Com "Cor por faixa" ativo, o indicador interpola de Cor Mín. a Cor Máx. conforme o valor fica entre Mín. e Máx.</p>
+              </div>
+            </div>
+
+            <div class="rp-subsection" id="insp-params-section">
+              <div class="rp-sub-head"><strong>Parâmetros</strong></div>
+              <div class="rp-separator"></div>
+              <div class="rp-sub-body">
+                <label class="rp-field-row" id="insp-passo-row">
+                  <span class="rp-weak">Passo Δ</span>
+                  <input id="insp-passo" type="number" min="0.001" max="1000000" step="any">
+                </label>
+                <label class="rp-field-row" id="insp-curso-row">
+                  <span class="rp-weak">Curso mm</span>
+                  <input id="insp-curso" type="number" min="1" max="10000" step="any">
+                </label>
+                <label class="rp-field-row" id="insp-tempo-row">
+                  <span class="rp-weak">Tempo ms</span>
+                  <input id="insp-tempo" type="number" min="10" max="600000" step="1">
+                </label>
+                <label class="rp-field-row" id="insp-switch-kind-row">
+                  <span class="rp-weak">Tipo chave</span>
+                  <select id="insp-switch-kind">
+                    <option value="LSH">LSH · nível alto</option>
+                    <option value="LSL">LSL · nível baixo</option>
+                    <option value="PSH">PSH · pressão alta</option>
+                    <option value="PSL">PSL · pressão baixa</option>
+                    <option value="TSH">TSH · temperatura alta</option>
+                    <option value="TSL">TSL · temperatura baixa</option>
+                  </select>
+                </label>
+                <label class="rp-field-row" id="insp-setpoint-row">
+                  <span class="rp-weak">Setpoint</span>
+                  <input id="insp-setpoint" type="number" step="any">
+                </label>
+                <label class="rp-field-row" id="insp-hist-row">
+                  <span class="rp-weak">Histerese</span>
+                  <input id="insp-hist" type="number" min="0" step="any">
+                </label>
+                <p id="insp-params-note" class="rp-hint rp-note"></p>
               </div>
             </div>
 
@@ -1130,7 +963,12 @@
   </aside>
 </div>
 <div id="toast" class="toast"></div>
+<script src="/symbols.js"></script>
 <script>
+const SYMBOLS = window.OpenLogicSymbols;
+const NORM_LABELS = { eletrica: 'Elétrica', pid: 'P&ID', pneumatica: 'Pneumática', saneamento: 'Saneamento' };
+const SWITCH_KINDS = ['LSH', 'LSL', 'PSH', 'PSL', 'TSH', 'TSL'];
+
 const state = {
   tagControls: new Map(),
   objectEntries: new Map(),
@@ -1139,8 +977,18 @@ const state = {
   objects: [],
   selectedId: null,
   propsTagSignature: '',
+  propsSourceSignature: '',
   drag: null,
   paletteDrag: null,
+  normFilter: 'all',
+  tagFilter: '',
+  background: 'dark',
+  bgSyncedFromServer: false,
+  pendingStartupBg: null,
+  pendingWrites: 0,
+  writeSeq: 0,
+  pendingTagIds: new Set(),
+  pendingSourceTagIds: new Set(),
   itemsHeight: 260,
   showItems: true,
   showProps: true,
@@ -1151,11 +999,20 @@ const canvas = document.getElementById('canvas');
 const toast = document.getElementById('toast');
 let toastTimer = null;
 
-function showError(message) {
+function showToast(message, isInfo) {
   toast.textContent = message;
+  toast.classList.toggle('info', !!isInfo);
   toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), isInfo ? 2800 : 4500);
+}
+
+function showError(message) {
+  showToast(message, false);
+}
+
+function showInfo(message) {
+  showToast(message, true);
 }
 
 async function api(path, options) {
@@ -1164,14 +1021,24 @@ async function api(path, options) {
 }
 
 function enqueueWrite(path, options) {
-  state.writeQueue = state.writeQueue
+  state.pendingWrites++;
+  state.writeSeq++;
+  const run = state.writeQueue
     .catch(() => {})
     .then(() => api(path, options))
     .then((data) => {
       if (data && data.error) showError('Erro do simulador: ' + data.error);
       else updateState(data);
+      return data;
     })
-    .catch((err) => showError('Falha de comunicação: ' + err));
+    .catch((err) => {
+      showError('Falha de comunicação: ' + err);
+      return null;
+    });
+  state.writeQueue = run.then(
+    (value) => { state.pendingWrites--; return value; },
+    (err) => { state.pendingWrites--; throw err; }
+  );
   return state.writeQueue;
 }
 
@@ -1182,6 +1049,23 @@ function setTag(id, kind, value) {
     '&value=' + encodeURIComponent(value),
     { method: 'POST' }
   );
+}
+
+function objectAction(id, action, value) {
+  const path = '/api/objects/action?id=' + encodeURIComponent(id) +
+    '&action=' + encodeURIComponent(action) +
+    (value !== undefined && value !== null ? '&value=' + encodeURIComponent(value) : '');
+  return enqueueWrite(path, { method: 'POST' });
+}
+
+function applyBackground(bg, persistLocal = true) {
+  const normalized = bg === 'paper' ? 'paper' : 'dark';
+  state.background = normalized;
+  canvas.classList.toggle('bg-paper', normalized === 'paper');
+  canvas.classList.toggle('bg-dark', normalized === 'dark');
+  const select = document.getElementById('sel-background');
+  if (select && document.activeElement !== select) select.value = normalized;
+  if (persistLocal) savePref('background', normalized);
 }
 
 function updateState(data) {
@@ -1200,6 +1084,22 @@ function updateState(data) {
   state.tags = tags;
   state.objects = objects;
   state.tagsById = new Map(tags.map((tag) => [tag.id, tag]));
+
+  if (data.view && (data.view.background === 'paper' || data.view.background === 'dark')) {
+    const firstBg = !state.bgSyncedFromServer;
+    state.bgSyncedFromServer = true;
+    applyBackground(data.view.background);
+    if (firstBg && state.pendingStartupBg && data.view.background !== state.pendingStartupBg) {
+      const wanted = state.pendingStartupBg;
+      state.pendingStartupBg = null;
+      enqueueWrite('/api/view', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ background: wanted }),
+      });
+    }
+  }
+
   document.getElementById('stat-tags').textContent = String(tags.length);
   document.getElementById('stat-objects').textContent = String(objects.length);
   renderTagList(tags);
@@ -1209,106 +1109,47 @@ function updateState(data) {
 
 /* ---------- Paleta do painel direito (estilo right_panel do Studio) ---------- */
 
-function iconSvg(inner) {
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+const KIND_META = {};
+for (const [kind, meta] of Object.entries(SYMBOLS.META)) {
+  KIND_META[kind] = Object.assign({}, meta, {
+    tileLabel: meta.shortLabel || meta.label,
+    hasPasso: !!meta.hasPasso,
+    hasStroke: !!meta.hasStroke,
+    hasSwitchParams: !!meta.hasSwitchParams,
+    hasRangeColor: !!meta.hasRangeColor,
+    hasUnit: !!meta.hasUnit,
+  });
 }
-
-const KIND_META = {
-  button: {
-    label: 'Botão', zone: 'Entrada digital', bool: true, hasText: true, hasRange: false,
-    description: 'Botão pulsador: mantém a variável Bool em true enquanto estiver pressionado.',
-    icon: iconSvg('<rect x="3" y="10" width="18" height="9" rx="4.5"/><path d="M8 10V7h8v3"/>'),
-  },
-  botoeira: {
-    label: 'Botoeira', zone: 'Entrada digital', bool: true, hasText: true, hasRange: false,
-    description: 'Botoeira industrial com cap circular e texto próprio: pulsador Bool.',
-    icon: iconSvg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/>'),
-  },
-  switch: {
-    label: 'Chave', zone: 'Entrada digital', bool: true, hasText: false, hasRange: false,
-    description: 'Chave alternada: a cada clique inverte o valor Bool da variável.',
-    icon: iconSvg('<rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="8" cy="12" r="2.8" fill="currentColor" stroke="none"/>'),
-  },
-  lamp: {
-    label: 'Lâmpada', zone: 'Indicação luminosa', bool: true, hasText: false, hasRange: false,
-    description: 'Indicador luminoso aceso quando a variável Bool está em true.',
-    icon: iconSvg('<circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6"/>'),
-  },
-  sinaleira: {
-    label: 'Sinaleira', zone: 'Indicação luminosa', bool: true, hasText: false, hasRange: false,
-    description: 'Torre sinalizadora luminosa acesa quando a variável Bool está em true.',
-    icon: iconSvg('<rect x="7" y="3" width="10" height="4.5" rx="1.5"/><rect x="7" y="9.75" width="10" height="4.5" rx="1"/><rect x="7" y="16.5" width="10" height="4.5" rx="1.5"/>'),
-  },
-  motor: {
-    label: 'Motor', zone: 'Atuador', bool: true, hasText: false, hasRange: false,
-    description: 'Motor demonstrativo: o rotor gira enquanto a variável Bool estiver ligada.',
-    icon: iconSvg('<circle cx="12" cy="12" r="9"/><path d="M8 15V9l4 4 4-4v6"/>'),
-  },
-  valve: {
-    label: 'Válvula', zone: 'Atuador', bool: true, hasText: false, hasRange: false,
-    description: 'Válvula demonstrativa: indica aberta/fechada conforme a variável Bool.',
-    icon: iconSvg('<path d="M3 7l8.5 5L3 17V7zM21 7l-8.5 5L21 17V7z"/><path d="M11.75 12V4.5M8.5 4.5h6.5"/>'),
-  },
-  counter: {
-    label: 'Contador', zone: 'Valor numérico', bool: false, hasText: false, hasRange: false,
-    description: 'Exibe o valor atual da variável numérica em destaque.',
-    icon: iconSvg('<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="7" y="9" width="3" height="6"/><path d="M14.5 9v6M13 10l1.5-1"/>'),
-  },
-  gauge: {
-    label: 'Régua', zone: 'Visualização analógica', bool: false, hasText: false, hasRange: true,
-    description: 'Barra horizontal proporcional ao valor entre Mín. e Máx.',
-    icon: iconSvg('<rect x="2.5" y="9" width="19" height="6" rx="1.5"/><path d="M6 10v4M8.5 10v4M11 10v4"/>'),
-  },
-  slider: {
-    label: 'Slider', zone: 'Entrada analógica', bool: false, hasText: false, hasRange: true,
-    description: 'Escreve um valor numérico na variável arrastando entre Mín. e Máx.',
-    icon: iconSvg('<path d="M3 7h18M3 17h18"/><circle cx="9" cy="7" r="2.6" fill="#1b1b1b"/><circle cx="15" cy="17" r="2.6" fill="#1b1b1b"/>'),
-  },
-  speedometer: {
-    label: 'Velocímetro', zone: 'Visualização analógica', bool: false, hasText: false, hasRange: true,
-    description: 'Ponteiro em arco indicando o valor entre Mín. e Máx.',
-    icon: iconSvg('<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4.5-6"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/>'),
-  },
-  potentiometer: {
-    label: 'Potenciômetro', zone: 'Entrada analógica', bool: false, hasText: false, hasRange: true,
-    description: 'Botão giratório (arraste vertical) que escreve valores entre Mín. e Máx.',
-    icon: iconSvg('<circle cx="12" cy="12" r="8"/><path d="M12 12l4.5-4.5M4 5.5l1.4 1.4M20 5.5l-1.4 1.4"/>'),
-  },
-  tank: {
-    label: 'Tanque', zone: 'Visualização analógica', bool: false, hasText: false, hasRange: true,
-    description: 'Reservatório com nível percentual calculado entre Mín. e Máx.',
-    icon: iconSvg('<path d="M6 3h12v14a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V3z"/><path d="M6 11c2-1.5 4 1.5 6 0s4 1.5 6 0"/>'),
-  },
-  thermometer: {
-    label: 'Termômetro', zone: 'Visualização analógica', bool: false, hasText: false, hasRange: true,
-    description: 'Coluna de temperatura proporcional ao valor entre Mín. e Máx.',
-    icon: iconSvg('<path d="M10 14.8V5a2 2 0 1 1 4 0v9.8a4 4 0 1 1-4 0z"/><circle cx="12" cy="18" r="1.5" fill="currentColor"/><path d="M12 18v-6"/>'),
-  },
-  incrementer: {
-    label: 'Incrementador', zone: 'Entrada analógica', bool: false, hasText: false, hasRange: true,
-    description: 'Botões + e − que ajustam a variável numérica em passos de 1 dentro da faixa.',
-    icon: iconSvg('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6 12h3M14.5 12h3M16 10.5v3"/>'),
-  },
-};
 
 const PALETTE_GROUPS = [
   {
-    title: 'Botões e chaves',
-    kinds: ['button', 'botoeira', 'switch'],
+    title: 'Botões, chaves e proteção',
+    kinds: ['button', 'button_nc', 'botoeira', 'emergency_stop', 'switch', 'breaker', 'proximity_sensor'],
   },
   {
-    title: 'Indicadores e atuadores',
-    kinds: ['lamp', 'sinaleira', 'motor', 'valve'],
+    title: 'Sinalização, motor e resistor',
+    kinds: ['lamp', 'sinaleira', 'motor', 'potentiometer'],
   },
   {
-    title: 'Valores e medição',
-    kinds: ['counter', 'gauge', 'slider', 'speedometer', 'potentiometer', 'tank', 'thermometer', 'incrementer'],
+    title: 'P&ID · equipamentos e medição',
+    kinds: ['valve', 'pump', 'tank', 'thermometer', 'counter', 'gauge', 'manometer', 'speedometer'],
+  },
+  {
+    title: 'P&ID · controle e chaves de processo',
+    kinds: ['slider', 'incrementer', 'control_valve', 'process_switch'],
+  },
+  {
+    title: 'Pneumática · ISO 1219-1',
+    kinds: ['valve_3_2', 'valve_5_2', 'cylinder_sa', 'cylinder_da', 'frl'],
+  },
+  {
+    title: 'Saneamento · ISO 14617-6',
+    kinds: ['silo', 'pump_suction', 'pump_discharge', 'well_pump'],
   },
 ];
 
 const KIND_LABELS = Object.fromEntries(
-  Object.entries(KIND_META).map(([kind, meta]) => [kind, meta.label])
+  Object.entries(KIND_META).map(([kind, meta]) => [kind, meta.tileLabel])
 );
 
 function compatibleTagsForKind(kind) {
@@ -1320,28 +1161,33 @@ function compatibleTagsForKind(kind) {
 function buildPalette() {
   const root = document.getElementById('palette-root');
   root.innerHTML = '';
+  const seenKinds = new Set();
   for (const group of PALETTE_GROUPS) {
     const groupEl = document.createElement('div');
     groupEl.className = 'palette-group';
+    groupEl.dataset.norm = KIND_META[group.kinds[0]].norm;
     const title = document.createElement('div');
     title.className = 'palette-group-title';
-    title.textContent = group.title;
+    title.textContent = group.title + ' (' + group.kinds.length + ')';
     const grid = document.createElement('div');
     grid.className = 'palette-grid';
     grid.dataset.cols = '3';
     for (const kind of group.kinds) {
+      if (seenKinds.has(kind)) continue;
+      seenKinds.add(kind);
       const meta = KIND_META[kind];
       const tile = document.createElement('div');
       tile.className = 'palette-tile';
       tile.dataset.kind = kind;
-      tile.title = meta.description + ' Arraste e solte na dashboard para adicionar.';
+      tile.dataset.norm = meta.norm;
+      tile.title = meta.label + ' · ' + meta.std + '\n' + meta.description + '\nArraste e solte na bancada para adicionar.';
 
       const icon = document.createElement('div');
       icon.className = 'palette-icon';
-      icon.innerHTML = meta.icon;
+      icon.innerHTML = SYMBOLS.thumbnail(kind);
       const label = document.createElement('div');
       label.className = 'palette-label';
-      label.textContent = meta.label;
+      label.textContent = meta.tileLabel;
       tile.append(icon, label);
       tile.addEventListener('pointerdown', (event) => startPaletteDrag(event, kind));
       grid.appendChild(tile);
@@ -1353,12 +1199,37 @@ function buildPalette() {
     root.appendChild(groupEl);
   }
   layoutPalette();
-  if (window.ResizeObserver) {
-    new ResizeObserver(() => layoutPalette()).observe(root);
+  if (window.ResizeObserver && !root.dataset.roAttached) {
+    root.dataset.roAttached = '1';
+    new ResizeObserver(() => layoutPalette()).observe(root.parentElement || root);
   }
 }
 
-/* Mesma fórmula do palette_grid do Studio: cols 2..4, tile_w min 72, max 96. */
+function setupNormFilter() {
+  const initial = loadPref('normFilter', 'all');
+  state.normFilter = ['all', 'eletrica', 'pid', 'pneumatica', 'saneamento'].includes(initial) ? initial : 'all';
+  document.querySelectorAll('#norm-filter button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.normFilter = btn.dataset.norm;
+      savePref('normFilter', state.normFilter);
+      applyNormFilter();
+    });
+  });
+  applyNormFilter();
+}
+
+function applyNormFilter() {
+  const filter = state.normFilter;
+  document.querySelectorAll('#norm-filter button').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.norm === filter);
+  });
+  document.querySelectorAll('#palette-root .palette-group').forEach((groupEl) => {
+    const show = filter === 'all' || groupEl.dataset.norm === filter;
+    groupEl.classList.toggle('hidden', !show);
+  });
+  layoutPalette();
+}
+
 function layoutPalette() {
   const root = document.getElementById('palette-root');
   if (!root || !root.parentElement) return;
@@ -1375,13 +1246,9 @@ function layoutPalette() {
   });
 }
 
-function refreshPropsTagSelect(object, tags) {
-  const select = document.getElementById('insp-tag');
-  const meta = KIND_META[object.kind] || { bool: false };
-  const compatible = tags.filter((tag) => meta.bool ? tag.data_type === 'Bool' : tag.data_type !== 'Bool');
-  const signature = object.kind + '|' + compatible.map((tag) => tag.id + ':' + tag.name + ':' + tag.data_type).join(',');
-  if (signature !== state.propsTagSignature) {
-    state.propsTagSignature = signature;
+function fillTagSelect(select, compatible, signature, stateKey) {
+  if (state[stateKey] !== signature) {
+    state[stateKey] = signature;
     select.innerHTML = '';
     if (compatible.length === 0) {
       const option = document.createElement('option');
@@ -1397,21 +1264,58 @@ function refreshPropsTagSelect(object, tags) {
       }
     }
   }
+}
+
+function refreshPropsTagSelect(object, tags) {
+  const select = document.getElementById('insp-tag');
+  const meta = KIND_META[object.kind] || { bool: false };
+  const compatible = tags.filter((tag) => meta.bool ? tag.data_type === 'Bool' : tag.data_type !== 'Bool');
+  const signature = object.kind + '|' + compatible.map((tag) => tag.id + ':' + tag.name + ':' + tag.data_type).join(',');
+  fillTagSelect(select, compatible, signature, 'propsTagSignature');
   if (document.activeElement !== select) {
     select.value = compatible.some((tag) => tag.id === object.tag_id) ? String(object.tag_id) : '';
   }
 }
 
+function refreshPropsSourceSelect(object, tags) {
+  const select = document.getElementById('insp-source-tag');
+  const compatible = tags.filter((tag) => tag.data_type !== 'Bool');
+  const signature = compatible.map((tag) => tag.id + ':' + tag.name + ':' + tag.data_type).join(',');
+  fillTagSelect(select, compatible, signature, 'propsSourceSignature');
+  if (document.activeElement !== select) {
+    select.value = compatible.some((tag) => tag.id === object.source_tag_id) ? String(object.source_tag_id) : '';
+  }
+}
+
+function tagMatchesFilter(tag, filter) {
+  if (!filter) return true;
+  const haystack = [
+    tag.name,
+    '#' + tag.id,
+    String(tag.id),
+    tag.data_type,
+    tag.binding || '',
+    formatTagValue(tag),
+  ].join(' ').toLowerCase();
+  return filter.split(/\s+/).every((term) => !term || haystack.includes(term));
+}
+
 function renderTagList(tags) {
   const container = document.getElementById('tags');
+  const countEl = document.getElementById('var-count');
+  const totalEl = document.getElementById('stat-tags');
+  if (totalEl) totalEl.textContent = String(tags.length);
   if (tags.length === 0) {
     state.tagControls.clear();
     container.innerHTML = '<p class="empty">Nenhum programa carregado. Inicie o simulador passando um program.rs no terminal.</p>';
+    if (countEl) countEl.textContent = '0';
     return;
   }
-  const empty = container.querySelector('.empty');
+  const empty = container.querySelector(':scope > .empty');
   if (empty) empty.remove();
+  const filter = (state.tagFilter || '').trim().toLowerCase();
   const seen = new Set();
+  let visible = 0;
   for (const tag of tags) {
     seen.add(tag.id);
     let entry = state.tagControls.get(tag.id);
@@ -1421,6 +1325,9 @@ function renderTagList(tags) {
       container.appendChild(entry.el);
     }
     updateTagRow(entry, tag);
+    const matches = tagMatchesFilter(tag, filter);
+    entry.el.classList.toggle('hidden', !matches);
+    if (matches) visible++;
   }
   for (const [id, entry] of state.tagControls) {
     if (!seen.has(id)) {
@@ -1428,6 +1335,18 @@ function renderTagList(tags) {
       state.tagControls.delete(id);
     }
   }
+  let filterEmpty = container.querySelector(':scope > .filter-empty');
+  if (visible === 0) {
+    if (!filterEmpty) {
+      filterEmpty = document.createElement('p');
+      filterEmpty.className = 'empty filter-empty';
+      container.appendChild(filterEmpty);
+    }
+    filterEmpty.textContent = 'Nenhuma variável corresponde ao filtro.';
+  } else if (filterEmpty) {
+    filterEmpty.remove();
+  }
+  if (countEl) countEl.textContent = filter ? `${visible}/${tags.length}` : String(tags.length);
 }
 
 function createTagRow() {
@@ -1444,7 +1363,7 @@ function createTagRow() {
   const meta = document.createElement('div');
   meta.className = 'var-meta';
   const typeBadge = document.createElement('span');
-  typeBadge.className = 'badge';
+  typeBadge.className = 'badge kind';
   const bindingBadge = document.createElement('span');
   bindingBadge.className = 'badge';
   const valueDisplay = document.createElement('span');
@@ -1459,7 +1378,9 @@ function createTagRow() {
 
 function updateTagRow(entry, tag) {
   entry.name.textContent = tag.name;
+  entry.name.title = tag.name;
   entry.id.textContent = '#' + tag.id;
+  entry.el.dataset.type = tag.data_type;
   entry.typeBadge.textContent = tag.data_type;
   entry.valueDisplay.textContent = formatTagValue(tag);
   entry.valueDisplay.classList.toggle('on', tag.value === true);
@@ -1552,6 +1473,7 @@ function createCanvasItem(object) {
   const el = document.createElement('div');
   el.className = 'canvas-item';
   el.dataset.id = object.id;
+  el.dataset.kind = object.kind;
 
   const actions = document.createElement('div');
   actions.className = 'item-actions';
@@ -1559,7 +1481,10 @@ function createCanvasItem(object) {
   handle.className = 'drag-handle';
   handle.textContent = '⠿';
   handle.title = object.group ? 'Arrastar grupo' : 'Arrastar objeto';
-  handle.addEventListener('pointerdown', (event) => startDrag(event, object));
+  handle.addEventListener('pointerdown', (event) => {
+    event.stopPropagation();
+    startDrag(event, entry.object, true);
+  });
   const editButton = document.createElement('button');
   editButton.className = 'edit-handle';
   editButton.textContent = '✎';
@@ -1567,12 +1492,14 @@ function createCanvasItem(object) {
   editButton.addEventListener('pointerdown', (event) => event.stopPropagation());
   editButton.addEventListener('click', (event) => {
     event.stopPropagation();
-    openEditor(object.id);
+    openEditor(entry.object.id);
   });
   actions.append(handle, editButton);
 
   const symbol = document.createElement('div');
-  symbol.className = 'symbol ' + object.kind;
+  symbol.className = 'sym-host';
+  const inst = SYMBOLS.create(object.kind, { color: object.color });
+  symbol.appendChild(inst.svg);
 
   const label = document.createElement('div');
   label.className = 'float-label';
@@ -1583,7 +1510,10 @@ function createCanvasItem(object) {
   const group = document.createElement('span');
   group.className = 'float-group';
   label.append(title, value, group);
-  label.addEventListener('pointerdown', (event) => startDrag(event, object));
+  label.addEventListener('pointerdown', (event) => startDrag(event, entry.object, true));
+
+  const vbParts = String(inst.viewBox).trim().split(/[\s,]+/).map(Number);
+  const vbW = vbParts[2] || 120;
 
   const entry = {
     el,
@@ -1591,195 +1521,248 @@ function createCanvasItem(object) {
     handle,
     editButton,
     symbol,
+    sym: inst,
+    vbW,
     label,
     title,
     value,
     group,
     object,
     kind: object.kind,
-    widget: null,
-    fill: null,
-    needle: null,
-    potKnob: null,
-    potDragging: false,
-    potValue: 0,
-    incValue: null,
-    incMinus: null,
-    incPlus: null,
+    hasTag: false,
     tagType: null,
     lastValue: null,
-    hasTag: false,
-    pressed: false,
+    dragValue: null,
   };
 
-  if (object.kind === 'lamp') {
-    symbol.addEventListener('pointerdown', (event) => startDrag(event, object));
-  } else if (object.kind === 'counter' || object.kind === 'gauge') {
-    symbol.addEventListener('pointerdown', (event) => startDrag(event, object));
-  } else if (object.kind === 'button' || object.kind === 'botoeira') {
-    const button = document.createElement('button');
-    button.className = object.kind === 'botoeira' ? 'symbol botoeira' : 'symbol button';
-    button.textContent = object.text || 'Pressionar';
-    const press = (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      selectObject(object.id);
-      if (!entry.hasTag || entry.pressed) return;
-      entry.pressed = true;
-      try { button.setPointerCapture(event.pointerId); } catch (_) {}
-      setTag(entry.object.tag_id, 'Bool', 'true');
-    };
-    const release = () => {
-      if (!entry.pressed) return;
-      entry.pressed = false;
-      setTag(entry.object.tag_id, 'Bool', 'false');
-    };
-    button.addEventListener('pointerdown', press);
-    button.addEventListener('pointerup', release);
-    button.addEventListener('pointercancel', release);
-    button.addEventListener('pointerleave', release);
-    entry.symbol = button;
-    entry.widget = button;
-  } else if (object.kind === 'switch') {
-    const button = document.createElement('button');
-    button.className = 'symbol switch';
-    const knob = document.createElement('span');
-    knob.className = 'knob';
-    button.append(knob);
-    button.addEventListener('pointerdown', () => selectObject(entry.object.id));
-    button.addEventListener('click', () => {
-      if (!entry.hasTag) return;
-      setTag(entry.object.tag_id, 'Bool', entry.lastValue === true ? 'false' : 'true');
-    });
-    entry.symbol = button;
-    entry.widget = button;
-  } else if (object.kind === 'counter') {
-    symbol.classList.add('counter');
-  } else if (object.kind === 'gauge') {
-    const track = document.createElement('div');
-    track.className = 'gauge-track';
-    const fill = document.createElement('div');
-    fill.className = 'gauge-fill';
-    track.append(fill);
-    symbol.append(track);
-    entry.fill = fill;
-  } else if (object.kind === 'slider') {
-    const input = document.createElement('input');
-    input.type = 'range';
-    input.className = 'symbol slider';
-    input.addEventListener('pointerdown', () => selectObject(object.id));
-    input.addEventListener('input', () => { entry.value.textContent = input.value; });
-    input.addEventListener('change', () => {
-      if (!entry.hasTag || !entry.tagType) return;
-      setTag(entry.object.tag_id, entry.tagType, input.value);
-    });
-    entry.symbol = input;
-    entry.widget = input;
-  } else if (object.kind === 'speedometer') {
-    const face = document.createElement('div');
-    face.className = 'spd-face';
-    const needle = document.createElement('div');
-    needle.className = 'spd-needle';
-    const hub = document.createElement('div');
-    hub.className = 'spd-hub';
-    face.append(needle, hub);
-    symbol.append(face);
-    entry.needle = needle;
-    symbol.addEventListener('pointerdown', (event) => startDrag(event, object));
-  } else if (object.kind === 'potentiometer') {
-    const knob = document.createElement('div');
-    knob.className = 'pot-knob';
-    symbol.append(knob);
-    entry.potKnob = knob;
-    symbol.addEventListener('pointerdown', (event) => startPotentiometer(event, entry, object));
-  } else if (object.kind === 'tank') {
-    const shell = document.createElement('div');
-    shell.className = 'tank-shell';
-    const fill = document.createElement('div');
-    fill.className = 'tank-fill';
-    shell.append(fill);
-    symbol.append(shell);
-    entry.fill = fill;
-    symbol.addEventListener('pointerdown', (event) => startDrag(event, object));
-  } else if (object.kind === 'thermometer') {
-    const tube = document.createElement('div');
-    tube.className = 'thermo-tube';
-    const fill = document.createElement('div');
-    fill.className = 'thermo-fill';
-    const bulb = document.createElement('div');
-    bulb.className = 'thermo-bulb';
-    tube.append(fill);
-    symbol.append(tube, bulb);
-    entry.fill = fill;
-    symbol.addEventListener('pointerdown', (event) => startDrag(event, object));
-  } else if (object.kind === 'motor') {
-    const body = document.createElement('div');
-    body.className = 'motor-body';
-    const rotor = document.createElement('div');
-    rotor.className = 'motor-rotor';
-    body.append(rotor);
-    symbol.append(body);
-    symbol.addEventListener('pointerdown', (event) => startDrag(event, object));
-  } else if (object.kind === 'valve') {
-    const body = document.createElement('div');
-    body.className = 'valve-body';
-    const gate = document.createElement('div');
-    gate.className = 'valve-gate';
-    body.append(gate);
-    symbol.append(body);
-    symbol.addEventListener('pointerdown', (event) => startDrag(event, object));
-  } else if (object.kind === 'sinaleira') {
-    const dome = document.createElement('div');
-    dome.className = 'sinaleira-dome';
-    const base = document.createElement('div');
-    base.className = 'sinaleira-base';
-    symbol.append(dome, base);
-    symbol.addEventListener('pointerdown', (event) => startDrag(event, object));
-  } else if (object.kind === 'incrementer') {
-    const minus = document.createElement('button');
-    minus.className = 'inc-btn';
-    minus.textContent = '−';
-    minus.title = 'Diminuir 1';
-    const value = document.createElement('span');
-    value.className = 'inc-value';
-    value.textContent = '0';
-    const plus = document.createElement('button');
-    plus.className = 'inc-btn';
-    plus.textContent = '+';
-    plus.title = 'Aumentar 1';
-    const adjust = (direction) => {
-      if (!entry.hasTag || !entry.tagType) return;
-      const currentObj = entry.object;
-      const current = numericValue(state.tagsById.get(currentObj.tag_id));
-      const base = Number.isFinite(current) ? current : Number(currentObj.min || 0);
-      const min = Number(currentObj.min);
-      const max = Number(currentObj.max);
-      let next = base + direction;
-      if (Number.isFinite(min)) next = Math.max(min, next);
-      if (Number.isFinite(max)) next = Math.min(max, next);
-      setTag(currentObj.tag_id, entry.tagType, formatPotValue(entry.tagType, next));
-    };
-    for (const button of [minus, plus]) {
-      button.addEventListener('pointerdown', (event) => event.stopPropagation());
+  symbol.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('[data-act], [data-drag-value]')) return;
+    startDrag(event, entry.object);
+  });
+
+  bindSymbolInteractions(entry, inst.svg);
+
+  el.append(actions, symbol, label);
+  return entry;
+}
+
+function bindSymbolInteractions(entry, svg) {
+  svg.addEventListener('pointerdown', (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    const target = event.target.closest('[data-act], [data-drag-value]');
+    if (!target) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    selectObject(entry.object.id);
+
+    const act = target.getAttribute('data-act');
+    const id = entry.object.id;
+
+    if (act === 'press') {
+      const pointerId = event.pointerId;
+      objectAction(id, 'press');
+      try { svg.setPointerCapture(pointerId); } catch (_) {}
+      let released = false;
+      const release = (ev) => {
+        if (ev && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
+        if (released) return;
+        released = true;
+        window.removeEventListener('pointerup', release);
+        window.removeEventListener('pointercancel', release);
+        try { svg.releasePointerCapture(pointerId); } catch (_) {}
+        objectAction(id, 'release');
+      };
+      window.addEventListener('pointerup', release);
+      window.addEventListener('pointercancel', release);
+      return;
     }
-    minus.addEventListener('click', (event) => {
-      event.stopPropagation();
-      selectObject(object.id);
-      adjust(-1);
+
+    if (target.hasAttribute('data-drag-value')) {
+      startSymbolValueDrag(event, entry, target);
+    }
+  });
+
+  svg.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-act]');
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const act = target.getAttribute('data-act');
+    const obj = entry.object;
+    selectObject(obj.id);
+
+    if (act === 'toggle' || act === 'toggle-latch') {
+      objectAction(obj.id, 'toggle');
+    } else if (act === 'step') {
+      const dir = Number(target.getAttribute('data-dir')) || 1;
+      objectAction(obj.id, 'step', dir);
+    }
+  });
+}
+
+function svgPointFromClient(svg, clientX, clientY) {
+  const ctm = svg.getScreenCTM();
+  if (!ctm || typeof DOMPoint === 'undefined') return { x: 0, y: 0 };
+  const pt = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
+  return { x: pt.x, y: pt.y };
+}
+
+function startSymbolValueDrag(event, entry, targetEl) {
+  const obj = entry.object;
+  const tag = state.tagsById.get(obj.tag_id);
+  const min = Number(obj.min);
+  const max = Number(obj.max);
+  if (!tag || tag.data_type === 'Bool' || !(max > min)) return;
+
+  const mode = targetEl.getAttribute('data-drag-value');
+  const svg = entry.sym.svg;
+  const pointerId = event.pointerId;
+  const startY = event.clientY;
+  const startNum = numericValue(tag);
+  const baseNum = Number.isFinite(startNum) ? startNum : min;
+  const dtype = tag.data_type || 'Real';
+
+  let active = true;
+  let latestValue = baseNum;
+  let lastSentAt = 0;
+  let lastSentStr = null;
+  let throttleTimer = null;
+
+  const computeValue = (ev) => {
+    if (mode === 'horizontal-track') {
+      const x0 = Number(targetEl.getAttribute('data-x0')) || 0;
+      const x1 = Number(targetEl.getAttribute('data-x1')) || 100;
+      const pt = svgPointFromClient(svg, ev.clientX, ev.clientY);
+      const frac = Math.max(0, Math.min(1, (pt.x - x0) / (x1 - x0 || 1)));
+      return min + frac * (max - min);
+    }
+    const dy = startY - ev.clientY;
+    return Math.max(min, Math.min(max, baseNum + (dy / 140) * (max - min)));
+  };
+
+  const previewValue = (value) => {
+    latestValue = value;
+    entry.dragValue = value;
+    entry.value.textContent = formatPotValue(dtype, value);
+    entry.sym.update(buildSymbolState(entry, entry.object, state.tagsById.get(entry.object.tag_id)));
+  };
+
+  const sendNow = (value) => {
+    const str = formatPotValue(dtype, value);
+    lastSentAt = performance.now();
+    if (str === lastSentStr) return;
+    lastSentStr = str;
+    objectAction(entry.object.id, 'set_value', str);
+  };
+
+  try { svg.setPointerCapture(pointerId); } catch (_) {}
+
+  const onMove = (ev) => {
+    if (!active || ev.pointerId !== pointerId) return;
+    ev.preventDefault();
+    const value = computeValue(ev);
+    previewValue(value);
+    const now = performance.now();
+    if (now - lastSentAt >= 45) {
+      if (throttleTimer) { clearTimeout(throttleTimer); throttleTimer = null; }
+      sendNow(value);
+    } else if (!throttleTimer) {
+      throttleTimer = setTimeout(() => {
+        throttleTimer = null;
+        if (active) sendNow(latestValue);
+      }, 50);
+    }
+  };
+
+  const onUp = (ev) => {
+    if (ev && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
+    active = false;
+    if (throttleTimer) { clearTimeout(throttleTimer); throttleTimer = null; }
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    try { svg.releasePointerCapture(pointerId); } catch (_) {}
+    if (ev && ev.type !== 'pointercancel') {
+      previewValue(computeValue(ev));
+    }
+    sendNow(latestValue);
+    state.writeQueue.then(() => {
+      entry.dragValue = null;
+      entry.sym.update(buildSymbolState(entry, entry.object, state.tagsById.get(entry.object.tag_id)));
+      const t = state.tagsById.get(entry.object.tag_id);
+      if (t) entry.value.textContent = formatTagValue(t);
     });
-    plus.addEventListener('click', (event) => {
-      event.stopPropagation();
-      selectObject(object.id);
-      adjust(1);
-    });
-    symbol.append(minus, value, plus);
-    entry.incMinus = minus;
-    entry.incValue = value;
-    entry.incPlus = plus;
+  };
+
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+
+  if (mode === 'horizontal-track') {
+    const initial = computeValue(event);
+    previewValue(initial);
+    sendNow(initial);
+  }
+}
+
+function buildSymbolState(entry, object, tag) {
+  const kind = object.kind;
+  const params = object.params || {};
+  const meta = KIND_META[kind] || {};
+  const min = Number(object.min);
+  const max = Number(object.max);
+  const num = entry.dragValue !== null && entry.dragValue !== undefined
+    ? entry.dragValue
+    : numericValue(tag);
+  let pos01 = 0;
+  if (Number.isFinite(num) && max > min) {
+    pos01 = Math.max(0, Math.min(1, (num - min) / (max - min)));
   }
 
-  el.append(actions, entry.symbol, label);
-  return entry;
+  const pressed = !!object.pressed;
+  const latched = !!object.latched;
+  const switchOut = !!object.switch_out;
+  const tagBool = !!(tag && tag.data_type === 'Bool' && tag.value === true);
+  let on = tagBool;
+  switch (kind) {
+    case 'button':
+    case 'botoeira':
+      on = pressed;
+      break;
+    case 'emergency_stop':
+      on = !latched;
+      break;
+    case 'switch':
+    case 'breaker':
+      on = switchOut;
+      break;
+    case 'proximity_sensor':
+      on = pressed;
+      break;
+    default:
+      on = tag && tag.data_type === 'Bool' ? tagBool : switchOut;
+      break;
+  }
+
+  const defDesignation = meta.defaultDesignation || 'PI-101';
+  const fallbackLetters = (defDesignation.replace(/^-/, '').match(/^[A-Za-z]+/) || ['PI'])[0];
+  const [letters, loop] = SYMBOLS.splitDesignation(object.designation, fallbackLetters, '101');
+
+  return {
+    obj: object,
+    tag,
+    num,
+    on,
+    pos01,
+    pos: Math.max(0, Math.min(1, Number(object.position) || 0)),
+    pressed,
+    latched,
+    switchOut,
+    color: object.color || meta.defaultColor || '#5aaaff',
+    letters: kind === 'process_switch' ? (params.switch_kind || 'LSH') : letters,
+    loop: loop || '101',
+  };
 }
 
 function updateCanvasItem(entry, object, tagById) {
@@ -1791,9 +1774,11 @@ function updateCanvasItem(entry, object, tagById) {
   }
   entry.el.style.setProperty('--obj-color', object.color);
   entry.el.style.setProperty('--obj-size', object.size + 'px');
+  entry.symbol.style.width = (entry.vbW * (Number(object.size) / 60)).toFixed(1) + 'px';
   entry.el.classList.toggle('selected', state.selectedId === object.id);
 
-  entry.title.textContent = object.label;
+  const meta = KIND_META[object.kind] || {};
+  entry.title.textContent = object.label || object.designation || meta.label || object.kind;
   entry.group.textContent = object.group ? 'grupo: ' + object.group : '';
   entry.handle.title = object.group ? 'Arrastar grupo ' + object.group : 'Arrastar objeto';
 
@@ -1801,93 +1786,20 @@ function updateCanvasItem(entry, object, tagById) {
   entry.hasTag = !!tag;
   entry.tagType = tag ? tag.data_type : null;
   entry.lastValue = tag ? tag.value : null;
-  entry.el.classList.toggle('missing', !tag);
+  entry.el.classList.toggle('missing', !tag && entry.dragValue === null);
   entry.label.classList.toggle('missing', !tag);
-  entry.value.textContent = tag ? formatTagValue(tag) : 'tag #' + object.tag_id + ' ausente';
-  entry.value.classList.toggle('on', tag && tag.value === true);
-  if (object.kind === 'motor' || object.kind === 'valve') {
-    if (tag) {
-      const on = tag.value === true;
-      if (object.kind === 'motor') entry.value.textContent = on ? 'girando' : 'parado';
-      else entry.value.textContent = on ? 'aberta' : 'fechada';
-    }
-    entry.value.classList.toggle('on', !!(tag && tag.value === true));
+  if (entry.dragValue !== null && entry.dragValue !== undefined && tag) {
+    entry.value.textContent = formatPotValue(tag.data_type, entry.dragValue);
+  } else {
+    entry.value.textContent = tag ? formatTagValue(tag) : 'tag #' + object.tag_id + ' ausente';
   }
+  entry.value.classList.toggle('on', !!(tag && tag.value === true));
 
-  if (entry.widget && 'disabled' in entry.widget) {
-    entry.widget.disabled = !tag;
-  }
-
-  if (object.kind === 'lamp') {
-    entry.symbol.classList.toggle('on', tag && tag.value === true);
-  } else if (object.kind === 'button' || object.kind === 'botoeira') {
-    entry.widget.textContent = object.text && object.text.trim() ? object.text : 'Pressionar';
-    entry.widget.classList.toggle('active', !!(tag && tag.value === true));
-    if (object.kind === 'button') {
-      entry.widget.style.width = 'calc(' + object.size + 'px * 1.9)';
-      entry.widget.style.height = object.size + 'px';
-      entry.widget.style.borderRadius = object.size + 'px';
-    }
-  } else if (object.kind === 'switch') {
-    entry.widget.classList.toggle('on', !!(tag && tag.value === true));
-  } else if (object.kind === 'counter') {
-    if (!tag) entry.symbol.textContent = '—';
-    else if (tag.data_type === 'Bool') entry.symbol.textContent = tag.value ? '1' : '0';
-    else entry.symbol.textContent = tag.value === null ? '—' : String(tag.value);
-  } else if (object.kind === 'gauge') {
-    const min = Number(object.min);
-    const max = Number(object.max);
-    let numeric = tag ? Number(tag.value) : NaN;
-    if (!Number.isFinite(numeric)) numeric = NaN;
-    if (tag && tag.data_type === 'Bool') numeric = tag.value ? 1 : 0;
-    let percent = 0;
-    if (Number.isFinite(numeric) && max > min) {
-      percent = Math.max(0, Math.min(100, ((numeric - min) / (max - min)) * 100));
-    }
-    entry.fill.style.width = percent.toFixed(1) + '%';
-  } else if (object.kind === 'slider') {
-    const input = entry.widget;
-    input.min = String(object.min);
-    input.max = String(object.max);
-    input.step = tag && tag.data_type === 'Real' ? 'any' : '1';
-    input.style.accentColor = object.color;
-    if (document.activeElement !== input) {
-      const numeric = tag && typeof tag.value === 'number' ? tag.value : object.min;
-      input.value = String(numeric);
-      entry.value.textContent = tag ? formatTagValue(tag) : 'tag #' + object.tag_id + ' ausente';
-    }
-  } else if (object.kind === 'speedometer') {
-    const percent = percentFromObject(object, numericValue(tag));
-    const angle = -90 + percent * 1.8;
-    entry.needle.style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
-  } else if (object.kind === 'potentiometer') {
-    if (!entry.potDragging) {
-      const numeric = numericValue(tag);
-      const value = Number.isFinite(numeric) ? numeric : Number(object.min);
-      entry.potValue = value;
-      const percent = percentFromObject(object, value);
-      entry.potKnob.style.transform = 'rotate(' + (-135 + percent * 2.7).toFixed(1) + 'deg)';
-    } else {
-      const kind = entry.tagType || 'Int';
-      entry.value.textContent = formatPotValue(kind, entry.potValue);
-    }
-  } else if (object.kind === 'tank') {
-    const percent = percentFromObject(object, numericValue(tag));
-    entry.fill.style.height = percent.toFixed(1) + '%';
-  } else if (object.kind === 'thermometer') {
-    const percent = percentFromObject(object, numericValue(tag));
-    entry.fill.style.height = percent.toFixed(1) + '%';
-  } else if (object.kind === 'motor' || object.kind === 'valve' || object.kind === 'sinaleira') {
-    entry.symbol.classList.toggle('on', !!(tag && tag.value === true));
-  } else if (object.kind === 'incrementer') {
-    entry.incValue.textContent = tag ? formatTagValue(tag) : '—';
-    entry.incMinus.disabled = !tag;
-    entry.incPlus.disabled = !tag;
-  }
+  entry.sym.update(buildSymbolState(entry, object, tag));
 }
 
 function numericValue(tag) {
-  if (!tag || tag.value === null) return NaN;
+  if (!tag || tag.value === null || tag.value === undefined) return NaN;
   if (tag.data_type === 'Bool') return tag.value ? 1 : 0;
   const numeric = Number(tag.value);
   return Number.isFinite(numeric) ? numeric : NaN;
@@ -1906,53 +1818,11 @@ function formatPotValue(kind, value) {
   return String(Number(value.toFixed(3)));
 }
 
-function startPotentiometer(event, entry, object) {
-  if (event.button !== undefined && event.button !== 0) return;
-  event.preventDefault();
-  event.stopPropagation();
-  selectObject(object.id);
-  if (!entry.hasTag) return;
-  const current = state.objects.find((o) => o.id === object.id) || object;
-  const min = Number(current.min);
-  const max = Number(current.max);
-  if (!(max > min)) return;
-  const tag = state.tagsById.get(current.tag_id);
-  const startNumeric = numericValue(tag);
-  const startValue = Number.isFinite(startNumeric) ? startNumeric : min;
-  const startY = event.clientY;
-  const pointerId = event.pointerId;
-  const kind = (tag && tag.data_type) || entry.tagType || 'Int';
-  entry.potDragging = true;
-  entry.potValue = startValue;
-
-  const clampValue = (value) => Math.max(min, Math.min(max, value));
-  const onMove = (moveEvent) => {
-    if (moveEvent.pointerId !== pointerId) return;
-    const dy = startY - moveEvent.clientY;
-    const value = clampValue(startValue + (dy / 120) * (max - min));
-    entry.potValue = value;
-    const percent = percentFromObject(current, value);
-    entry.potKnob.style.transform = 'rotate(' + (-135 + percent * 2.7).toFixed(1) + 'deg)';
-    entry.value.textContent = formatPotValue(kind, value);
-  };
-  const onUp = (upEvent) => {
-    if (upEvent.pointerId !== pointerId) return;
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-    window.removeEventListener('pointercancel', onUp);
-    entry.potDragging = false;
-    setTag(current.tag_id, kind, formatPotValue(kind, entry.potValue));
-  };
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
-  window.addEventListener('pointercancel', onUp);
-}
-
 /* ---------- Drag, seleção e grupos ---------- */
 
-function startDrag(event, object) {
+function startDrag(event, object, fromHandle = false) {
   if (event.button !== undefined && event.button !== 0) return;
-  if (event.target.closest('button.symbol.button, button.symbol.switch, input')) return;
+  if (!fromHandle && event.target.closest('[data-act], [data-drag-value], button, input, select')) return;
   event.preventDefault();
   event.stopPropagation();
   const current = state.objects.find((o) => o.id === object.id) || object;
@@ -2074,12 +1944,15 @@ function syncSelection(forcePopulate = false) {
     emptyEl.classList.remove('hidden');
     itemEl.classList.add('hidden');
     state.propsTagSignature = '';
+    state.propsSourceSignature = '';
     return;
   }
 
   const meta = KIND_META[object.kind] || {
-    label: object.kind, zone: 'Dashboard', description: '', bool: false, hasText: false, hasRange: true,
+    label: object.kind, zone: 'Bancada', std: '', norm: 'eletrica', description: '',
+    bool: false, hasText: false, hasRange: true, hasLineMode: false,
   };
+  const params = object.params || {};
   emptyEl.classList.add('hidden');
   itemEl.classList.remove('hidden');
 
@@ -2089,27 +1962,72 @@ function syncSelection(forcePopulate = false) {
   document.getElementById('insp-id-val').textContent = '#' + object.id;
   document.getElementById('insp-pos-val').textContent =
     Math.round(object.x) + ', ' + Math.round(object.y);
+  document.getElementById('insp-norm-val').textContent = (NORM_LABELS[meta.norm] || meta.norm) + (meta.std ? ' · ' + meta.std : '');
+  document.getElementById('insp-desig-val').textContent = object.designation || '—';
 
   const tag = state.tagsById.get(object.tag_id);
   document.getElementById('insp-type-val').textContent = tag ? tag.data_type : 'ausente';
   document.getElementById('insp-tag-error').classList.toggle('hidden', !!tag);
+  document.getElementById('insp-tag-label').textContent = object.kind === 'process_switch' ? 'Saída Bool' : 'Variável';
   refreshPropsTagSelect(object, state.tags);
 
+  const isProcessSwitch = object.kind === 'process_switch';
+  document.getElementById('insp-source-section').classList.toggle('hidden', !isProcessSwitch);
+  if (isProcessSwitch) {
+    refreshPropsSourceSelect(object, state.tags);
+    document.getElementById('insp-source-tag-error').classList.toggle('hidden', !!object.source_tag_id);
+  }
+
   document.getElementById('insp-text-row').classList.toggle('hidden', !meta.hasText);
+  document.getElementById('insp-unit-row').classList.toggle('hidden', !meta.hasUnit);
+  document.getElementById('insp-unit').placeholder = meta.defaultUnit
+    ? 'padrão: ' + meta.defaultUnit
+    : '°C, bar, mca, %';
   document.getElementById('insp-range-section').classList.toggle('hidden', !meta.hasRange);
+  document.getElementById('insp-color-range-row').classList.toggle('hidden', !meta.hasRangeColor);
+  document.getElementById('insp-range-low-row').classList.toggle('hidden', !meta.hasRangeColor);
+  document.getElementById('insp-range-high-row').classList.toggle('hidden', !meta.hasRangeColor);
+  document.getElementById('insp-range-note').classList.toggle('hidden', !meta.hasRangeColor);
+  document.getElementById('insp-line-mode-row').classList.toggle('hidden', !meta.hasLineMode);
+  document.getElementById('insp-passo-row').classList.toggle('hidden', !meta.hasPasso);
+  document.getElementById('insp-curso-row').classList.toggle('hidden', !meta.hasStroke);
+  document.getElementById('insp-tempo-row').classList.toggle('hidden', !meta.hasStroke);
+  document.getElementById('insp-switch-kind-row').classList.toggle('hidden', !meta.hasSwitchParams);
+  document.getElementById('insp-setpoint-row').classList.toggle('hidden', !meta.hasSwitchParams);
+  document.getElementById('insp-hist-row').classList.toggle('hidden', !meta.hasSwitchParams);
+  const hasAnyParam = meta.hasPasso || meta.hasStroke || meta.hasSwitchParams;
+  document.getElementById('insp-params-section').classList.toggle('hidden', !hasAnyParam);
+  document.getElementById('insp-params-note').textContent = meta.hasSwitchParams
+    ? 'Compara Processo PV com Setpoint ± Histerese após o scan e escreve a Saída Bool.'
+    : (meta.hasStroke ? 'Curso total e tempo de curso; avança/retorna por tick, inclusive em STOP.' : (meta.hasPasso ? 'Incremento aplicado a cada clique em ▲/▼.' : ''));
 
   const fields = [
+    ['insp-designation', object.designation || ''],
     ['insp-label', object.label || ''],
     ['insp-text', object.text || ''],
+    ['insp-unit', params.unit !== undefined && params.unit !== null ? params.unit : ''],
     ['insp-color', normalizeColor(object.color)],
     ['insp-size', String(object.size)],
     ['insp-group', object.group || ''],
     ['insp-min', String(object.min)],
     ['insp-max', String(object.max)],
+    ['insp-range-low', normalizeColor(params.range_color_low || meta.rangeLow || '#38bdf8')],
+    ['insp-range-high', normalizeColor(params.range_color_high || meta.rangeHigh || '#ef4444')],
+    ['insp-passo', String(params.passo !== undefined ? params.passo : 1)],
+    ['insp-curso', String(params.curso_mm !== undefined ? params.curso_mm : 100)],
+    ['insp-tempo', String(params.tempo_curso_ms !== undefined ? params.tempo_curso_ms : 1000)],
+    ['insp-switch-kind', params.switch_kind || 'LSH'],
+    ['insp-setpoint', String(params.setpoint !== undefined ? params.setpoint : 80)],
+    ['insp-hist', String(params.histerese !== undefined ? params.histerese : 5)],
+    ['insp-line-mode', params.line_mode || 'field'],
   ];
   for (const [fieldId, value] of fields) {
     const input = document.getElementById(fieldId);
-    if (forcePopulate || document.activeElement !== input) input.value = value;
+    if (input && (forcePopulate || document.activeElement !== input)) input.value = value;
+  }
+  const colorByRange = document.getElementById('insp-color-by-range');
+  if (colorByRange && (forcePopulate || document.activeElement !== colorByRange)) {
+    colorByRange.checked = !!params.color_by_range;
   }
 }
 
@@ -2174,10 +2092,10 @@ function onPaletteDragMove(event) {
     ghost.className = 'palette-drag-ghost';
     const icon = document.createElement('div');
     icon.className = 'palette-icon';
-    icon.innerHTML = meta.icon;
+    icon.innerHTML = OpenLogicSymbols.thumbnail(drag.kind);
     const label = document.createElement('div');
     label.className = 'palette-label';
-    label.textContent = meta.label;
+    label.textContent = meta.tileLabel;
     ghost.append(icon, label);
     document.body.appendChild(ghost);
     drag.ghost = ghost;
@@ -2190,8 +2108,8 @@ function onPaletteDragMove(event) {
     document.body.style.cursor = 'grabbing';
   }
 
-  drag.ghost.style.left = (event.clientX - 44) + 'px';
-  drag.ghost.style.top = (event.clientY - 31) + 'px';
+  drag.ghost.style.left = (event.clientX - 52) + 'px';
+  drag.ghost.style.top = (event.clientY - 34) + 'px';
 
   const inside = pointInsideCanvas(event.clientX, event.clientY);
   canvas.classList.toggle('drop-active', inside);
@@ -2235,6 +2153,22 @@ function onPaletteDragCancel(event) {
   cleanupPaletteDrag();
 }
 
+function nextDesignation(kind, meta) {
+  const base = meta.defaultDesignation || '-X1';
+  const used = new Set(state.objects.map((o) => o.designation));
+  if (!used.has(base)) return base;
+  const m = base.match(/^(.*?)(\d+)$/);
+  if (!m) return base;
+  const prefix = m[1];
+  let n = Number(m[2]);
+  let candidate = base;
+  while (used.has(candidate)) {
+    n++;
+    candidate = prefix + n;
+  }
+  return candidate;
+}
+
 function createObjectFromPalette(kind, x, y) {
   const meta = KIND_META[kind];
   const compatible = compatibleTagsForKind(kind);
@@ -2248,26 +2182,53 @@ function createObjectFromPalette(kind, x, y) {
   }
 
   const used = new Set(state.objects.map((o) => o.tag_id));
+  for (const tid of state.pendingTagIds) used.add(tid);
   const tag = compatible.find((t) => !used.has(t.id)) || compatible[0];
   const knownIds = new Set(state.objects.map((o) => o.id));
-  const path = '/api/objects?kind=' + encodeURIComponent(kind) +
-    '&tag=' + encodeURIComponent(tag.id) +
-    '&label=&text=&color=%235aaaff&size=48&min=0&max=100' +
-    '&x=' + encodeURIComponent(x) + '&y=' + encodeURIComponent(y);
+  const body = {
+    kind,
+    tag: tag.id,
+    x,
+    y,
+    color: meta.defaultColor || '#5aaaff',
+    size: 64,
+    min: meta.min !== undefined ? meta.min : 0,
+    max: meta.max !== undefined ? meta.max : 100,
+    label: tag.name,
+    designation: nextDesignation(kind, meta),
+    text: meta.hasText ? 'LIGAR' : '',
+    unit: meta.hasUnit ? (meta.defaultUnit || '') : '',
+    color_by_range: false,
+    range_color_low: meta.rangeLow || '#38bdf8',
+    range_color_high: meta.rangeHigh || '#ef4444',
+  };
 
-  state.writeQueue = state.writeQueue
-    .catch(() => {})
-    .then(() => api(path, { method: 'POST' }))
-    .then((data) => {
-      if (data && data.error) {
-        showError(data.error);
-        return;
-      }
-      const created = (data.objects || []).filter((o) => !knownIds.has(o.id));
-      updateState(data);
-      if (created.length > 0) selectObject(created[created.length - 1].id);
-    })
-    .catch((err) => showError('Falha ao adicionar objeto: ' + err));
+  if (kind === 'process_switch') {
+    const numericTags = state.tags.filter((t) => t.data_type !== 'Bool');
+    if (numericTags.length === 0) {
+      showError('Chave de processo precisa de uma variável numérica de processo no programa.');
+      return;
+    }
+    const usedSrc = new Set(state.objects.map((o) => o.source_tag_id));
+    for (const sid of state.pendingSourceTagIds) usedSrc.add(sid);
+    const sourceTag = numericTags.find((t) => !usedSrc.has(t.id)) || numericTags[0];
+    body.source_tag_id = sourceTag.id;
+    state.pendingSourceTagIds.add(sourceTag.id);
+  }
+
+  state.pendingTagIds.add(tag.id);
+  return enqueueWrite('/api/objects', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).then((data) => {
+    if (!data || data.error) return;
+    const created = (data.objects || []).filter((o) => !knownIds.has(o.id));
+    if (created.length > 0) selectObject(created[created.length - 1].id);
+  }).finally(() => {
+    state.pendingTagIds.delete(tag.id);
+    if (body.source_tag_id) state.pendingSourceTagIds.delete(body.source_tag_id);
+  });
 }
 
 /* ---------- Painel direito: seções, splitter e largura ---------- */
@@ -2403,37 +2364,118 @@ function setupRightPanel() {
 
 /* ---------- Formulários e ações ---------- */
 
+function readNumberField(id) {
+  const raw = document.getElementById(id).value.trim();
+  const value = Number(raw);
+  return raw !== '' && Number.isFinite(value) ? value : NaN;
+}
+
 function applyProperties() {
   if (state.selectedId === null) return;
   const id = state.selectedId;
-  const sizeRaw = document.getElementById('insp-size').value.trim();
-  const minRaw = document.getElementById('insp-min').value.trim();
-  const maxRaw = document.getElementById('insp-max').value.trim();
-  const size = Number(sizeRaw);
-  const min = Number(minRaw);
-  const max = Number(maxRaw);
-  if (!sizeRaw || !Number.isFinite(size) || size < 8 || size > 200) {
-    showError('Tamanho deve estar entre 8 e 200.');
+  const object = state.objects.find((o) => o.id === id);
+  if (!object) return;
+  const kind = object.kind;
+  const meta = KIND_META[kind] || { bool: false, hasRange: true };
+
+  const fail = (message) => {
+    showError(message);
     syncSelection(true);
+  };
+
+  const size = readNumberField('insp-size');
+  if (!Number.isFinite(size) || size < 8 || size > 200) {
+    fail('Tamanho deve estar entre 8 e 200.');
     return;
   }
-  if (!minRaw || !maxRaw || !Number.isFinite(min) || !Number.isFinite(max) || max <= min) {
-    showError('Máx. deve ser maior que Mín.');
-    syncSelection(true);
+  const designation = document.getElementById('insp-designation').value.trim();
+  if (!designation) {
+    fail('Designação não pode ficar vazia.');
     return;
   }
 
+  const body = {
+    id,
+    label: document.getElementById('insp-label').value.trim(),
+    color: document.getElementById('insp-color').value,
+    size,
+    group: document.getElementById('insp-group').value.trim(),
+    designation,
+  };
   const tagValue = document.getElementById('insp-tag').value;
-  const path = '/api/objects/update?id=' + id +
-    (tagValue ? '&tag=' + encodeURIComponent(tagValue) : '') +
-    '&label=' + encodeURIComponent(document.getElementById('insp-label').value.trim()) +
-    '&text=' + encodeURIComponent(document.getElementById('insp-text').value.trim()) +
-    '&color=' + encodeURIComponent(document.getElementById('insp-color').value) +
-    '&size=' + encodeURIComponent(sizeRaw) +
-    '&group=' + encodeURIComponent(document.getElementById('insp-group').value.trim()) +
-    '&min=' + encodeURIComponent(minRaw) +
-    '&max=' + encodeURIComponent(maxRaw);
-  enqueueWrite(path, { method: 'POST' });
+  if (tagValue) body.tag = Number(tagValue);
+
+  if (meta.hasText) body.text = document.getElementById('insp-text').value.trim();
+  if (meta.hasUnit) body.unit = document.getElementById('insp-unit').value.trim();
+  if (meta.hasRangeColor) {
+    body.color_by_range = document.getElementById('insp-color-by-range').checked;
+    body.range_color_low = document.getElementById('insp-range-low').value;
+    body.range_color_high = document.getElementById('insp-range-high').value;
+  }
+  if (meta.hasRange) {
+    const min = readNumberField('insp-min');
+    const max = readNumberField('insp-max');
+    if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) {
+      fail('Máx. deve ser maior que Mín.');
+      return;
+    }
+    body.min = min;
+    body.max = max;
+  }
+  if (meta.hasLineMode) {
+    body.line_mode = document.getElementById('insp-line-mode').value;
+  }
+  if (meta.hasPasso) {
+    const passo = readNumberField('insp-passo');
+    if (!Number.isFinite(passo) || passo <= 0 || passo > 1e6) {
+      fail('Passo deve ser maior que 0 (máx. 1.000.000).');
+      return;
+    }
+    body.passo = passo;
+  }
+  if (meta.hasStroke) {
+    const curso = readNumberField('insp-curso');
+    const tempo = readNumberField('insp-tempo');
+    if (!Number.isFinite(curso) || curso < 1 || curso > 10000) {
+      fail('Curso (mm) deve estar entre 1 e 10000.');
+      return;
+    }
+    if (!Number.isFinite(tempo) || tempo < 10 || tempo > 600000) {
+      fail('Tempo de curso (ms) deve estar entre 10 e 600000.');
+      return;
+    }
+    body.curso_mm = curso;
+    body.tempo_curso_ms = tempo;
+  }
+  if (meta.hasSwitchParams) {
+    const setpoint = readNumberField('insp-setpoint');
+    const histerese = readNumberField('insp-hist');
+    if (!Number.isFinite(setpoint) || Math.abs(setpoint) > 1e9) {
+      fail('Setpoint inválido.');
+      return;
+    }
+    if (!Number.isFinite(histerese) || histerese < 0 || histerese > 1e9) {
+      fail('Histerese deve ser um número maior ou igual a 0.');
+      return;
+    }
+    body.switch_kind = document.getElementById('insp-switch-kind').value;
+    body.setpoint = setpoint;
+    body.histerese = histerese;
+  }
+  if (kind === 'process_switch') {
+    const sourceValue = document.getElementById('insp-source-tag').value;
+    if (!sourceValue) {
+      fail('Chave de processo precisa de uma variável numérica de processo (Processo PV).');
+      return;
+    }
+    body.source_tag_id = Number(sourceValue);
+  }
+
+  enqueueWrite('/api/objects/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
 function removeSelected() {
@@ -2444,17 +2486,116 @@ function removeSelected() {
 }
 
 async function poll() {
+  if (state.pendingWrites > 0) return;
+  const seqAtStart = state.writeSeq;
   try {
     const data = await api('/api/state');
-    updateState(data);
+    if (state.pendingWrites === 0 && state.writeSeq === seqAtStart) updateState(data);
   } catch (_) {
     showError('Simulador desconectado');
   }
 }
 
+/* ---------- Salvar / Abrir bancada (.json) e fundo ---------- */
+
+async function saveInstanceFile() {
+  try {
+    const response = await fetch('/api/instance');
+    const text = await response.text();
+    if (!response.ok) {
+      let msg = 'HTTP ' + response.status;
+      try { msg = JSON.parse(text).error || msg; } catch (_) {}
+      throw new Error(msg);
+    }
+    const doc = JSON.parse(text);
+    const content = JSON.stringify(doc, null, 2);
+    const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'openlogic-lab-instancia.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showInfo('Bancada salva em openlogic-lab-instancia.json (' + (doc.objects || []).length + ' itens).');
+    return doc;
+  } catch (err) {
+    showError('Falha ao salvar bancada: ' + err.message);
+    return null;
+  }
+}
+
+async function importInstanceText(text) {
+  try {
+    JSON.parse(text);
+  } catch (_) {
+    showError('Arquivo inválido: o conteúdo não é um JSON válido.');
+    return null;
+  }
+  try {
+    const response = await fetch('/api/instance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: text,
+    });
+    const data = await response.json();
+    if (!response.ok || data.error) {
+      showError('Falha ao abrir bancada: ' + (data.error || ('HTTP ' + response.status)));
+      return null;
+    }
+    clearSelection();
+    updateState(data);
+    showInfo('Bancada aberta: ' + (data.objects || []).length + ' item(ns) carregado(s).');
+    return data;
+  } catch (err) {
+    showError('Falha ao abrir bancada: ' + err.message);
+    return null;
+  }
+}
+
+function setupInstanceControls() {
+  document.getElementById('btn-save-instance').addEventListener('click', () => {
+    saveInstanceFile();
+  });
+  const fileInput = document.getElementById('file-open-instance');
+  document.getElementById('btn-open-instance').addEventListener('click', () => {
+    fileInput.click();
+  });
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    file.text()
+      .then((text) => importInstanceText(text))
+      .catch((err) => showError('Falha ao ler arquivo: ' + err.message))
+      .finally(() => { fileInput.value = ''; });
+  });
+
+  const bgSelect = document.getElementById('sel-background');
+  bgSelect.addEventListener('change', () => {
+    const bg = bgSelect.value === 'paper' ? 'paper' : 'dark';
+    applyBackground(bg, true);
+    enqueueWrite('/api/view', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ background: bg }),
+    });
+  });
+}
+
+setupInstanceControls();
 buildPalette();
+setupNormFilter();
 setupRightPanel();
 syncSelection();
+
+document.getElementById('tag-filter').addEventListener('input', (event) => {
+  state.tagFilter = event.target.value;
+  renderTagList(state.tags);
+});
+
+const savedBg = loadPref('background', 'dark');
+applyBackground(savedBg === 'paper' ? 'paper' : 'dark', false);
 
 document.getElementById('btn-run').addEventListener('click', () => {
   api('/api/run', { method: 'POST' }).then(updateState).catch((err) => showError(String(err)));
@@ -2465,10 +2606,31 @@ document.getElementById('btn-stop').addEventListener('click', () => {
 document.getElementById('insp-apply').addEventListener('click', applyProperties);
 document.getElementById('insp-remove').addEventListener('click', removeSelected);
 
-for (const id of ['insp-tag', 'insp-label', 'insp-text', 'insp-color', 'insp-size', 'insp-group', 'insp-min', 'insp-max']) {
+document.getElementById('insp-switch-kind').addEventListener('change', (event) => {
+  const nextKind = event.target.value;
+  const desigInput = document.getElementById('insp-designation');
+  const current = desigInput.value.trim();
+  const m = current.match(/^(LSH|LSL|PSH|PSL|TSH|TSL)(.*)$/i);
+  if (m) {
+    desigInput.value = nextKind + m[2];
+  }
+  applyProperties();
+});
+
+const INSPECTOR_FIELDS = [
+  'insp-tag', 'insp-source-tag', 'insp-designation', 'insp-label', 'insp-text', 'insp-unit',
+  'insp-color', 'insp-size', 'insp-group', 'insp-min', 'insp-max', 'insp-range-low',
+  'insp-range-high', 'insp-color-by-range', 'insp-passo', 'insp-curso', 'insp-tempo',
+  'insp-setpoint', 'insp-hist', 'insp-line-mode',
+];
+for (const id of INSPECTOR_FIELDS) {
   document.getElementById(id).addEventListener('change', applyProperties);
 }
-for (const id of ['insp-label', 'insp-text', 'insp-size', 'insp-group', 'insp-min', 'insp-max']) {
+
+for (const id of [
+  'insp-designation', 'insp-label', 'insp-text', 'insp-unit', 'insp-size', 'insp-group', 'insp-min',
+  'insp-max', 'insp-passo', 'insp-curso', 'insp-tempo', 'insp-setpoint', 'insp-hist',
+]) {
   document.getElementById(id).addEventListener('keydown', (event) => {
     if (event.key === 'Enter') event.currentTarget.blur();
   });
@@ -2480,11 +2642,18 @@ canvas.addEventListener('pointerdown', (event) => {
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     if (state.paletteDrag) cleanupPaletteDrag();
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA')) {
+      active.blur();
+    }
     return;
   }
-  const tag = document.activeElement ? document.activeElement.tagName : '';
-  const editingText = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+  if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+  const activeEl = document.activeElement;
+  const tag = activeEl ? activeEl.tagName : '';
+  const editingText = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (activeEl && activeEl.isContentEditable);
   if (event.key === 'Delete' && state.selectedId !== null && !editingText) {
+    event.preventDefault();
     removeSelected();
   }
 });
