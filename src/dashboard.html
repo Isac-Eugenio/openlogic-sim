@@ -37,18 +37,18 @@
     color: var(--text);
     display: flex;
     flex-direction: column;
-    min-height: 100%;
+    height: 100vh;
+    overflow: hidden;
   }
   header {
     display: flex;
     align-items: center;
     gap: 14px;
     flex-wrap: wrap;
+    flex-shrink: 0;
     padding: 9px 14px;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
     z-index: 30;
   }
   h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: 0; color: var(--text-strong); white-space: nowrap; }
@@ -128,17 +128,15 @@
   }
   .layout {
     display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr) var(--right-panel-w, 300px);
     flex: 1;
     min-height: 0;
   }
   .sidebar {
     border-right: 1px solid var(--border);
     padding: 12px;
-    overflow: auto;
-    max-height: calc(100vh - 55px);
-    position: sticky;
-    top: 55px;
+    overflow-y: auto;
+    min-height: 0;
   }
   .pane-title {
     display: flex;
@@ -155,8 +153,9 @@
     padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
     min-width: 0;
+    min-height: 0;
+    overflow: hidden;
   }
   .dashboard-bar {
     display: flex;
@@ -164,38 +163,241 @@
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
+    flex-shrink: 0;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
   }
   .dashboard-bar .pane-title { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
-  .form-panel, .inspector {
-    background: var(--faint);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-    gap: 8px;
-    align-items: end;
-  }
-  .form-panel label, .inspector label {
+  .hidden { display: none !important; }
+
+  /* --- Painel direito (mesmo estilo do right_panel do openlogic-studio) --- */
+  .right-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-    color: var(--muted);
+    min-height: 0;
+    min-width: 0;
+    background: var(--bg);
+    border-left: 1px solid var(--border);
   }
-  .form-panel .wide, .inspector .wide { grid-column: span 2; }
-  .inspector.hidden { display: none; }
-  .inspector-head {
-    grid-column: 1 / -1;
+  .right-resizer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -3px;
+    width: 6px;
+    cursor: col-resize;
+    z-index: 20;
+  }
+  .right-resizer:hover, .right-resizer.active { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  .right-panel-inner {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* pane_title_bar: ui.strong(title) + botão pequeno à direita + separator */
+  .rp-titlebar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    color: var(--text-strong);
-    font-size: 13px;
-    font-weight: 600;
+    padding: 6px 10px 5px;
+    flex-shrink: 0;
   }
-  .inspector-actions { display: flex; gap: 6px; }
+  .rp-titlebar strong { font-size: 14px; color: var(--text-strong); font-weight: 700; }
+  .rp-small-btn {
+    padding: 0 6px;
+    min-width: 22px;
+    height: 20px;
+    line-height: 16px;
+    font-size: 11px;
+    border-radius: 4px;
+    color: var(--text);
+    background: var(--widget);
+    border: 1px solid var(--border);
+  }
+  .rp-separator { height: 1px; background: var(--border); flex-shrink: 0; }
+  .rp-items-body {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .rp-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 10px 10px;
+  }
+  .rp-props-body {
+    flex: 1;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* splitter de 6px entre Itens e Propriedades (igual ao right_panel) */
+  .rp-splitter {
+    height: 6px;
+    flex-shrink: 0;
+    cursor: row-resize;
+    display: flex;
+    align-items: center;
+    touch-action: none;
+  }
+  .rp-splitter::after {
+    content: "";
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+  .rp-splitter:hover::after, .rp-splitter.active::after { background: #4f8fbf; height: 2px; }
+
+  .rp-hint { font-size: 12px; color: var(--muted); font-weight: 400; line-height: 1.35; }
+  .rp-text { font-size: 13px; color: var(--text); margin: 4px 0; line-height: 1.35; }
+  .rp-weak { color: var(--muted); font-weight: 400; }
+  .rp-strong { color: var(--text-strong); font-size: 13.5px; font-weight: 700; }
+  .rp-error { color: #ff6b6b; font-size: 12px; margin-top: 5px; line-height: 1.3; }
+  .mono { font-family: var(--mono); }
+
+  /* palette_grid: subseções weak.small + grid de tiles (62px altura, espaçamento 6px) */
+  .palette-group { margin-bottom: 6px; }
+  .palette-group:last-child { margin-bottom: 0; }
+  .palette-group-inner { margin: 0 auto; }
+  .palette-group-title { font-size: 12px; color: var(--muted); margin: 4px 0 4px; line-height: 14px; }
+  .palette-grid {
+    display: grid;
+    gap: 6px;
+  }
+  .palette-tile {
+    width: 100%;
+    height: 62px;
+    border-radius: 3px;
+    background: var(--faint);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 8px;
+    gap: 6px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  .palette-tile:hover, .palette-tile:focus-visible {
+    background: rgba(192, 222, 255, 0.22);
+    border-color: var(--accent);
+    outline: none;
+  }
+  .palette-tile.dragging {
+    border-color: var(--accent);
+    background: rgba(192, 222, 255, 0.14);
+    opacity: .65;
+  }
+  .palette-icon {
+    width: 22px;
+    height: 22px;
+    color: var(--text-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .palette-icon svg { width: 22px; height: 22px; display: block; }
+  .palette-tile:hover .palette-icon, .palette-tile.dragging .palette-icon { color: var(--accent); }
+  .palette-label {
+    font-size: 11.5px;
+    line-height: 13px;
+    color: var(--muted);
+    max-width: 100%;
+    padding: 0 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .palette-tile:hover .palette-label, .palette-tile.dragging .palette-label { color: var(--accent); }
+
+  /* details grid e formulários de Propriedades (section() do right_panel) */
+  .rp-subsection { margin-top: 6px; }
+  .rp-sub-head { padding: 0 0 4px; }
+  .rp-sub-head strong { font-size: 13px; color: var(--text-strong); font-weight: 700; }
+  .rp-sub-body { padding-top: 6px; font-size: 12.5px; }
+  .rp-desc { color: var(--muted); margin: 0 0 8px; line-height: 1.35; font-weight: 400; }
+  .rp-grid {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 3px;
+    align-items: baseline;
+  }
+  .rp-grid > span:nth-child(even) { color: var(--text); overflow-wrap: anywhere; }
+  .rp-field-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 12.5px;
+  }
+  .rp-field-row > span { flex: 0 0 64px; }
+  .rp-field-row > input[type="text"],
+  .rp-field-row > input[type="number"],
+  .rp-field-row > select {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    padding: 4px 6px;
+  }
+  .rp-field-row > input[type="color"] { flex: 0 0 52px; width: 52px; height: 26px; }
+  .rp-note { margin: 4px 0 0; }
+  .rp-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .rp-actions button { flex: 1; padding: 5px 8px; font-size: 12.5px; }
+  .rp-props-empty .rp-hint { margin: 4px 0 0; }
+
+  /* Feedback visual do drag da paleta -> canvas */
+  .palette-drag-ghost {
+    position: fixed;
+    z-index: 250;
+    width: 88px;
+    height: 62px;
+    border-radius: 3px;
+    background: rgba(32, 32, 32, .94);
+    border: 1px solid var(--accent);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .45);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 8px;
+    gap: 6px;
+    color: var(--accent);
+  }
+  .palette-drag-ghost .palette-icon, .palette-drag-ghost .palette-label { color: var(--accent); }
+  .canvas.drop-active {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .drop-preview {
+    position: absolute;
+    width: 104px;
+    height: 82px;
+    border: 1.5px dashed var(--accent);
+    border-radius: var(--radius);
+    background: rgba(192, 222, 255, .08);
+    pointer-events: none;
+    z-index: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 4px;
+    font-size: 11px;
+    color: var(--accent);
+  }
 
   /* --- Área de variáveis (sidebar) --- */
   #tags { display: flex; flex-direction: column; gap: 6px; }
@@ -234,7 +436,7 @@
   .canvas {
     position: relative;
     flex: 1;
-    min-height: 620px;
+    min-height: 0;
     background-color: var(--bg);
     background-image: radial-gradient(circle, #2a2a2a 1px, transparent 1px);
     background-size: 24px 24px;
@@ -763,14 +965,20 @@
     font-size: 13px;
     display: none;
     max-width: 420px;
-    z-index: 40;
+    z-index: 300;
   }
   .toast.show { display: block; }
 
-  @media (max-width: 820px) {
+  @media (max-width: 980px) {
+    body { height: auto; overflow: auto; }
     .layout { grid-template-columns: 1fr; }
-    .sidebar { position: static; max-height: 300px; border-right: none; border-bottom: 1px solid var(--border); }
-    .canvas { min-height: 460px; }
+    .workspace { order: -1; min-height: 460px; }
+    .canvas { min-height: 400px; }
+    .sidebar { max-height: 280px; border-right: none; border-top: 1px solid var(--border); }
+    .right-panel { border-left: none; border-top: 1px solid var(--border); }
+    .right-resizer, .rp-splitter { display: none; }
+    .rp-items-body { height: auto !important; max-height: 340px; }
+    .rp-props-body { overflow: visible; }
   }
 </style>
 </head>
@@ -794,90 +1002,132 @@
   <main class="workspace">
     <div class="dashboard-bar">
       <div class="pane-title">Dashboard</div>
-      <span class="value-display" id="canvas-hint">arraste pelo rótulo ou pela alça; itens do mesmo grupo movem juntos</span>
+      <span class="value-display" id="canvas-hint">arraste itens da paleta para cá · arraste objetos pelo rótulo ou pela alça</span>
     </div>
-
-    <div class="form-panel">
-      <label>Tipo
-        <select id="obj-kind">
-          <option value="lamp">Lâmpada</option>
-          <option value="button">Botão (pulsador)</option>
-          <option value="switch">Chave (alterna)</option>
-          <option value="counter">Contador</option>
-          <option value="gauge">Régua / barra</option>
-          <option value="slider">Slider (escrita numérica)</option>
-          <option value="speedometer">Velocímetro</option>
-          <option value="potentiometer">Potenciômetro</option>
-          <option value="tank">Tanque / reservatório</option>
-          <option value="thermometer">Termômetro</option>
-          <option value="motor">Motor demonstrativo</option>
-          <option value="valve">Válvula</option>
-          <option value="botoeira">Botoeira</option>
-          <option value="sinaleira">Sinaleira</option>
-          <option value="incrementer">Incrementador (+/−)</option>
-        </select>
-      </label>
-      <label class="wide">Variável
-        <select id="obj-tag"></select>
-      </label>
-      <label>Rótulo
-        <input id="obj-label" type="text" placeholder="opcional">
-      </label>
-      <label>Texto do botão
-        <input id="obj-text" type="text" placeholder="ex: Ligar">
-      </label>
-      <label>Cor
-        <input id="obj-color" type="color" value="#5aaaff">
-      </label>
-      <label>Tamanho
-        <input id="obj-size" type="number" value="48" min="8" max="200" step="1">
-      </label>
-      <label>Grupo
-        <input id="obj-group" type="text" placeholder="opcional">
-      </label>
-      <label>Mín.
-        <input id="obj-min" type="number" value="0" step="any">
-      </label>
-      <label>Máx.
-        <input id="obj-max" type="number" value="100" step="any">
-      </label>
-      <button id="btn-add-object" class="primary">Adicionar objeto</button>
-    </div>
-
-    <div id="inspector" class="inspector hidden">
-      <div class="inspector-head">
-        <span id="insp-title">Editar objeto</span>
-        <button id="insp-close">×</button>
-      </div>
-      <label>Rótulo
-        <input id="insp-label" type="text">
-      </label>
-      <label>Texto do botão
-        <input id="insp-text" type="text" placeholder="ex: Ligar">
-      </label>
-      <label>Cor
-        <input id="insp-color" type="color">
-      </label>
-      <label>Tamanho
-        <input id="insp-size" type="number" min="8" max="200" step="1">
-      </label>
-      <label>Grupo
-        <input id="insp-group" type="text" placeholder="opcional">
-      </label>
-      <label>Mín.
-        <input id="insp-min" type="number" step="any">
-      </label>
-      <label>Máx.
-        <input id="insp-max" type="number" step="any">
-      </label>
-      <div class="inspector-actions">
-        <button id="insp-apply" class="primary">Aplicar</button>
-        <button id="insp-remove" class="danger">Remover</button>
-      </div>
-    </div>
-
     <div id="canvas" class="canvas"></div>
   </main>
+
+  <aside id="right-panel" class="right-panel">
+    <div id="right-resizer" class="right-resizer" title="Arraste para redimensionar o painel"></div>
+    <div class="right-panel-inner">
+      <div class="rp-titlebar">
+        <strong>Itens</strong>
+        <button id="btn-toggle-items" class="rp-small-btn" title="Minimizar">—</button>
+      </div>
+      <div class="rp-separator"></div>
+      <div id="items-body" class="rp-items-body">
+        <div class="rp-scroll">
+          <div class="rp-hint" style="margin-bottom: 6px;">Arraste para a dashboard</div>
+          <div id="palette-root"></div>
+        </div>
+      </div>
+      <div id="items-splitter" class="rp-splitter" title="Arraste para ajustar a altura da seção Itens"></div>
+
+      <div class="rp-titlebar">
+        <strong>Propriedades</strong>
+        <button id="btn-toggle-props" class="rp-small-btn" title="Minimizar">—</button>
+      </div>
+      <div class="rp-separator"></div>
+      <div id="props-body" class="rp-props-body">
+        <div class="rp-scroll">
+          <div id="props-empty" class="rp-props-empty">
+            <p class="rp-text">Selecione um item para ver detalhes, propriedades e variáveis.</p>
+            <p class="rp-hint">Arraste um objeto de Itens para a dashboard ou clique em um objeto existente.</p>
+          </div>
+
+          <div id="props-item" class="hidden">
+            <div class="rp-subsection" style="margin-top: 0;">
+              <div class="rp-sub-head"><strong>Nome do item</strong></div>
+              <div class="rp-separator"></div>
+              <div class="rp-sub-body">
+                <div id="insp-kind-name" class="rp-strong">Item</div>
+                <div id="insp-zone" class="rp-hint">Zona</div>
+              </div>
+            </div>
+
+            <div class="rp-subsection">
+              <div class="rp-sub-head"><strong>Detalhes</strong></div>
+              <div class="rp-separator"></div>
+              <div class="rp-sub-body">
+                <p id="insp-description" class="rp-desc"></p>
+                <div class="rp-grid">
+                  <span class="rp-weak">ID</span><span id="insp-id-val" class="mono"></span>
+                  <span class="rp-weak">Posição</span><span id="insp-pos-val" class="mono"></span>
+                  <span class="rp-weak">Tipo</span><span id="insp-type-val"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rp-subsection">
+              <div class="rp-sub-head"><strong>Variáveis</strong></div>
+              <div class="rp-separator"></div>
+              <div class="rp-sub-body">
+                <label class="rp-field-row">
+                  <span class="rp-weak">Variável</span>
+                  <select id="insp-tag"></select>
+                </label>
+                <div id="insp-tag-error" class="rp-error hidden">Sem variável: escolha uma tag existente</div>
+              </div>
+            </div>
+
+            <div class="rp-subsection">
+              <div class="rp-sub-head"><strong>Aparência</strong></div>
+              <div class="rp-separator"></div>
+              <div class="rp-sub-body">
+                <label class="rp-field-row">
+                  <span class="rp-weak">Rótulo</span>
+                  <input id="insp-label" type="text">
+                </label>
+                <label class="rp-field-row" id="insp-text-row">
+                  <span class="rp-weak">Texto</span>
+                  <input id="insp-text" type="text" placeholder="Pressionar">
+                </label>
+                <label class="rp-field-row">
+                  <span class="rp-weak">Cor</span>
+                  <input id="insp-color" type="color">
+                </label>
+                <label class="rp-field-row">
+                  <span class="rp-weak">Tamanho</span>
+                  <input id="insp-size" type="number" min="8" max="200" step="1">
+                </label>
+                <label class="rp-field-row">
+                  <span class="rp-weak">Grupo</span>
+                  <input id="insp-group" type="text" placeholder="opcional">
+                </label>
+                <p class="rp-hint rp-note">Texto no corpo do botão. Itens do mesmo grupo movem juntos.</p>
+              </div>
+            </div>
+
+            <div class="rp-subsection" id="insp-range-section">
+              <div class="rp-sub-head"><strong>Faixa</strong></div>
+              <div class="rp-separator"></div>
+              <div class="rp-sub-body">
+                <label class="rp-field-row">
+                  <span class="rp-weak">Mín.</span>
+                  <input id="insp-min" type="number" step="any">
+                </label>
+                <label class="rp-field-row">
+                  <span class="rp-weak">Máx.</span>
+                  <input id="insp-max" type="number" step="any">
+                </label>
+              </div>
+            </div>
+
+            <div class="rp-actions">
+              <button id="insp-apply" class="primary">Aplicar</button>
+              <button id="insp-remove" class="danger">Remover</button>
+            </div>
+            <p class="rp-hint rp-note">Delete remove o item selecionado</p>
+          </div>
+
+          <div class="rp-separator" style="margin: 10px 0 6px;"></div>
+          <div class="rp-text" style="margin: 2px 0; font-size: 12.5px;">Tags: <span id="stat-tags">0</span></div>
+          <div class="rp-text" style="margin: 2px 0; font-size: 12.5px;">Objetos: <span id="stat-objects">0</span></div>
+          <div class="rp-text" style="margin: 2px 0; font-size: 12.5px;">Target: ESP32 virtual</div>
+        </div>
+      </div>
+    </div>
+  </aside>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -888,9 +1138,13 @@ const state = {
   tags: [],
   objects: [],
   selectedId: null,
-  editingId: null,
-  inspectorId: null,
+  propsTagSignature: '',
   drag: null,
+  paletteDrag: null,
+  itemsHeight: 260,
+  showItems: true,
+  showProps: true,
+  rightWidth: 300,
   writeQueue: Promise.resolve(),
 };
 const canvas = document.getElementById('canvas');
@@ -946,32 +1200,206 @@ function updateState(data) {
   state.tags = tags;
   state.objects = objects;
   state.tagsById = new Map(tags.map((tag) => [tag.id, tag]));
-  refreshTagSelect(tags);
+  document.getElementById('stat-tags').textContent = String(tags.length);
+  document.getElementById('stat-objects').textContent = String(objects.length);
   renderTagList(tags);
   renderCanvas(objects, state.tagsById);
   syncSelection();
 }
 
-/* ---------- Sidebar: variáveis ---------- */
+/* ---------- Paleta do painel direito (estilo right_panel do Studio) ---------- */
 
-function refreshTagSelect(tags) {
-  const select = document.getElementById('obj-tag');
-  const current = select.value;
-  select.innerHTML = '';
-  if (tags.length === 0) {
-    const option = document.createElement('option');
-    option.value = '';
-    option.textContent = 'Nenhuma tag carregada';
-    select.appendChild(option);
-    return;
+function iconSvg(inner) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+}
+
+const KIND_META = {
+  button: {
+    label: 'Botão', zone: 'Entrada digital', bool: true, hasText: true, hasRange: false,
+    description: 'Botão pulsador: mantém a variável Bool em true enquanto estiver pressionado.',
+    icon: iconSvg('<rect x="3" y="10" width="18" height="9" rx="4.5"/><path d="M8 10V7h8v3"/>'),
+  },
+  botoeira: {
+    label: 'Botoeira', zone: 'Entrada digital', bool: true, hasText: true, hasRange: false,
+    description: 'Botoeira industrial com cap circular e texto próprio: pulsador Bool.',
+    icon: iconSvg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/>'),
+  },
+  switch: {
+    label: 'Chave', zone: 'Entrada digital', bool: true, hasText: false, hasRange: false,
+    description: 'Chave alternada: a cada clique inverte o valor Bool da variável.',
+    icon: iconSvg('<rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="8" cy="12" r="2.8" fill="currentColor" stroke="none"/>'),
+  },
+  lamp: {
+    label: 'Lâmpada', zone: 'Indicação luminosa', bool: true, hasText: false, hasRange: false,
+    description: 'Indicador luminoso aceso quando a variável Bool está em true.',
+    icon: iconSvg('<circle cx="12" cy="12" r="8"/><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6"/>'),
+  },
+  sinaleira: {
+    label: 'Sinaleira', zone: 'Indicação luminosa', bool: true, hasText: false, hasRange: false,
+    description: 'Torre sinalizadora luminosa acesa quando a variável Bool está em true.',
+    icon: iconSvg('<rect x="7" y="3" width="10" height="4.5" rx="1.5"/><rect x="7" y="9.75" width="10" height="4.5" rx="1"/><rect x="7" y="16.5" width="10" height="4.5" rx="1.5"/>'),
+  },
+  motor: {
+    label: 'Motor', zone: 'Atuador', bool: true, hasText: false, hasRange: false,
+    description: 'Motor demonstrativo: o rotor gira enquanto a variável Bool estiver ligada.',
+    icon: iconSvg('<circle cx="12" cy="12" r="9"/><path d="M8 15V9l4 4 4-4v6"/>'),
+  },
+  valve: {
+    label: 'Válvula', zone: 'Atuador', bool: true, hasText: false, hasRange: false,
+    description: 'Válvula demonstrativa: indica aberta/fechada conforme a variável Bool.',
+    icon: iconSvg('<path d="M3 7l8.5 5L3 17V7zM21 7l-8.5 5L21 17V7z"/><path d="M11.75 12V4.5M8.5 4.5h6.5"/>'),
+  },
+  counter: {
+    label: 'Contador', zone: 'Valor numérico', bool: false, hasText: false, hasRange: false,
+    description: 'Exibe o valor atual da variável numérica em destaque.',
+    icon: iconSvg('<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="7" y="9" width="3" height="6"/><path d="M14.5 9v6M13 10l1.5-1"/>'),
+  },
+  gauge: {
+    label: 'Régua', zone: 'Visualização analógica', bool: false, hasText: false, hasRange: true,
+    description: 'Barra horizontal proporcional ao valor entre Mín. e Máx.',
+    icon: iconSvg('<rect x="2.5" y="9" width="19" height="6" rx="1.5"/><path d="M6 10v4M8.5 10v4M11 10v4"/>'),
+  },
+  slider: {
+    label: 'Slider', zone: 'Entrada analógica', bool: false, hasText: false, hasRange: true,
+    description: 'Escreve um valor numérico na variável arrastando entre Mín. e Máx.',
+    icon: iconSvg('<path d="M3 7h18M3 17h18"/><circle cx="9" cy="7" r="2.6" fill="#1b1b1b"/><circle cx="15" cy="17" r="2.6" fill="#1b1b1b"/>'),
+  },
+  speedometer: {
+    label: 'Velocímetro', zone: 'Visualização analógica', bool: false, hasText: false, hasRange: true,
+    description: 'Ponteiro em arco indicando o valor entre Mín. e Máx.',
+    icon: iconSvg('<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4.5-6"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/>'),
+  },
+  potentiometer: {
+    label: 'Potenciômetro', zone: 'Entrada analógica', bool: false, hasText: false, hasRange: true,
+    description: 'Botão giratório (arraste vertical) que escreve valores entre Mín. e Máx.',
+    icon: iconSvg('<circle cx="12" cy="12" r="8"/><path d="M12 12l4.5-4.5M4 5.5l1.4 1.4M20 5.5l-1.4 1.4"/>'),
+  },
+  tank: {
+    label: 'Tanque', zone: 'Visualização analógica', bool: false, hasText: false, hasRange: true,
+    description: 'Reservatório com nível percentual calculado entre Mín. e Máx.',
+    icon: iconSvg('<path d="M6 3h12v14a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V3z"/><path d="M6 11c2-1.5 4 1.5 6 0s4 1.5 6 0"/>'),
+  },
+  thermometer: {
+    label: 'Termômetro', zone: 'Visualização analógica', bool: false, hasText: false, hasRange: true,
+    description: 'Coluna de temperatura proporcional ao valor entre Mín. e Máx.',
+    icon: iconSvg('<path d="M10 14.8V5a2 2 0 1 1 4 0v9.8a4 4 0 1 1-4 0z"/><circle cx="12" cy="18" r="1.5" fill="currentColor"/><path d="M12 18v-6"/>'),
+  },
+  incrementer: {
+    label: 'Incrementador', zone: 'Entrada analógica', bool: false, hasText: false, hasRange: true,
+    description: 'Botões + e − que ajustam a variável numérica em passos de 1 dentro da faixa.',
+    icon: iconSvg('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6 12h3M14.5 12h3M16 10.5v3"/>'),
+  },
+};
+
+const PALETTE_GROUPS = [
+  {
+    title: 'Botões e chaves',
+    kinds: ['button', 'botoeira', 'switch'],
+  },
+  {
+    title: 'Indicadores e atuadores',
+    kinds: ['lamp', 'sinaleira', 'motor', 'valve'],
+  },
+  {
+    title: 'Valores e medição',
+    kinds: ['counter', 'gauge', 'slider', 'speedometer', 'potentiometer', 'tank', 'thermometer', 'incrementer'],
+  },
+];
+
+const KIND_LABELS = Object.fromEntries(
+  Object.entries(KIND_META).map(([kind, meta]) => [kind, meta.label])
+);
+
+function compatibleTagsForKind(kind) {
+  const meta = KIND_META[kind];
+  if (!meta) return [];
+  return state.tags.filter((tag) => meta.bool ? tag.data_type === 'Bool' : tag.data_type !== 'Bool');
+}
+
+function buildPalette() {
+  const root = document.getElementById('palette-root');
+  root.innerHTML = '';
+  for (const group of PALETTE_GROUPS) {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'palette-group';
+    const title = document.createElement('div');
+    title.className = 'palette-group-title';
+    title.textContent = group.title;
+    const grid = document.createElement('div');
+    grid.className = 'palette-grid';
+    grid.dataset.cols = '3';
+    for (const kind of group.kinds) {
+      const meta = KIND_META[kind];
+      const tile = document.createElement('div');
+      tile.className = 'palette-tile';
+      tile.dataset.kind = kind;
+      tile.title = meta.description + ' Arraste e solte na dashboard para adicionar.';
+
+      const icon = document.createElement('div');
+      icon.className = 'palette-icon';
+      icon.innerHTML = meta.icon;
+      const label = document.createElement('div');
+      label.className = 'palette-label';
+      label.textContent = meta.label;
+      tile.append(icon, label);
+      tile.addEventListener('pointerdown', (event) => startPaletteDrag(event, kind));
+      grid.appendChild(tile);
+    }
+    const inner = document.createElement('div');
+    inner.className = 'palette-group-inner';
+    inner.append(title, grid);
+    groupEl.appendChild(inner);
+    root.appendChild(groupEl);
   }
-  for (const tag of tags) {
-    const option = document.createElement('option');
-    option.value = String(tag.id);
-    option.textContent = tag.name + ' (#' + tag.id + ' · ' + tag.data_type + ')';
-    select.appendChild(option);
+  layoutPalette();
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => layoutPalette()).observe(root);
   }
-  if (current && tags.some((tag) => String(tag.id) === current)) select.value = current;
+}
+
+/* Mesma fórmula do palette_grid do Studio: cols 2..4, tile_w min 72, max 96. */
+function layoutPalette() {
+  const root = document.getElementById('palette-root');
+  if (!root || !root.parentElement) return;
+  const availW = root.clientWidth;
+  if (availW <= 0) return;
+  const cols = Math.max(2, Math.min(4, Math.floor((availW + 6) / 78)));
+  const tileW = Math.min(96, (availW - 6 * (cols - 1)) / cols);
+  const usedW = tileW * cols + 6 * (cols - 1);
+  root.querySelectorAll('.palette-group-inner').forEach((inner) => {
+    inner.style.width = usedW.toFixed(1) + 'px';
+  });
+  root.querySelectorAll('.palette-grid').forEach((grid) => {
+    grid.style.gridTemplateColumns = 'repeat(' + cols + ', ' + tileW.toFixed(1) + 'px)';
+  });
+}
+
+function refreshPropsTagSelect(object, tags) {
+  const select = document.getElementById('insp-tag');
+  const meta = KIND_META[object.kind] || { bool: false };
+  const compatible = tags.filter((tag) => meta.bool ? tag.data_type === 'Bool' : tag.data_type !== 'Bool');
+  const signature = object.kind + '|' + compatible.map((tag) => tag.id + ':' + tag.name + ':' + tag.data_type).join(',');
+  if (signature !== state.propsTagSignature) {
+    state.propsTagSignature = signature;
+    select.innerHTML = '';
+    if (compatible.length === 0) {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = 'Nenhuma tag compatível';
+      select.appendChild(option);
+    } else {
+      for (const tag of compatible) {
+        const option = document.createElement('option');
+        option.value = String(tag.id);
+        option.textContent = tag.name + ' (#' + tag.id + ' · ' + tag.data_type + ')';
+        select.appendChild(option);
+      }
+    }
+  }
+  if (document.activeElement !== select) {
+    select.value = compatible.some((tag) => tag.id === object.tag_id) ? String(object.tag_id) : '';
+  }
 }
 
 function renderTagList(tags) {
@@ -1093,7 +1521,7 @@ function renderCanvas(objects, tagById) {
     if (!empty) {
       empty = document.createElement('div');
       empty.className = 'canvas-empty';
-      empty.textContent = 'Adicione lâmpadas, botões, contadores ou réguas acima.';
+      empty.textContent = 'Arraste objetos da seção Itens (painel à direita) para esta área.';
       canvas.appendChild(empty);
     }
     return;
@@ -1167,6 +1595,7 @@ function createCanvasItem(object) {
     title,
     value,
     group,
+    object,
     kind: object.kind,
     widget: null,
     fill: null,
@@ -1198,12 +1627,12 @@ function createCanvasItem(object) {
       if (!entry.hasTag || entry.pressed) return;
       entry.pressed = true;
       try { button.setPointerCapture(event.pointerId); } catch (_) {}
-      setTag(object.tag_id, 'Bool', 'true');
+      setTag(entry.object.tag_id, 'Bool', 'true');
     };
     const release = () => {
       if (!entry.pressed) return;
       entry.pressed = false;
-      setTag(object.tag_id, 'Bool', 'false');
+      setTag(entry.object.tag_id, 'Bool', 'false');
     };
     button.addEventListener('pointerdown', press);
     button.addEventListener('pointerup', release);
@@ -1217,10 +1646,10 @@ function createCanvasItem(object) {
     const knob = document.createElement('span');
     knob.className = 'knob';
     button.append(knob);
-    button.addEventListener('pointerdown', () => selectObject(object.id));
+    button.addEventListener('pointerdown', () => selectObject(entry.object.id));
     button.addEventListener('click', () => {
       if (!entry.hasTag) return;
-      setTag(object.tag_id, 'Bool', entry.lastValue === true ? 'false' : 'true');
+      setTag(entry.object.tag_id, 'Bool', entry.lastValue === true ? 'false' : 'true');
     });
     entry.symbol = button;
     entry.widget = button;
@@ -1242,7 +1671,7 @@ function createCanvasItem(object) {
     input.addEventListener('input', () => { entry.value.textContent = input.value; });
     input.addEventListener('change', () => {
       if (!entry.hasTag || !entry.tagType) return;
-      setTag(object.tag_id, entry.tagType, input.value);
+      setTag(entry.object.tag_id, entry.tagType, input.value);
     });
     entry.symbol = input;
     entry.widget = input;
@@ -1320,14 +1749,15 @@ function createCanvasItem(object) {
     plus.title = 'Aumentar 1';
     const adjust = (direction) => {
       if (!entry.hasTag || !entry.tagType) return;
-      const current = numericValue(state.tagsById.get(object.tag_id));
-      const base = Number.isFinite(current) ? current : Number(object.min || 0);
-      const min = Number(object.min);
-      const max = Number(object.max);
+      const currentObj = entry.object;
+      const current = numericValue(state.tagsById.get(currentObj.tag_id));
+      const base = Number.isFinite(current) ? current : Number(currentObj.min || 0);
+      const min = Number(currentObj.min);
+      const max = Number(currentObj.max);
       let next = base + direction;
       if (Number.isFinite(min)) next = Math.max(min, next);
       if (Number.isFinite(max)) next = Math.min(max, next);
-      setTag(object.tag_id, entry.tagType, formatPotValue(entry.tagType, next));
+      setTag(currentObj.tag_id, entry.tagType, formatPotValue(entry.tagType, next));
     };
     for (const button of [minus, plus]) {
       button.addEventListener('pointerdown', (event) => event.stopPropagation());
@@ -1353,6 +1783,7 @@ function createCanvasItem(object) {
 }
 
 function updateCanvasItem(entry, object, tagById) {
+  entry.object = object;
   const dragging = state.drag && state.drag.ids.has(object.id);
   if (!dragging) {
     entry.el.style.left = object.x + 'px';
@@ -1524,10 +1955,11 @@ function startDrag(event, object) {
   if (event.target.closest('button.symbol.button, button.symbol.switch, input')) return;
   event.preventDefault();
   event.stopPropagation();
-  selectObject(object.id);
-  const items = (object.group
-    ? state.objects.filter((o) => o.group === object.group)
-    : [object]
+  const current = state.objects.find((o) => o.id === object.id) || object;
+  selectObject(current.id);
+  const items = (current.group
+    ? state.objects.filter((o) => o.group === current.group)
+    : [current]
   ).map((o) => ({ id: o.id, x: o.x, y: o.y }));
   const ids = new Set(items.map((item) => item.id));
   state.drag = {
@@ -1604,136 +2036,410 @@ function onDragEnd(event) {
 }
 
 function selectObject(id) {
-  if (state.selectedId === id) return;
   state.selectedId = id;
-  if (state.editingId !== null && state.editingId !== id) {
-    closeInspector();
-  }
   for (const [entryId, entry] of state.objectEntries) {
     entry.el.classList.toggle('selected', entryId === id);
   }
+  syncSelection();
 }
 
 function openEditor(id) {
-  state.selectedId = id;
-  state.editingId = id;
-  state.inspectorId = null;
-  for (const [entryId, entry] of state.objectEntries) {
-    entry.el.classList.toggle('selected', entryId === id);
+  selectObject(id);
+  const labelInput = document.getElementById('insp-label');
+  if (window.innerWidth <= 980) {
+    document.getElementById('right-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (labelInput) {
+    labelInput.focus();
+    labelInput.select();
   }
-  syncSelection(true);
 }
 
-function closeInspector() {
-  state.editingId = null;
-  state.inspectorId = null;
-  document.getElementById('inspector').classList.add('hidden');
+function clearSelection() {
+  state.selectedId = null;
+  for (const entry of state.objectEntries.values()) entry.el.classList.remove('selected');
+  syncSelection();
 }
 
 function syncSelection(forcePopulate = false) {
   if (state.selectedId !== null && !state.objects.some((o) => o.id === state.selectedId)) {
     state.selectedId = null;
+    for (const entry of state.objectEntries.values()) entry.el.classList.remove('selected');
   }
-  const inspector = document.getElementById('inspector');
-  const object = state.editingId === null
+  const emptyEl = document.getElementById('props-empty');
+  const itemEl = document.getElementById('props-item');
+  const object = state.selectedId === null
     ? null
-    : state.objects.find((o) => o.id === state.editingId);
+    : state.objects.find((o) => o.id === state.selectedId);
   if (!object) {
-    state.editingId = null;
-    state.inspectorId = null;
-    inspector.classList.add('hidden');
+    emptyEl.classList.remove('hidden');
+    itemEl.classList.add('hidden');
+    state.propsTagSignature = '';
     return;
   }
-  inspector.classList.remove('hidden');
-  document.getElementById('insp-title').textContent =
-    'Editar objeto #' + object.id + ' · ' + KIND_LABELS[object.kind];
-  if (forcePopulate || state.inspectorId !== object.id) {
-    state.inspectorId = object.id;
-    document.getElementById('insp-label').value = object.label;
-    document.getElementById('insp-text').value = object.text || '';
-    document.getElementById('insp-color').value = normalizeColor(object.color);
-    document.getElementById('insp-size').value = String(object.size);
-    document.getElementById('insp-group').value = object.group || '';
-    document.getElementById('insp-min').value = String(object.min);
-    document.getElementById('insp-max').value = String(object.max);
+
+  const meta = KIND_META[object.kind] || {
+    label: object.kind, zone: 'Dashboard', description: '', bool: false, hasText: false, hasRange: true,
+  };
+  emptyEl.classList.add('hidden');
+  itemEl.classList.remove('hidden');
+
+  document.getElementById('insp-kind-name').textContent = meta.label;
+  document.getElementById('insp-zone').textContent = 'Zona: ' + meta.zone;
+  document.getElementById('insp-description').textContent = meta.description;
+  document.getElementById('insp-id-val').textContent = '#' + object.id;
+  document.getElementById('insp-pos-val').textContent =
+    Math.round(object.x) + ', ' + Math.round(object.y);
+
+  const tag = state.tagsById.get(object.tag_id);
+  document.getElementById('insp-type-val').textContent = tag ? tag.data_type : 'ausente';
+  document.getElementById('insp-tag-error').classList.toggle('hidden', !!tag);
+  refreshPropsTagSelect(object, state.tags);
+
+  document.getElementById('insp-text-row').classList.toggle('hidden', !meta.hasText);
+  document.getElementById('insp-range-section').classList.toggle('hidden', !meta.hasRange);
+
+  const fields = [
+    ['insp-label', object.label || ''],
+    ['insp-text', object.text || ''],
+    ['insp-color', normalizeColor(object.color)],
+    ['insp-size', String(object.size)],
+    ['insp-group', object.group || ''],
+    ['insp-min', String(object.min)],
+    ['insp-max', String(object.max)],
+  ];
+  for (const [fieldId, value] of fields) {
+    const input = document.getElementById(fieldId);
+    if (forcePopulate || document.activeElement !== input) input.value = value;
   }
 }
-
-const KIND_LABELS = {
-  button: 'Botão',
-  switch: 'Chave',
-  lamp: 'Lâmpada',
-  counter: 'Contador',
-  gauge: 'Régua',
-  slider: 'Slider',
-  speedometer: 'Velocímetro',
-  potentiometer: 'Potenciômetro',
-  tank: 'Tanque',
-  thermometer: 'Termômetro',
-  motor: 'Motor',
-  valve: 'Válvula',
-  botoeira: 'Botoeira',
-  sinaleira: 'Sinaleira',
-  incrementer: 'Incrementador',
-};
 
 function normalizeColor(color) {
   return /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#5aaaff';
 }
 
-/* ---------- Formulários e ações ---------- */
+/* ---------- Drag da paleta para a dashboard ---------- */
 
-function pushObject() {
-  const kind = document.getElementById('obj-kind').value;
-  const tag = document.getElementById('obj-tag').value;
-  if (!tag) {
-    showError('Carregue um programa e selecione uma variável');
+function dropPositionFromPoint(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const maxX = Math.max(0, canvas.clientWidth - 120);
+  const maxY = Math.max(0, canvas.clientHeight - 110);
+  return {
+    x: Math.round(Math.max(0, Math.min(maxX, clientX - rect.left - 40))),
+    y: Math.round(Math.max(0, Math.min(maxY, clientY - rect.top - 24))),
+  };
+}
+
+function pointInsideCanvas(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return clientX >= rect.left && clientX <= rect.right &&
+    clientY >= rect.top && clientY <= rect.bottom;
+}
+
+function startPaletteDrag(event, kind) {
+  if (event.button !== undefined && event.button !== 0) return;
+  if (state.paletteDrag) return;
+  event.preventDefault();
+  event.stopPropagation();
+
+  const drag = {
+    kind,
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    moved: false,
+    ghost: null,
+    preview: null,
+  };
+  state.paletteDrag = drag;
+  window.addEventListener('pointermove', onPaletteDragMove);
+  window.addEventListener('pointerup', onPaletteDragEnd);
+  window.addEventListener('pointercancel', onPaletteDragCancel);
+}
+
+function onPaletteDragMove(event) {
+  const drag = state.paletteDrag;
+  if (!drag || event.pointerId !== drag.pointerId) return;
+  const dx = event.clientX - drag.startX;
+  const dy = event.clientY - drag.startY;
+  if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+
+  if (!drag.moved) {
+    drag.moved = true;
+    document.querySelectorAll('.palette-tile').forEach((tile) => {
+      if (tile.dataset.kind === drag.kind) tile.classList.add('dragging');
+    });
+
+    const meta = KIND_META[drag.kind];
+    const ghost = document.createElement('div');
+    ghost.className = 'palette-drag-ghost';
+    const icon = document.createElement('div');
+    icon.className = 'palette-icon';
+    icon.innerHTML = meta.icon;
+    const label = document.createElement('div');
+    label.className = 'palette-label';
+    label.textContent = meta.label;
+    ghost.append(icon, label);
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+
+    const preview = document.createElement('div');
+    preview.className = 'drop-preview hidden';
+    preview.textContent = 'Soltar aqui';
+    canvas.appendChild(preview);
+    drag.preview = preview;
+    document.body.style.cursor = 'grabbing';
+  }
+
+  drag.ghost.style.left = (event.clientX - 44) + 'px';
+  drag.ghost.style.top = (event.clientY - 31) + 'px';
+
+  const inside = pointInsideCanvas(event.clientX, event.clientY);
+  canvas.classList.toggle('drop-active', inside);
+  if (inside) {
+    const pos = dropPositionFromPoint(event.clientX, event.clientY);
+    drag.preview.style.left = pos.x + 'px';
+    drag.preview.style.top = pos.y + 'px';
+    drag.preview.classList.remove('hidden');
+  } else {
+    drag.preview.classList.add('hidden');
+  }
+}
+
+function cleanupPaletteDrag() {
+  const drag = state.paletteDrag;
+  if (!drag) return;
+  window.removeEventListener('pointermove', onPaletteDragMove);
+  window.removeEventListener('pointerup', onPaletteDragEnd);
+  window.removeEventListener('pointercancel', onPaletteDragCancel);
+  if (drag.ghost) drag.ghost.remove();
+  if (drag.preview) drag.preview.remove();
+  canvas.classList.remove('drop-active');
+  document.body.style.cursor = '';
+  document.querySelectorAll('.palette-tile.dragging').forEach((tile) => tile.classList.remove('dragging'));
+  state.paletteDrag = null;
+}
+
+function onPaletteDragEnd(event) {
+  const drag = state.paletteDrag;
+  if (!drag || event.pointerId !== drag.pointerId) return;
+  const kind = drag.kind;
+  const moved = drag.moved;
+  const inside = pointInsideCanvas(event.clientX, event.clientY);
+  const pos = dropPositionFromPoint(event.clientX, event.clientY);
+  cleanupPaletteDrag();
+  if (moved && inside) createObjectFromPalette(kind, pos.x, pos.y);
+}
+
+function onPaletteDragCancel(event) {
+  if (!state.paletteDrag || event.pointerId !== state.paletteDrag.pointerId) return;
+  cleanupPaletteDrag();
+}
+
+function createObjectFromPalette(kind, x, y) {
+  const meta = KIND_META[kind];
+  const compatible = compatibleTagsForKind(kind);
+  if (compatible.length === 0) {
+    showError(
+      (meta ? meta.label : kind) + ' precisa de uma variável ' +
+      (meta && meta.bool ? 'Bool' : 'numérica (Int/Real/Time)') +
+      ' no programa. Verifique se há uma tag compatível carregada.'
+    );
     return;
   }
+
+  const used = new Set(state.objects.map((o) => o.tag_id));
+  const tag = compatible.find((t) => !used.has(t.id)) || compatible[0];
+  const knownIds = new Set(state.objects.map((o) => o.id));
   const path = '/api/objects?kind=' + encodeURIComponent(kind) +
-    '&tag=' + encodeURIComponent(tag) +
-    '&label=' + encodeURIComponent(document.getElementById('obj-label').value.trim()) +
-    '&text=' + encodeURIComponent(document.getElementById('obj-text').value.trim()) +
-    '&color=' + encodeURIComponent(document.getElementById('obj-color').value) +
-    '&size=' + encodeURIComponent(document.getElementById('obj-size').value) +
-    '&group=' + encodeURIComponent(document.getElementById('obj-group').value.trim()) +
-    '&min=' + encodeURIComponent(document.getElementById('obj-min').value || '0') +
-    '&max=' + encodeURIComponent(document.getElementById('obj-max').value || '100');
+    '&tag=' + encodeURIComponent(tag.id) +
+    '&label=&text=&color=%235aaaff&size=48&min=0&max=100' +
+    '&x=' + encodeURIComponent(x) + '&y=' + encodeURIComponent(y);
+
   state.writeQueue = state.writeQueue
     .catch(() => {})
     .then(() => api(path, { method: 'POST' }))
     .then((data) => {
       if (data && data.error) {
         showError(data.error);
-      } else {
-        document.getElementById('obj-label').value = '';
-        document.getElementById('obj-text').value = '';
-        updateState(data);
+        return;
       }
+      const created = (data.objects || []).filter((o) => !knownIds.has(o.id));
+      updateState(data);
+      if (created.length > 0) selectObject(created[created.length - 1].id);
     })
     .catch((err) => showError('Falha ao adicionar objeto: ' + err));
 }
 
-function applyInspector() {
-  if (state.editingId === null) return;
-  const id = state.editingId;
-  state.inspectorId = null;
+/* ---------- Painel direito: seções, splitter e largura ---------- */
+
+function loadPref(key, fallback) {
+  try {
+    const raw = localStorage.getItem('openlogic-sim.' + key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function savePref(key, value) {
+  try {
+    localStorage.setItem('openlogic-sim.' + key, JSON.stringify(value));
+  } catch (_) {}
+}
+
+function clampNumber(value, min, max, fallback) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+}
+
+function applyRightPanelState(persist = false) {
+  document.documentElement.style.setProperty('--right-panel-w', state.rightWidth + 'px');
+
+  const btnItems = document.getElementById('btn-toggle-items');
+  btnItems.textContent = state.showItems ? '—' : '□';
+  btnItems.title = state.showItems ? 'Minimizar' : 'Restaurar';
+  const itemsBody = document.getElementById('items-body');
+  const panelH = document.getElementById('right-panel').clientHeight || 800;
+  const maxItems = Math.max(80, panelH - 170);
+  const effectiveItemsH = Math.round(Math.max(80, Math.min(maxItems, state.itemsHeight)));
+  itemsBody.style.display = state.showItems ? '' : 'none';
+  itemsBody.style.height = effectiveItemsH + 'px';
+  document.getElementById('items-splitter').style.display = state.showItems ? '' : 'none';
+
+  const btnProps = document.getElementById('btn-toggle-props');
+  btnProps.textContent = state.showProps ? '—' : '□';
+  btnProps.title = state.showProps ? 'Minimizar' : 'Restaurar';
+  document.getElementById('props-body').style.display = state.showProps ? '' : 'none';
+
+  if (persist) {
+    savePref('itemsHeight', state.itemsHeight);
+    savePref('showItems', state.showItems);
+    savePref('showProps', state.showProps);
+    savePref('rightWidth', state.rightWidth);
+  }
+}
+
+function setupRightPanel() {
+  state.itemsHeight = clampNumber(loadPref('itemsHeight', 260), 90, 700, 260);
+  state.rightWidth = clampNumber(loadPref('rightWidth', 300), 250, 520, 300);
+  state.showItems = loadPref('showItems', true) !== false;
+  state.showProps = loadPref('showProps', true) !== false;
+  applyRightPanelState();
+
+  document.getElementById('btn-toggle-items').addEventListener('click', () => {
+    state.showItems = !state.showItems;
+    applyRightPanelState(true);
+  });
+  document.getElementById('btn-toggle-props').addEventListener('click', () => {
+    state.showProps = !state.showProps;
+    applyRightPanelState(true);
+  });
+
+  const splitter = document.getElementById('items-splitter');
+  splitter.addEventListener('pointerdown', (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    const pointerId = event.pointerId;
+    const startY = event.clientY;
+    const startH = state.itemsHeight;
+    splitter.classList.add('active');
+    document.body.style.cursor = 'row-resize';
+
+    const onMove = (moveEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+      const maxH = Math.max(80, document.getElementById('right-panel').clientHeight - 170);
+      state.itemsHeight = Math.round(clampNumber(startH + (moveEvent.clientY - startY), 80, maxH, startH));
+      document.getElementById('items-body').style.height = state.itemsHeight + 'px';
+    };
+    const onUp = (upEvent) => {
+      if (upEvent.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      splitter.classList.remove('active');
+      document.body.style.cursor = '';
+      savePref('itemsHeight', state.itemsHeight);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
+
+  const resizer = document.getElementById('right-resizer');
+  resizer.addEventListener('pointerdown', (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    const pointerId = event.pointerId;
+    const startX = event.clientX;
+    const startW = document.getElementById('right-panel').getBoundingClientRect().width;
+    resizer.classList.add('active');
+    document.body.style.cursor = 'col-resize';
+
+    const onMove = (moveEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+      state.rightWidth = Math.round(clampNumber(startW + (startX - moveEvent.clientX), 250, 520, startW));
+      document.documentElement.style.setProperty('--right-panel-w', state.rightWidth + 'px');
+    };
+    const onUp = (upEvent) => {
+      if (upEvent.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      resizer.classList.remove('active');
+      document.body.style.cursor = '';
+      savePref('rightWidth', state.rightWidth);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
+  resizer.addEventListener('dblclick', () => {
+    state.rightWidth = 300;
+    applyRightPanelState(true);
+  });
+
+  window.addEventListener('resize', () => applyRightPanelState());
+}
+
+/* ---------- Formulários e ações ---------- */
+
+function applyProperties() {
+  if (state.selectedId === null) return;
+  const id = state.selectedId;
+  const sizeRaw = document.getElementById('insp-size').value.trim();
+  const minRaw = document.getElementById('insp-min').value.trim();
+  const maxRaw = document.getElementById('insp-max').value.trim();
+  const size = Number(sizeRaw);
+  const min = Number(minRaw);
+  const max = Number(maxRaw);
+  if (!sizeRaw || !Number.isFinite(size) || size < 8 || size > 200) {
+    showError('Tamanho deve estar entre 8 e 200.');
+    syncSelection(true);
+    return;
+  }
+  if (!minRaw || !maxRaw || !Number.isFinite(min) || !Number.isFinite(max) || max <= min) {
+    showError('Máx. deve ser maior que Mín.');
+    syncSelection(true);
+    return;
+  }
+
+  const tagValue = document.getElementById('insp-tag').value;
   const path = '/api/objects/update?id=' + id +
+    (tagValue ? '&tag=' + encodeURIComponent(tagValue) : '') +
     '&label=' + encodeURIComponent(document.getElementById('insp-label').value.trim()) +
     '&text=' + encodeURIComponent(document.getElementById('insp-text').value.trim()) +
     '&color=' + encodeURIComponent(document.getElementById('insp-color').value) +
-    '&size=' + encodeURIComponent(document.getElementById('insp-size').value) +
+    '&size=' + encodeURIComponent(sizeRaw) +
     '&group=' + encodeURIComponent(document.getElementById('insp-group').value.trim()) +
-    '&min=' + encodeURIComponent(document.getElementById('insp-min').value) +
-    '&max=' + encodeURIComponent(document.getElementById('insp-max').value);
+    '&min=' + encodeURIComponent(minRaw) +
+    '&max=' + encodeURIComponent(maxRaw);
   enqueueWrite(path, { method: 'POST' });
 }
 
 function removeSelected() {
-  if (state.editingId === null) return;
-  const id = state.editingId;
-  if (state.selectedId === id) state.selectedId = null;
-  closeInspector();
+  if (state.selectedId === null) return;
+  const id = state.selectedId;
+  clearSelection();
   enqueueWrite('/api/objects?id=' + id, { method: 'DELETE' });
 }
 
@@ -1746,25 +2452,39 @@ async function poll() {
   }
 }
 
+buildPalette();
+setupRightPanel();
+syncSelection();
+
 document.getElementById('btn-run').addEventListener('click', () => {
   api('/api/run', { method: 'POST' }).then(updateState).catch((err) => showError(String(err)));
 });
 document.getElementById('btn-stop').addEventListener('click', () => {
   api('/api/stop', { method: 'POST' }).then(updateState).catch((err) => showError(String(err)));
 });
-document.getElementById('btn-add-object').addEventListener('click', pushObject);
-document.getElementById('insp-apply').addEventListener('click', applyInspector);
+document.getElementById('insp-apply').addEventListener('click', applyProperties);
 document.getElementById('insp-remove').addEventListener('click', removeSelected);
-document.getElementById('insp-close').addEventListener('click', closeInspector);
+
+for (const id of ['insp-tag', 'insp-label', 'insp-text', 'insp-color', 'insp-size', 'insp-group', 'insp-min', 'insp-max']) {
+  document.getElementById(id).addEventListener('change', applyProperties);
+}
+for (const id of ['insp-label', 'insp-text', 'insp-size', 'insp-group', 'insp-min', 'insp-max']) {
+  document.getElementById(id).addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') event.currentTarget.blur();
+  });
+}
+
 canvas.addEventListener('pointerdown', (event) => {
-  if (event.target === canvas) {
-    state.selectedId = null;
-    closeInspector();
-    for (const entry of state.objectEntries.values()) entry.el.classList.remove('selected');
-  }
+  if (event.target === canvas) clearSelection();
 });
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Delete' && state.selectedId !== null && document.activeElement.tagName !== 'INPUT') {
+  if (event.key === 'Escape') {
+    if (state.paletteDrag) cleanupPaletteDrag();
+    return;
+  }
+  const tag = document.activeElement ? document.activeElement.tagName : '';
+  const editingText = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+  if (event.key === 'Delete' && state.selectedId !== null && !editingText) {
     removeSelected();
   }
 });

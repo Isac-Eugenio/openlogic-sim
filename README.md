@@ -37,18 +37,29 @@ funções, temporização e automação de processos.
 
 ## Objetos da bancada
 
-Os objetos são adicionados na área **Dashboard**, vinculados a uma variável do
-programa e podem ser reorganizados livremente pelo canvas:
+Os objetos ficam na paleta **Itens**, na seção superior do painel lateral
+direito (no mesmo estilo do `right_panel` do OpenLogic Studio). Para adicionar
+um objeto na área **Dashboard**, basta **arrastar o item da grade para o canvas**
+e soltá-lo onde quiser: ele já é criado no ponto solto e vinculado a uma variável
+compatível do programa (Bool para botões/lâmpadas/atuadores, numérica para
+medidores/controles).
 
-- Botão pulsador, chave, lâmpada, botoeira e sinaleira;
-- Contador, régua/barra, slider e velocímetro;
-- Potenciômetro, tanque, termômetro e incrementador (+/−);
-- Motor demonstrativo e válvula.
+A paleta reúne, com ícone e nome:
+
+- **Botões e chaves**: botão pulsador, botoeira e chave;
+- **Indicadores e atuadores**: lâmpada, sinaleira, motor demonstrativo e válvula;
+- **Valores e medição**: contador, régua/barra, slider, velocímetro,
+  potenciômetro, tanque, termômetro e incrementador (+/−).
+
+Logo abaixo de Itens fica a seção **Propriedades**: ao clicar em um objeto do
+canvas (ou soltar um novo item), ela mostra o nome, detalhes, variável vinculada
+(e permite trocá-la por outra compatível) e aparência (rótulo, texto do botão,
+cor, tamanho, grupo e faixa mín./máx.), além de aplicar ou remover o objeto. As
+seções Itens e Propriedades podem ser minimizadas (`—`/`□`), e a altura de Itens
+e a largura do painel são ajustáveis arrastando os divisores.
 
 Cada objeto tem símbolo próprio, cor, tamanho, rótulo flutuante, posição livre
-e possibilidade de agrupar itens para mover vários juntos. O botão/botoeira
-aceita um texto próprio no corpo, e o inspetor permite ajustar as propriedades
-ou remover o objeto.
+e possibilidade de agrupar itens para mover vários juntos.
 
 ## Exemplos incluídos
 
@@ -106,8 +117,9 @@ http://127.0.0.1:8080
 O simulador inicia em **STOP**. Clique em **Run** para começar o ciclo de scan.
 Na dashboard você pode:
 
-1. adicionar objetos vinculados às variáveis (por exemplo, uma lâmpada em
-   `bomba`, um botão em `botao` ou um termômetro em `temperatura`);
+1. arrastar objetos da seção **Itens** do painel direito para a dashboard e
+   ajustar a variável em **Propriedades** (por exemplo, uma lâmpada em `bomba`,
+   um botão em `botao` ou um termômetro em `temperatura`);
 2. interagir com os objetos e com as variáveis;
 3. acompanhar o resultado da lógica e o número de scans em tempo real.
 

@@ -167,6 +167,12 @@ fn route(
                 .map(percent_decode)
                 .map(|value| value.trim().to_string())
                 .filter(|value| !value.is_empty());
+            let x = query_param(query, "x")
+                .map(|raw| parse_f64_value("x", raw))
+                .transpose()?;
+            let y = query_param(query, "y")
+                .map(|raw| parse_f64_value("y", raw))
+                .transpose()?;
 
             let snapshot = sim.handle(Envelope::new(Payload::Request(Request::Poll)));
             let Payload::Response(Response::Snapshot { tags, .. }) = snapshot.payload else {
@@ -188,7 +194,15 @@ fn route(
             } else {
                 label
             };
-            bench.add(kind, tag_id, label, text, min, max, color, size, group);
+            let added = bench.add(kind, tag_id, label, text, min, max, color, size, group);
+            if let Some(widget) = bench.get_mut(added.id) {
+                if let Some(x) = x {
+                    widget.x = x.clamp(0.0, 10_000.0);
+                }
+                if let Some(y) = y {
+                    widget.y = y.clamp(0.0, 10_000.0);
+                }
+            }
             poll_state(sim, bench)
         }),
         ("POST", "/api/objects/update") | ("PATCH", "/api/objects") => {
@@ -231,10 +245,46 @@ fn route(
                     None => None,
                 };
                 let group = query_param(query, "group").map(percent_decode);
+                let new_tag = query_param(query, "tag")
+                    .or_else(|| query_param(query, "tag_id"))
+                    .map(|raw| raw.parse::<TagId>().map_err(|_| "tag inválida".to_string()))
+                    .transpose()?;
+
+                // Valida tudo antes de mutar para não deixar o objeto pela metade em caso de erro.
+                let current = bench
+                    .get(id)
+                    .ok_or_else(|| format!("objeto {id} não encontrado"))?;
+                let kind = current.kind;
+                let next_min = min.unwrap_or(current.min);
+                let next_max = max.unwrap_or(current.max);
+                if next_max <= next_min {
+                    return Err("max deve ser maior que min".to_string());
+                }
+                if let Some(tag_id) = new_tag {
+                    let snapshot = sim.handle(Envelope::new(Payload::Request(Request::Poll)));
+                    let Payload::Response(Response::Snapshot { tags, .. }) = snapshot.payload
+                    else {
+                        return Err("carregue um programa antes de vincular variáveis".to_string());
+                    };
+                    let tag = tags
+                        .iter()
+                        .find(|tag| tag.id == tag_id)
+                        .ok_or_else(|| format!("tag {tag_id} não encontrada"))?;
+                    if !kind.compatible(tag.data_type) {
+                        return Err(format!(
+                            "objeto {} não aceita variável do tipo {}",
+                            kind.as_str(),
+                            data_type_name(tag.data_type)
+                        ));
+                    }
+                }
 
                 let widget = bench
                     .get_mut(id)
                     .ok_or_else(|| format!("objeto {id} não encontrado"))?;
+                if let Some(tag_id) = new_tag {
+                    widget.tag_id = tag_id;
+                }
                 if let Some(label) = label {
                     let label = label.trim();
                     if !label.is_empty() {
@@ -250,15 +300,8 @@ fn route(
                 if let Some(size) = size {
                     widget.size = size;
                 }
-                if let Some(min) = min {
-                    widget.min = min;
-                }
-                if let Some(max) = max {
-                    widget.max = max;
-                }
-                if widget.max <= widget.min {
-                    return Err("max deve ser maior que min".to_string());
-                }
+                widget.min = next_min;
+                widget.max = next_max;
                 if let Some(x) = x {
                     widget.x = x.clamp(0.0, 10_000.0);
                 }
@@ -373,7 +416,10 @@ fn parse_f64_param(query: &str, key: &str, default: f64) -> Result<f64, String> 
 }
 
 fn parse_f64_value(key: &str, raw: &str) -> Result<f64, String> {
-    raw.parse::<f64>().map_err(|_| format!("{key} inválido"))
+    raw.parse::<f64>()
+        .ok()
+        .filter(|value| value.is_finite())
+        .ok_or_else(|| format!("{key} inválido"))
 }
 
 fn valid_color(color: &str) -> bool {
@@ -501,5 +547,97 @@ fn binding_json(binding: Option<Binding>) -> String {
             format!("\"gpio:{direction}:pin{}:{pull}\"", cfg.pin)
         }
         None => "null".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use openlogic_core::compile::compile;
+    use openlogic_core::model::{
+        Element, LadderElementKind, Operand, Program, Rung, Tag, TargetSetup,
+    };
+
+    fn test_state() -> Arc<HttpState> {
+        let mut program = Program::with_target(TargetSetup::default());
+        program.add_tag(Tag::new(1, "botao", Value::Bool(false))).unwrap();
+        program.add_tag(Tag::new(2, "bomba", Value::Bool(false))).unwrap();
+        program
+            .add_tag(Tag::new(3, "temperatura", Value::Real(25.0)))
+            .unwrap();
+        program
+            .add_rung(Rung::with_elements(
+                1,
+                vec![
+                    Element::new(
+                        LadderElementKind::NormalOpen,
+                        1,
+                        1,
+                        0,
+                        Some(Operand::Tag(1)),
+                    ),
+                    Element::new(
+                        LadderElementKind::Coil,
+                        1,
+                        5,
+                        0,
+                        Some(Operand::Tag(2)),
+                    ),
+                ],
+            ))
+            .unwrap();
+        let ir = compile(&program).unwrap();
+
+        let mut sim = Simulator::new();
+        sim.load_ir(ir).unwrap();
+        Arc::new(HttpState {
+            simulator: crate::shared(sim),
+            bench: Mutex::new(Bench::new()),
+        })
+    }
+
+    #[test]
+    fn create_places_at_drop_position_and_update_rebinds_compatible_tag() {
+        let state = test_state();
+
+        let (status, _, body) = route(
+            "POST",
+            "/api/objects",
+            "kind=lamp&tag=2&x=140&y=90",
+            &state,
+        );
+        assert_eq!(status, 200, "{body}");
+        {
+            let bench = state.bench.lock().unwrap();
+            let widget = bench.get(1).unwrap();
+            assert_eq!((widget.x, widget.y), (140.0, 90.0));
+            assert_eq!(widget.tag_id, 2);
+            assert_eq!(widget.label, "bomba");
+        }
+
+        // Tag numérica não combina com lâmpada: rejeita sem alterar nada.
+        let (status, _, _) = route("POST", "/api/objects/update", "id=1&tag=3", &state);
+        assert_eq!(status, 400);
+        assert_eq!(state.bench.lock().unwrap().get(1).unwrap().tag_id, 2);
+
+        // Outra Bool: aceita.
+        let (status, _, body) = route("POST", "/api/objects/update", "id=1&tag=1", &state);
+        assert_eq!(status, 200, "{body}");
+        assert_eq!(state.bench.lock().unwrap().get(1).unwrap().tag_id, 1);
+
+        // min/max inválidos: rejeita sem corromper os valores anteriores.
+        let (status, _, _) =
+            route("POST", "/api/objects/update", "id=1&min=80&max=10", &state);
+        assert_eq!(status, 400);
+        {
+            let bench = state.bench.lock().unwrap();
+            let widget = bench.get(1).unwrap();
+            assert_eq!((widget.min, widget.max), (0.0, 100.0));
+        }
+
+        // Coordenadas não finitas são recusadas.
+        let (status, _, _) =
+            route("POST", "/api/objects", "kind=lamp&tag=1&x=NaN", &state);
+        assert_eq!(status, 400);
     }
 }
