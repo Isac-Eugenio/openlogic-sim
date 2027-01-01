@@ -276,6 +276,9 @@ fn all_program_examples_compile_with_core() {
     mod controle_temperatura {
         include!("../programs/controle_temperatura.rs");
     }
+    mod logica_paralela {
+        include!("../programs/logica_paralela.rs");
+    }
 
     for (name, program) in [
         ("demo", demo::program()),
@@ -283,11 +286,64 @@ fn all_program_examples_compile_with_core() {
         ("tanque", tanque::program()),
         ("intertravamento_booleanos", intertravamento_booleanos::program()),
         ("controle_temperatura", controle_temperatura::program()),
+        ("logica_paralela", logica_paralela::program()),
     ] {
         let ir = compile(&program).unwrap_or_else(|err| panic!("{name}: {err:?}"));
         assert!(!ir.tags.is_empty(), "{name} sem tags");
         assert!(!ir.rungs.is_empty(), "{name} sem rungs");
     }
+}
+
+#[test]
+fn parallel_branches_work_in_simulator() {
+    mod logica_paralela {
+        include!("../programs/logica_paralela.rs");
+    }
+    let mut sim = Simulator::new();
+    sim.load_ir(compile(&logica_paralela::program()).unwrap())
+        .unwrap();
+    sim.set_running(true).unwrap();
+
+    sim.tick().unwrap();
+    assert_eq!(sim.read_tag(4), Some(Value::Bool(false)));
+
+    // Qualquer um dos botões em paralelo liga o motor se a emergência ok.
+    sim.write_tag(1, Value::Bool(true)).unwrap();
+    sim.tick().unwrap();
+    assert_eq!(sim.read_tag(4), Some(Value::Bool(true)));
+
+    sim.write_tag(1, Value::Bool(false)).unwrap();
+    sim.write_tag(2, Value::Bool(true)).unwrap();
+    sim.tick().unwrap();
+    assert_eq!(sim.read_tag(4), Some(Value::Bool(true)));
+
+    // Condição em série depois do merge desliga.
+    sim.write_tag(3, Value::Bool(false)).unwrap();
+    sim.tick().unwrap();
+    assert_eq!(sim.read_tag(4), Some(Value::Bool(false)));
+}
+
+#[test]
+fn lab_reversao_uses_parallel_branch_for_motor() {
+    mod reversao {
+        include!("../programs/exemplos/circuito_eletrico_reversao.rs");
+    }
+    let mut sim = Simulator::new();
+    sim.load_ir(compile(&reversao::program()).unwrap()).unwrap();
+    sim.set_running(true).unwrap();
+
+    sim.write_tag(4, Value::Bool(true)).unwrap(); // bobina_frente
+    sim.tick().unwrap();
+    assert_eq!(sim.read_tag(6), Some(Value::Bool(true)));
+
+    sim.write_tag(4, Value::Bool(false)).unwrap();
+    sim.write_tag(5, Value::Bool(true)).unwrap(); // bobina_reverso
+    sim.tick().unwrap();
+    assert_eq!(sim.read_tag(6), Some(Value::Bool(true)));
+
+    sim.write_tag(5, Value::Bool(false)).unwrap();
+    sim.tick().unwrap();
+    assert_eq!(sim.read_tag(6), Some(Value::Bool(false)));
 }
 
 #[test]

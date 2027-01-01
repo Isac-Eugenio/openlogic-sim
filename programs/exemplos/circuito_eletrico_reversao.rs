@@ -84,12 +84,17 @@ pub fn program() -> Program {
         ))
         .unwrap();
 
+    // Motor ligado: bobina_frente OR bobina_reverso em ramo paralelo.
+    // row 0: tag4 (bobina_frente) ──┐
+    // row 1: tag5 (bobina_reverso) ─┴─ OR estrutural -> Coil motor_ligado
     program
         .add_rung(Rung::with_elements(
             7,
             vec![
-                Element::new(LadderElementKind::Or, 7, 1, 0, None).with_args(&[Operand::Tag(4), Operand::Tag(5)]),
-                Element::new(LadderElementKind::Coil, 7, 2, 0, Some(Operand::Tag(6))),
+                Element::new(LadderElementKind::NormalOpen, 7, 1, 0, Some(Operand::Tag(4))),
+                Element::new(LadderElementKind::NormalOpen, 7, 1, 1, Some(Operand::Tag(5))),
+                Element::new(LadderElementKind::Or, 7, 3, 0, None),
+                Element::new(LadderElementKind::Coil, 7, 5, 0, Some(Operand::Tag(6))),
             ],
         ))
         .unwrap();

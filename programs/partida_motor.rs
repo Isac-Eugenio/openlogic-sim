@@ -49,13 +49,26 @@ pub fn program() -> Program {
         ))
         .unwrap();
 
-    // Parada: botao_desliga OR emergencia -> RESET motor.
+    // Parada: botao_desliga OR emergencia (ramo paralelo) -> RESET motor.
     program
         .add_rung(Rung::with_elements(
             2,
             vec![
-                Element::new(LadderElementKind::Or, 2, 1, 0, None)
-                    .with_args(&[Operand::Tag(2), Operand::Tag(3)]),
+                Element::new(
+                    LadderElementKind::NormalOpen,
+                    2,
+                    1,
+                    0,
+                    Some(Operand::Tag(2)),
+                ),
+                Element::new(
+                    LadderElementKind::NormalOpen,
+                    2,
+                    1,
+                    1,
+                    Some(Operand::Tag(3)),
+                ),
+                Element::new(LadderElementKind::Or, 2, 3, 0, None),
                 Element::new(
                     LadderElementKind::ResetBool,
                     2,

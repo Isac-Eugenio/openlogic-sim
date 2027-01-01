@@ -359,7 +359,7 @@ cargo run --offline -- programs/exemplos/processo_silo_dosagem.rs
 | Processos | `processo_producao` | Tanque de mistura, misturador, esteira transportadora, envasadora e luz de produção. |
 | Processos | `processo_transito` | Semáforo com três variáveis Bool, cancela automática e detector de laço indutivo. |
 | Elétricos | `circuito_eletrico_partida_motor` | Partida direta com selo, emergência, parada NF, disjuntor, contator, motor, exaustor e luz de marcha. |
-| Elétricos | `circuito_eletrico_reversao` | Botoeiras frente/reverso, contatores intertravados, lâmpadas de marcha e motor. |
+| Elétricos | `circuito_eletrico_reversao` | Botoeiras frente/reverso, contatores intertravados, lâmpadas de marcha e motor (acionado por ramo paralelo dos contatores). |
 | Elétricos | `circuito_eletrico_sinalizacao` | Chave, fim de curso, pressostato, luz de painel, buzina, torre luminosa e torre tripla. |
 | Pneumáticos | `circuito_pneumatico_cilindro_simples` | Compressor, reservatório, FRL, regulador de fluxo, válvula 3/2 e cilindro de simples ação. |
 | Pneumáticos | `circuito_pneumatico_cilindro_dupla` | Preparação de ar, válvula 5/2 (portas ISO 11727) e cilindro de dupla ação. |
@@ -388,6 +388,7 @@ Use os arquivos abaixo como referência para criar seus próprios exemplos:
 | `programs/tanque.rs` | Controle de nível de tanque com sensores de mínimo/máximo, bomba com selo, sinaleira e alarme de transbordo. | `cargo run --offline -- programs/tanque.rs` |
 | `programs/intertravamento_booleanos.rs` | Intertravamento de segurança usando AND e NAND com múltiplas entradas (porta, emergência e sensor de presença). | `cargo run --offline -- programs/intertravamento_booleanos.rs` |
 | `programs/controle_temperatura.rs` | Lógica analógica com comparações `GT`/`GE`/`LT`/`LE`: controle de temperatura com histerese para aquecedor e resfriador, além de alarmes alto/baixo. | `cargo run --offline -- programs/controle_temperatura.rs` |
+| `programs/logica_paralela.rs` | Ramo paralelo no Ladder: `(partida_local OR partida_remota) AND emergencia_ok` usando OR estrutural (`row` + OR sem operandos). | `cargo run --offline -- programs/logica_paralela.rs` |
 
 ### Sobre o exemplo de controle de temperatura
 
